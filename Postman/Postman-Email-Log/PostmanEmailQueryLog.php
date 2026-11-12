@@ -60,7 +60,8 @@ class PostmanEmailQueryLog {
                 'original_subject',
                 'to_header',
                 'success',
-                'time'
+                'time',
+                'original_to'
             );
 
         }
@@ -148,14 +149,15 @@ class PostmanEmailQueryLog {
             $clause_for_status = strpos( $this->query, 'WHERE' ) !== FALSE ? ' AND' : ' WHERE';
             
             if( $args['status'] == 'success' ) {
-
-                $this->query .= "{$clause_for_status} `success` = 1 ";
-    
+                // Include both regular success (success = 1) and fallback success entries
+                $this->query .= "{$clause_for_status} (`success` = 1 OR `success` = 'Sent ( ** Fallback ** )' OR `success` LIKE '( ** Fallback ** )%') ";
             }
-            elseif ( $args['status'] == 'failed' ) {
-    
-                $this->query .= "{$clause_for_status} `success` != 1 ";
-    
+            elseif ( $args['status'] == 'failed' ) {    
+                // Exclude successful entries (both regular and fallback)
+                $this->query .= "{$clause_for_status} (`success` != 1 AND `success` != 'Sent ( ** Fallback ** )' AND `success` NOT LIKE '( ** Fallback ** )%' AND `success` != 'In Queue') ";
+            }
+            elseif ( $args['status'] == 'queued' ) {
+                $this->query .= "{$clause_for_status} `success` = 'In Queue' ";
             }
             else {
     
@@ -164,12 +166,31 @@ class PostmanEmailQueryLog {
             }
 
         }
+
+        if ( isset( $args['mailer'] ) && ! empty( $args['mailer'] ) && 'all' !== $args['mailer'] ) {
+            $clause_for_mailer = strpos( $this->query, 'WHERE' ) !== false ? ' AND' : ' WHERE';
+            $this->query      .= $this->db->prepare(
+                " {$clause_for_mailer} pl.`transport_uri` LIKE %s",
+                '%' . $this->db->esc_like( $args['mailer'] ) . '%'
+            );
+        }
+
+        if ( isset( $args['form'] ) && ! empty( $args['form'] ) && 'all' !== $args['form'] ) {
+            $clause_for_form = strpos( $this->query, 'WHERE' ) !== false ? ' AND' : ' WHERE';
+            $this->query    .= $this->db->prepare(
+                " {$clause_for_form} pl.`event_type` = %s",
+                $args['form']
+            );
+        }
 		
 		if( isset( $args['site_id'] ) && $args['site_id'] != -1 ) {
 
             $clause_for_site = ( empty( $args['search'] ) && strpos( $this->query, 'WHERE' ) === false ) ? " WHERE" : " AND";
-			
-            $this->query .= " {$clause_for_site} lm.meta_value = '{$args['site_id']}'";
+			$site_id = sanitize_text_field( (string) $args['site_id'] );
+            $this->query .= $this->db->prepare(
+                " {$clause_for_site} lm.meta_value = %s",
+                $site_id
+            );
 
         }
 

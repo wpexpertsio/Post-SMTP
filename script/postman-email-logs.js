@@ -71,7 +71,6 @@ jQuery(document).ready(function($) {
 			[3, 'desc']
 		],
 		"createdRow": function ( row, data, index ) {
-			
 			var id = data['id'];
 			var status = jQuery( row ).find( 'td' )[4];
 
@@ -89,6 +88,16 @@ jQuery(document).ready(function($) {
 				<div class="ps-email-log-resend-container"></div>
 			` );
 
+			jQuery( row ).find( 'td:nth-child(3)').attr( 'title', data['original_to'] );
+			
+			// Display each email on a new line, keeping the comma			
+			jQuery(row).find('td:nth-child(3)').html(
+				data['original_to']
+					? data['original_to'].replace(/,\s*/g, ',<br>')
+					: ''
+			);
+
+
 			if( data['success'] == '<span title="Success">Success</span>' ) {
 
 				jQuery( status ).addClass( 'ps-email-log-status-success' );
@@ -97,6 +106,10 @@ jQuery(document).ready(function($) {
 			else if( data['success'] == '<span title="In Queue">In Queue</span>' ) {
 
 				jQuery( status ).addClass( 'ps-email-log-status-queued' );
+
+			} else if( data['success'] == '<span title="Sent ( ** Fallback ** )">Success</span><a href="#" class="ps-status-log ps-popup-btn">View details</a>' ) {
+
+				jQuery( status ).addClass( 'ps-email-log-status-success' );
 
 			}
 			else {
@@ -435,8 +448,21 @@ jQuery(document).ready(function($) {
 							</tr>
 							<tr>
 								<td><strong>To:</strong></td>
-								<td>${response.data.to_header}</td>
+								<td>${response.data.original_to}</td>
 							</tr>`;
+
+							if (
+								response.data.reply_to_header !== undefined &&
+								response.data.reply_to_header !== null &&
+								response.data.reply_to_header !== ''
+							) {
+								popupContent += `
+									<tr>
+										<td><strong>Reply-To:</strong></td>
+										<td>${response.data.reply_to_header}</td>
+									</tr>
+								`;
+							}
 
 							if( 
 								response.data.cc_header != null 
@@ -627,7 +653,7 @@ jQuery(document).ready(function($) {
 	jQuery( document ).on( 'click', '.ps-email-log-resend', function( e ) {
 
 		e.preventDefault();
-		var sendTo = jQuery( this ).closest( 'tr' ).find( 'td:nth-child(3)' ).text();
+		var sendTo = jQuery( this ).closest( 'tr' ).find( 'td:nth-child(3)' ).attr('title');
 		var currentRow = jQuery( this ).closest( 'tr' );
 
 		jQuery( currentRow ).find( '.ps-email-log-resend-container' ).html( `

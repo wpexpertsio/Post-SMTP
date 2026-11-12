@@ -118,26 +118,22 @@ if ( ! class_exists( 'PostmanAdminController' ) ) {
 				$session->unsetAction();
 			}
 
+			$office365_state    = get_transient( 'office365_oauth_state' );
+			$office365_callback = ( isset( $_GET['code'] ) || isset( $_GET['error'] ) )
+				&& is_string( $office365_state )
+				&& '' !== $office365_state;
+
+			if ( $office365_callback && $session->isSetOauthInProgress() ) {
+				$session->unsetOauthInProgress();
+			}
+
 			// test to see if an OAuth authentication is in progress
-			if ( $session->isSetOauthInProgress() ) {
+			if ( ! $office365_callback && $session->isSetOauthInProgress() ) {
 				// there is only a three minute window that Postman will expect a Grant Code, once Grant is clicked by the user
 				$this->logger->debug( 'Looking for grant code' );
-
-				// ✅ Handle OAuth cancel (user clicked "Cancel" or closed the prompt)
-				if ( isset( $_GET['error'] ) && $_GET['error'] === 'access_denied' ) {
-					$this->logger->debug( 'User denied Gmail OAuth access' );
-
-					$message = __( 'Gmail authorization was cancelled by the user.', 'post-smtp' );
-					$this->messageHandler->addError( $message );
-
-					$redirect_uri = admin_url( "admin.php?page=postman/configuration_wizard&socket=gmail_api&step=2&msg=" . urlencode( $message ) . "&success=0" );
-
-					wp_redirect( $redirect_uri );
-					exit;
-				}
-				
-				// ✅ Handle OAuth success
-				if ( isset( $_GET ['code'] ) ) {
+				$transactionId = $session->getOauthInProgress();
+				$incomingState = isset( $_GET['state'] ) ? sanitize_text_field( $_GET['state'] ) : '';
+				if ( isset( $_GET ['code'] ) && ! empty( $incomingState ) && $incomingState === $transactionId ) {
 					$this->logger->debug( 'Found authorization grant code' );
 
 					// queue the function that processes the incoming grant code
@@ -145,10 +141,7 @@ if ( ! class_exists( 'PostmanAdminController' ) ) {
 					return;
 				}
 			}
-           
-			if( $this->options->getTransportType()  != 'gmail_api' ){
-            	do_action('post_smtp_handle_oauth', $this->messageHandler );
-			}
+            do_action('post_smtp_handle_oauth', $this->messageHandler );
 
 			// continue to initialize the AdminController
 			add_action( 'init', array(
@@ -172,6 +165,8 @@ if ( ! class_exists( 'PostmanAdminController' ) ) {
 					$this,
 					'postmanModifyLinksOnPluginsListPage',
 			) );
+
+			add_action( 'admin_head', array( $this, 'addPluginsPageProLinkStyles' ) );
 
 			require_once( 'PostmanPluginFeedback.php' );
 		}
@@ -315,14 +310,42 @@ if ( ! class_exists( 'PostmanAdminController' ) ) {
 		 * @param mixed $links
 		 * @return multitype:
 		 */
+		public function addPluginsPageProLinkStyles() {
+			global $pagenow;
+
+			if ( 'plugins.php' !== $pagenow || post_smtp_has_pro() ) {
+				return;
+			}
+			?>
+			<style type="text/css">
+				.post-smtp-pro-link {
+					color: #00a32a !important;
+					font-weight: bold;
+				}
+			</style>
+			<?php
+		}
+
 		public function postmanModifyLinksOnPluginsListPage( $links ) {
 			// only administrators should be able to trigger this
 			if ( PostmanUtils::isAdmin() ) {
 				$mylinks = array(
                         //sprintf( '<a href="%s" target="_blank" class="postman_settings">%s</a>', 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=yehudahas@gmail.com&item_name=Donation+for+PostSMTP', __( 'Donate', 'post-smtp' ) ),
-						sprintf( '<a href="%s" class="postman_settings">%s</a>', PostmanUtils::getSettingsPageUrl(), __( 'Settings', 'post-smtp' ) ),
+						sprintf( '<a href="%s" class="postman_settings">%s</a>',  admin_url( 'admin.php?page=postman%2Fconfiguration' ), __( 'Settings', 'post-smtp' ) ),
 						sprintf( '<a href="%s" class="postman_settings">%s</a>', 'https://postmansmtp.com', __( 'Visit us', 'post-smtp' ) ),
 				);
+
+				if ( ! post_smtp_has_pro() ) {
+					array_unshift(
+						$mylinks,
+						sprintf(
+							'<a href="%s" target="_blank" rel="noopener noreferrer" class="post-smtp-pro-link">%s</a>',
+							esc_url( 'https://postmansmtp.com/pricing/?utm_source=plugin&utm_medium=plugins_page' ),
+							esc_html__( 'Get Post SMTP Pro', 'post-smtp' )
+						)
+					);
+				}
+
 				return array_merge( $mylinks, $links );
 			}
 		}

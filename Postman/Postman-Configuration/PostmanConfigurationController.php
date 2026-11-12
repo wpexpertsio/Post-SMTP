@@ -133,6 +133,13 @@ class PostmanConfigurationController {
 	 */
 	public function add_submenu_page() {
 
+		if (
+			class_exists( '\PostSMTP\Rollout\CohortResolver' )
+			&& \PostSMTP\Rollout\CohortResolver::usesReactAdmin()
+		) {
+			return;
+		}
+
 		// only do this for administrators
 		if ( PostmanUtils::isAdmin() ) {
 
@@ -292,6 +299,15 @@ class PostmanConfigurationController {
 		print '<div id="sendgrid_settings" class="authentication_setting non-basic non-oauth2">';
 		do_settings_sections( PostmanSendGridTransport::SENDGRID_AUTH_OPTIONS );
 		print '</div>';
+		print '<div id="emailit_settings" class="authentication_setting non-basic non-oauth2">';
+		do_settings_sections( PostmanEmailitTransport::EMAILIT_AUTH_OPTIONS );
+		print '</div>';
+		print '<div id="maileroo_settings" class="authentication_setting non-basic non-oauth2">';
+		do_settings_sections( PostmanMailerooTransport::MAILEROO_AUTH_OPTIONS );
+		print '</div>';
+		print '<div id="sweego_settings" class="authentication_setting non-basic non-oauth2">';
+		do_settings_sections( PostmanSweegoTransport::SWEEGO_AUTH_OPTIONS );
+		print '</div>';
 		print '<div id="mailersend_settings" class="authentication_setting non-basic non-oauth2">';
 		do_settings_sections( PostmanMailerSendTransport::MAILERSEND_AUTH_OPTIONS );
 		print '</div>';
@@ -300,6 +316,12 @@ class PostmanConfigurationController {
 		print '</div>';
         print '<div id="sendinblue_settings" class="authentication_setting non-basic non-oauth2">';
         do_settings_sections( PostmanSendinblueTransport::SENDINBLUE_AUTH_OPTIONS );
+        print '</div>';
+        print '<div id="mailtrap_settings" class="authentication_setting non-basic non-oauth2">';
+        do_settings_sections( PostmanMailtrapTransport::MAILTRAP_AUTH_OPTIONS );
+        print '</div>';
+        print '<div id="resend_settings" class="authentication_setting non-basic non-oauth2">';
+        do_settings_sections( PostmanResendTransport::RESEND_AUTH_OPTIONS );
         print '</div>';
 		print '<div id="mailjet_settings" class="authentication_setting non-basic non-oauth2">';
         do_settings_sections( PostmanMailjetTransport::MAILJET_AUTH_OPTIONS );
@@ -770,7 +792,7 @@ class PostmanConfigurationController {
 					<img src="<?php echo esc_url( POST_SMTP_ASSETS . 'images/logos/chrome-24x24.png' ) ?>" />
 					<?php esc_html_e( 'Download Chrome extension', 'post-smtp' ); ?>
 				</a>
-				<a href="https://postmansmtp.com/post-smtp-1-9-6-new-chrome-extension/" target="_blank"><?php _e( 'Detailed Documentation.', 'post-smtp' ) ?></a>
+				<a href="https://postmansmtp.com/docs/alerts/chrome-extension/" target="_blank"><?php _e( 'Detailed Documentation.', 'post-smtp' ) ?></a>
 				<div>
 					<table>
 						<tr>

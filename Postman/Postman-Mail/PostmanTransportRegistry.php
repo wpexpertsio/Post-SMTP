@@ -80,7 +80,7 @@ class PostmanTransportRegistry {
 	 * @see getActiveTransport()
 	 */
 	public function getCurrentTransport() {
-		$selectedTransport = PostmanOptions::getInstance()->getTransportType();
+		$selectedTransport = PostmanOptions::getInstance()->getTransportType() ?? '';
 		$transports = $this->getTransports();
 		if ( ! isset( $transports [ $selectedTransport ] ) ) {
 			return $transports ['default'];
@@ -96,7 +96,18 @@ class PostmanTransportRegistry {
 	 * @return boolean
 	 */
 	public function getActiveTransport() {
-		$selectedTransport = PostmanOptions::getInstance()->getTransportType();
+	    // During fallback mode, always use SMTP transport
+	    $options = PostmanOptions::getInstance();
+	    if ( $options->is_fallback ) {
+	        $transports = $this->getTransports();
+	        if ( isset( $transports['smtp'] ) ) {
+	            return $transports['smtp'];
+	        } else {
+	            return $transports['default'];
+	        }
+	    }
+	    
+		$selectedTransport = PostmanOptions::getInstance()->getTransportType() ?? '';
 		
 		$transports = $this->getTransports();
 		if ( isset( $transports [ $selectedTransport ] ) ) {
@@ -114,7 +125,7 @@ class PostmanTransportRegistry {
 	 * @return PostmanModuleTransport
 	 */
 	public function getSelectedTransport() {
-		$selectedTransport = PostmanOptions::getInstance()->getTransportType();
+		$selectedTransport = PostmanOptions::getInstance()->getTransportType() ?? '';
 		$transports = $this->getTransports();
 		if ( isset( $transports [ $selectedTransport ] ) ) {
 			return $transports [ $selectedTransport ];

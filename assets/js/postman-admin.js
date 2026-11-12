@@ -51,7 +51,7 @@ jQuery( document ).ready( function() {
             jQuery('#email_notify').slideUp( 'fast' );
             jQuery('#slack_cred').slideUp( 'fast' );
             jQuery('#pushover_cred').slideUp( 'fast' );
-            jQuery('#webhook_alert_urls').fadeOut('fast');
+            jQuery('#webhook_alert_urls').slideDown();
     
         }
     
@@ -81,5 +81,25 @@ jQuery( document ).ready( function() {
     } ); 
 
     jQuery( '.postman_sent_mail-count' ).closest( 'li' ).css( 'display', 'none' );
+
+    //Discard less secure notification
+	jQuery( document ).on( 'click', '#discard-less-secure-notification', function( e ) {
+		e.preventDefault();
+
+		jQuery.ajax( {
+			type: 'POST',
+			url: ajaxurl,
+			data: {
+				action: 'ps-discard-less-secure-notification',
+				_wp_nonce: postmanPro.lessSecureNotice
+			},
+			success: function(data) {
+				jQuery( '.ps-less-secure-notice .notice-dismiss' ).click();
+            }
+		} )
+
+		jQuery( '.ps-less-secure-notice .notice-dismiss' ).click();
+	} )
+
 
 } );

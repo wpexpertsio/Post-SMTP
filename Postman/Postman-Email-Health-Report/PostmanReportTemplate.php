@@ -27,22 +27,18 @@ if ( ! class_exists( 'PostmanReportTemplate' ) ) :
 
 				foreach ( $logs as $log ) {
 
-					if ( $log->total ) {
-
-						$total += $log->total;
-					}
-					if ( $log->sent ) {
-
-						$sent += $log->sent;
-					}
-					if ( $log->failed ) {
-
-						$failed += $log->failed;
-					}
-					if ( $is_addonactivated && $log->opened ) {
-
-						$opened += $log->opened;
-					}
+                       if ( $log->total ) {
+                           $total += $log->total;
+                       }
+                       if ( $log->sent ) {
+                           $sent += $log->sent;
+                       }
+                       if ( $log->failed ) {
+                           $failed += $log->failed;
+                       }
+                       if ( $is_addonactivated && property_exists( $log, 'opened' )  ) {
+                           $opened += $log->opened;
+                       }
 				}
 			}
 
@@ -84,7 +80,7 @@ if ( ! class_exists( 'PostmanReportTemplate' ) ) :
             <tr>
                 <td style="padding: 20px;background: #F0F6FF;border-radius: 10px;">
                     <h4 style=" margin: 0 0 5px 0;">Hi '.$admin_name.' </h4>
-                    <p style=" margin: 0 0 5px 0;">Here’s a quick overview of how your emails have been performing during the selected period: '. esc_html( strtolower( $duration ) ) .'</p>
+                    <p style=" margin: 0 0 5px 0;">Here is a quick overview of how your emails were performing in the past '.$duration.'</p>
                     <table style=" width: 100%; ">
                         <tr>
                             <td style=" width: 80px;">
@@ -128,7 +124,7 @@ if ( ! class_exists( 'PostmanReportTemplate' ) ) :
                         
                          <tr>
                             <td colspan="4" style=" text-align: center;">
-                                <a href="'.$url.'" style="display: inline-block; margin: 20px 0 0;"><img style="width: 150px;" src="'.POST_SMTP_ASSETS.'/images/reporting/more-status.png"/></a>
+                                <a href="'.$url.'" style=" display: inline-block; background: #375CAF; margin: 20px 0 0; color: #fff; text-decoration: none; padding: 12px 25px; border-radius: 100px;">View More Stats</a>
                             </td>
                         </tr>
                         
@@ -201,10 +197,10 @@ if ( ! class_exists( 'PostmanReportTemplate' ) ) :
                         </tr>
                         <tr>
                             <td></td>
-                            <td style="padding: 10px; text-align: center;">'.$log->total.'</td>
-                            <td style="padding: 10px; text-align: center;">'.$log->sent.'</td>
-                            <td style="padding: 10px; text-align: center;">'.$log->failed.'</td>
-                            <td style="padding: 10px; text-align: center;">'.$log->opened.'</td>
+                            <td style="padding: 10px; text-align: center;">'.( isset( $log->total ) ? $log->total : '' ).'</td>
+                            <td style="padding: 10px; text-align: center;">'.( isset( $log->sent ) ? $log->sent : '' ).'</td>
+                            <td style="padding: 10px; text-align: center;">'.( isset( $log->failed ) ? $log->failed : '' ).'</td>
+                            <td style="padding: 10px; text-align: center;">'.( isset( $log->opened ) ? $log->opened : '' ).'</td>
                         </tr>
                         ';
                     }
@@ -215,19 +211,19 @@ if ( ! class_exists( 'PostmanReportTemplate' ) ) :
 
             if(empty($log)) {
                   $logs_html = '';
-                  $logs_html .= '<tr><td colspan="5">No emails were sent '. esc_html( strtolower( $duration ) ) .'</td></tr>';
+                  $logs_html .= '<tr><td colspan="5">No emails were sent last '.$duration.'</td></tr>';
             }
             
             if($is_addonactivated && ! empty($logs)) {
                 $body .= '<tr>
                 <td style=" text-align: center;">
                     <h4 style="text-align:center;color:#214A72;font-size:16px;display: inline-block;">
-                        <img src="'.POST_SMTP_ASSETS.'images/reporting/dashicons-clock.png" alt="dashicons-clock" style="vertical-align:middle;width: 20px;margin: -4px 0 0 0;">  Top-performing emails from: '. esc_html( strtolower( $duration ) ) .'
+                        <img src="'.POST_SMTP_ASSETS.'images/reporting/dashicons-clock.png" alt="dashicons-clock" style="vertical-align:middle;width: 20px;margin: -4px 0 0 0;"> Last '.$duration.' Top Emails
                     </h4>
                     <table style="width: 100%; border-spacing: 0;">
                         <tr>
                             <td style="width: 50%; color: #151D48; font-size: 14px; font-weight: 600; padding: 10px 0 15px;">
-                                Subjects
+                                Subject
                             </td>
                             <td style="color: #83F5AF; width: 12%;text-align: center; padding: 10px 0 15px;">
                                 Total
@@ -245,24 +241,13 @@ if ( ! class_exists( 'PostmanReportTemplate' ) ) :
                         '.$logs_html.'
                     </table>
                 </td>
-            </tr>
-             <tr>
-                <td colspan="4" style=" text-align: center;">
-                    <a href="'.home_url().'/wp-admin/admin.php?page=postman_email_log"><img style=" width: 150px;" src="'.POST_SMTP_ASSETS.'/images/reporting/view-more-emails.png"/></a>
-                </td> 
-            </tr>
-            ';
-            
+            </tr>';
             }
             
        $body .='
         <!---->
         <tr>
-            <td style="text-align:center;padding:20px 0;color: #606C7C;font-size: 12px;">
-            '.($is_addonactivated ? 
-            ' This email was auto-generated and sent from  <a style="color: #606C7C;" href="'.get_bloginfo().'"><strong>'.get_bloginfo().'</strong></a>' 
-                : 
-            ' This email was auto-generated and learn how to <a style="color: #606C7C;" href="'.$disable_url.'"><strong>disable it</strong></a>' ).'
+            <td style="text-align: center;padding: 20px 0;">This email was auto-generated and learn how to <a href="'.$disable_url.'"><strong>disable it</strong></a>
             </td>
         </tr>
        </table>

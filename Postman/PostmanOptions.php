@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Exit if accessed directly
+	exit; // Exit if accessed directly
 }
 if ( ! interface_exists( 'PostmanOptionsInterface' ) ) {
 	interface PostmanOptionsInterface {
@@ -90,9 +90,11 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		const MANDRILL_API_KEY = 'mandrill_api_key';
 		const SENDGRID_API_KEY = 'sendgrid_api_key';
 		const MAILERSEND_API_KEY = 'mailersend_api_key';
-		const SENDGRID_REGION = 'sendgrid_region';
-		const SENDINBLUE_API_KEY = 'sendinblue_api_key';
-		const MAILJET_API_KEY = 'mailjet_api_key';
+	const SENDGRID_REGION = 'sendgrid_region';
+	const SENDINBLUE_API_KEY = 'sendinblue_api_key';
+	const MAILTRAP_API_KEY = 'mailtrap_api_key';
+	const RESEND_API_KEY = 'resend_api_key';
+	const MAILJET_API_KEY = 'mailjet_api_key';
 		const MAILJET_SECRET_KEY = 'mailjet_secret_key';
 		const SENDPULSE_API_KEY = 'sendpulse_api_key';
 		const SENDPULSE_SECRET_KEY = 'sendpulse_secret_key';
@@ -122,14 +124,20 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		const INCOMPATIBLE_PHP_VERSION = 'incompatible_php_version';
 
 		// Fallback
-        const FALLBACK_SMTP_ENABLED = 'fallback_smtp_enabled';
-        const FALLBACK_SMTP_HOSTNAME = 'fallback_smtp_hostname';
-        const FALLBACK_SMTP_PORT = 'fallback_smtp_port';
-        const FALLBACK_SMTP_SECURITY = 'fallback_smtp_security';
+		const FALLBACK_SMTP_ENABLED = 'fallback_smtp_enabled';
+		const FALLBACK_SMTP_HOSTNAME = 'fallback_smtp_hostname';
+		const FALLBACK_SMTP_PORT = 'fallback_smtp_port';
+		const FALLBACK_SMTP_SECURITY = 'fallback_smtp_security';
 		const FALLBACK_FROM_EMAIL = 'fallback_from_email';
-        const FALLBACK_SMTP_USE_AUTH = 'fallback_smtp_use_auth';
-        const FALLBACK_SMTP_USERNAME = 'fallback_smtp_username';
-        const FALLBACK_SMTP_PASSWORD = 'fallback_smtp_password';
+		const FALLBACK_SMTP_USE_AUTH = 'fallback_smtp_use_auth';
+		const FALLBACK_SMTP_USERNAME = 'fallback_smtp_username';
+		const FALLBACK_SMTP_PASSWORD = 'fallback_smtp_password';
+
+		// Emailit integration
+		const EMAILIT_API_KEY = 'emailit_api_key';
+		const MAILEROO_API_KEY = 'maileroo_api_key';
+
+		const SWEEGO_API_KEY  = 'sweego_api_key';
 
 		// defaults
 		const DEFAULT_TRANSCRIPT_SIZE = 128;
@@ -148,9 +156,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		const SMTP2GO_API_KEY = 'smtp2go_api_key';
 
 		const SMTP_MAILERS = [
-		    'phpmailer' => 'PHPMailer',
-            'postsmtp' => 'PostSMTP'
-        ];
+			'phpmailer' => 'PHPMailer',
+			'postsmtp' => 'PostSMTP'
+		];
 
 		public $is_fallback = false;
 
@@ -174,40 +182,54 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		}
 
 		public function save() {
-            update_option( PostmanOptions::POSTMAN_OPTIONS, $this->options );
+			update_option( PostmanOptions::POSTMAN_OPTIONS, $this->options );
 		}
 
 		public function reload() {
 			$this->load();
 		}
 
+		/**
+		 * Merge runtime values for the in-flight send without persisting to the database.
+		 *
+		 * @param array<string,mixed> $patch Keys matching postman_options field names.
+		 */
+		public function apply_runtime_patch( array $patch ): void {
+			if ( ! is_array( $this->options ) ) {
+				$this->options = array();
+			}
+			foreach ( $patch as $key => $value ) {
+				$this->options[ $key ] = $value;
+			}
+		}
+
 		public function load() {
 
-            $options = get_option( self::POSTMAN_OPTIONS );
+			$options = get_option( self::POSTMAN_OPTIONS );
 
-		    if ( is_multisite() ) {
-                $network_options = get_site_option( self::POSTMAN_NETWORK_OPTIONS );
+			if ( is_multisite() ) {
+				$network_options = get_site_option( self::POSTMAN_NETWORK_OPTIONS );
 
-                $blog_id = get_current_blog_id();
-                if ( isset( $network_options['post_smtp_global_settings'] ) ) {
-                    $blog_id = apply_filters( 'post_smtp_default_site_option', 1 );
-                }
+				$blog_id = get_current_blog_id();
+				if ( isset( $network_options['post_smtp_global_settings'] ) ) {
+					$blog_id = apply_filters( 'post_smtp_default_site_option', 1 );
+				}
 
-                switch_to_blog($blog_id);
-                $options = get_option( self::POSTMAN_OPTIONS );
-                restore_current_blog();
-            }
+				switch_to_blog($blog_id);
+				$options = get_option( self::POSTMAN_OPTIONS );
+				restore_current_blog();
+			}
 
-            $this->options = $options;
+			$this->options = $options;
 		}
 
 		public function isNew() {
 			return ! isset( $this->options [ PostmanOptions::TRANSPORT_TYPE ] );
 		}
 		public function isMailLoggingEnabled() {
-            if ( defined( 'POST_SMTP_CORE_MAIL_LOG' ) ) {
-                return POST_SMTP_CORE_MAIL_LOG;
-            }
+			if ( defined( 'POST_SMTP_CORE_MAIL_LOG' ) ) {
+				return POST_SMTP_CORE_MAIL_LOG;
+			}
 
 			$allowed = $this->isMailLoggingAllowed();
 			$enabled = $this->getMailLoggingEnabled() == self::MAIL_LOG_ENABLED_OPTION_YES;
@@ -230,7 +252,7 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 			if ( isset( $this->options [ PostmanOptions::MAIL_LOG_ENABLED_OPTION ] ) ) {
 				return $this->options [ PostmanOptions::MAIL_LOG_ENABLED_OPTION ];
 			} else {
-			    return self::DEFAULT_MAIL_LOG_ENABLED;
+				return self::DEFAULT_MAIL_LOG_ENABLED;
 			}
 		}
 		public function getRunMode() {
@@ -278,9 +300,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		}
 		public function getHostname() {
 
-		    if ( $this->is_fallback ) {
-		        return $this->getFallbackHostname();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackHostname();
+			}
 
 			if ( isset( $this->options [ PostmanOptions::HOSTNAME ] ) ) {
 				return $this->options [ PostmanOptions::HOSTNAME ]; }
@@ -288,9 +310,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getPort() {
 
-            if ( $this->is_fallback ) {
-                return $this->getFallbackPort();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackPort();
+			}
 
 			if ( isset( $this->options [ PostmanOptions::PORT ] ) ) {
 				return $this->options [ PostmanOptions::PORT ]; }
@@ -298,9 +320,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getEnvelopeSender() {
 
-		    if ( $this->is_fallback ) {
-		        return $this->getFallbackFromEmail();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackFromEmail();
+			}
 
 			if ( isset( $this->options [ PostmanOptions::ENVELOPE_SENDER ] ) ) {
 				return $this->options [ PostmanOptions::ENVELOPE_SENDER ]; }
@@ -308,9 +330,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getMessageSenderEmail() {
 
-		    if ( $this->is_fallback ) {
-		        return $this->getFallbackFromEmail();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackFromEmail();
+			}
 
 			if ( isset( $this->options [ PostmanOptions::MESSAGE_SENDER_EMAIL ] ) ) {
 				
@@ -354,9 +376,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getTransportType() {
 
-		    if ( $this->is_fallback ) {
-		        return 'smtp';
-            }
+			if ( $this->is_fallback ) {
+				return 'smtp';
+			}
 
 			if ( isset( $this->options [ PostmanOptions::TRANSPORT_TYPE ] ) ) {
 				return $this->options [ PostmanOptions::TRANSPORT_TYPE ]; }
@@ -364,9 +386,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getAuthenticationType() {
 
-		    if ( $this->is_fallback ) {
-		        return $this->getFallbackAuth();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackAuth();
+			}
 
 			if ( isset( $this->options [ PostmanOptions::AUTHENTICATION_TYPE ] ) ) {
 				return $this->options [ PostmanOptions::AUTHENTICATION_TYPE ]; }
@@ -374,9 +396,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getEncryptionType() {
 
-		    if ( $this->is_fallback ) {
-		        return $this->getFallbackSecurity();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackSecurity();
+			}
 
 
 			if ( isset( $this->options [ PostmanOptions::SECURITY_TYPE ] ) ) {
@@ -386,88 +408,136 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getUsername() {
 
-		    if ( $this->is_fallback ) {
-		        return $this->getFallbackUsername();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackUsername();
+			}
 
-            if ( defined( 'POST_SMTP_AUTH_USERNAME' ) ) {
-                return POST_SMTP_AUTH_USERNAME;
-            }
+			if ( defined( 'POST_SMTP_AUTH_USERNAME' ) ) {
+				return POST_SMTP_AUTH_USERNAME;
+			}
 
 			if ( isset( $this->options [ PostmanOptions::BASIC_AUTH_USERNAME ] ) ) {
 				return $this->options [ PostmanOptions::BASIC_AUTH_USERNAME ];
 			}
 		}
 
-        public function getPassword() {
+		public function getPassword() {
 
-            if ( $this->is_fallback ) {
-                return $this->getFallbackPassword();
-            }
+			if ( $this->is_fallback ) {
+				return $this->getFallbackPassword();
+			}
 
-            if ( defined( 'POST_SMTP_AUTH_PASSWORD' ) ) {
-                return POST_SMTP_AUTH_PASSWORD;
-            }
+			if ( defined( 'POST_SMTP_AUTH_PASSWORD' ) ) {
+				return POST_SMTP_AUTH_PASSWORD;
+			}
 
-            if ( isset( $this->options [ PostmanOptions::BASIC_AUTH_PASSWORD ] ) ) {
-                return base64_decode( $this->options [ PostmanOptions::BASIC_AUTH_PASSWORD ] );
-            }
-        }
+			if ( isset( $this->options [ PostmanOptions::BASIC_AUTH_PASSWORD ] ) ) {
+				return base64_decode( $this->options [ PostmanOptions::BASIC_AUTH_PASSWORD ] );
+			}
+		}
 
-        // Fallback
-        public function getFallbackIsEnabled() {
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_ENABLED ] ) ) {
-                return $this->options [ PostmanOptions::FALLBACK_SMTP_ENABLED ];
-            }
+		// Fallback
+		public function getFallbackIsEnabled() {
+			if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_ENABLED ] ) ) {
+				return $this->options [ PostmanOptions::FALLBACK_SMTP_ENABLED ];
+			}
 			return false;
-        }
+		}
 
-        public function getFallbackHostname() {
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_HOSTNAME ] ) ) {
-                return $this->options [ PostmanOptions::FALLBACK_SMTP_HOSTNAME ];
-            }
-        }
+		/**
+		 * Active primary connection index (multi-connection schema).
+		 *
+		 * @return int
+		 */
+		public function getSelectedPrimary() {
+			if ( isset( $this->options['selected_primary'] ) ) {
+				return (int) $this->options['selected_primary'];
+			}
+			if ( isset( $this->options['primary_connection'] ) ) {
+				return (int) $this->options['primary_connection'];
+			}
+			return 0;
+		}
 
-        public function getFallbackPort() {
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_PORT ] ) ) {
-                return $this->options [ PostmanOptions::FALLBACK_SMTP_PORT ];
-            }
-        }
+		/**
+		 * Legacy single fallback connection index.
+		 *
+		 * @return int
+		 */
+		public function getSelectedFallback() {
+			if ( isset( $this->options['selected_fallback'] ) ) {
+				return (int) $this->options['selected_fallback'];
+			}
+			return 1;
+		}
 
-        public function getFallbackSecurity() {
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_SECURITY ] ) ) {
-                return $this->options [ PostmanOptions::FALLBACK_SMTP_SECURITY ];
-            }
-        }
+		public function getFallbackHostname() {
+			if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_HOSTNAME ] ) ) {
+				return $this->options [ PostmanOptions::FALLBACK_SMTP_HOSTNAME ];
+			}
+		}
 
-        public function getFallbackAuth() {
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_USE_AUTH ] ) ) {
-                return $this->options [ PostmanOptions::FALLBACK_SMTP_USE_AUTH ];
-            }
-        }
+		public function getFallbackPort() {
+			if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_PORT ] ) ) {
+				return $this->options [ PostmanOptions::FALLBACK_SMTP_PORT ];
+			}
+		}
 
-        public function getFallbackUsername() {
-            if ( defined( 'POST_SMTP_FALLBACK_AUTH_USERNAME' ) ) {
-                return POST_SMTP_FALLBACK_AUTH_USERNAME;
-            }
+		public function getFallbackSecurity() {
+			if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_SECURITY ] ) ) {
+				return $this->options [ PostmanOptions::FALLBACK_SMTP_SECURITY ];
+			}
+		}
 
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_USERNAME ] ) ) {
-                return $this->options [ PostmanOptions::FALLBACK_SMTP_USERNAME ];
-            }
-        }
+		public function getFallbackAuth() {
+			if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_USE_AUTH ] ) ) {
+				return $this->options [ PostmanOptions::FALLBACK_SMTP_USE_AUTH ];
+			}
+		}
+
+		public function getFallbackUsername() {
+			if ( defined( 'POST_SMTP_FALLBACK_AUTH_USERNAME' ) ) {
+				return POST_SMTP_FALLBACK_AUTH_USERNAME;
+			}
+
+			if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_USERNAME ] ) ) {
+				return $this->options [ PostmanOptions::FALLBACK_SMTP_USERNAME ];
+			}
+		}
 
 
-        public function getFallbackPassword() {
-            if ( defined( 'POST_SMTP_FALLBACK_AUTH_PASSWORD' ) ) {
-                return POST_SMTP_FALLBACK_AUTH_PASSWORD;
-            }
+		public function getFallbackPassword() {
+			if ( defined( 'POST_SMTP_FALLBACK_AUTH_PASSWORD' ) ) {
+				return POST_SMTP_FALLBACK_AUTH_PASSWORD;
+			}
 
-            if ( isset( $this->options [ PostmanOptions::FALLBACK_SMTP_PASSWORD ] ) ) {
-                return base64_decode( $this->options [ PostmanOptions::FALLBACK_SMTP_PASSWORD ] );
-            }
-        }
+			if ( isset( $this->options[ PostmanOptions::FALLBACK_SMTP_PASSWORD ] ) ) {
+				$value = $this->options[ PostmanOptions::FALLBACK_SMTP_PASSWORD ];
 
-        // End Fallback
+				// First decode
+				$decoded = base64_decode( $value, true );
+
+				// If decoding fails, return as is
+				if ( $decoded === false ) {
+					return $value;
+				}
+
+				// Check if it looks like another base64 string (only base64 chars and length multiple of 4)
+				if ( preg_match( '/^[A-Za-z0-9\/\r\n+]*={0,2}$/', $decoded ) && strlen( $decoded ) % 4 === 0 ) {
+					$double_decoded = base64_decode( $decoded, true );
+					if ( $double_decoded !== false ) {
+						return $double_decoded;
+					}
+				}
+
+				return $decoded;
+			}
+
+			return null;
+		}
+
+
+		// End Fallback
 
 		public function getMandrillApiKey() {
 			if ( defined( 'POST_SMTP_API_KEY' ) ) {
@@ -571,18 +641,102 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 				return $this->options [ PostmanOptions::DISABLE_EMAIL_VALIDAITON ]; }
 		}
 
+	/**
+	 * @since 2.1
+	 * @version 1.0
+	 */
+	public function getSendinblueApiKey() {
+
+		if ( defined( 'POST_SMTP_API_KEY' ) ) {
+			return POST_SMTP_API_KEY;
+		}
+
+		if ( isset( $this->options[PostmanOptions::SENDINBLUE_API_KEY] ) ) {
+			return base64_decode( $this->options[PostmanOptions::SENDINBLUE_API_KEY] );
+		}
+
+	}
+
+	/**
+	 * Get Mailtrap API Key
+	 * @since 2.9.0
+	 * @version 1.0
+	 * @return string|null
+	 */
+	public function getMailtrapApiKey() {
+
+		if ( defined( 'POST_SMTP_API_KEY' ) ) {
+			return POST_SMTP_API_KEY;
+		}
+
+		if ( isset( $this->options[PostmanOptions::MAILTRAP_API_KEY] ) ) {
+			return base64_decode( $this->options[PostmanOptions::MAILTRAP_API_KEY] );
+		}
+
+	}
+
+	/**
+	 * Get Emailit API Key
+	 * @return string|null
+	 */
+	public function getEmailitApiKey() {			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+                return POST_SMTP_API_KEY;
+            }
+
+			if ( isset( $this->options[ PostmanOptions::EMAILIT_API_KEY ] ) ) {
+				return base64_decode( $this->options[ PostmanOptions::EMAILIT_API_KEY ] );
+			}
+			return null;
+		}
+		
+		/**
+		 * Get Maileroo API Key
+		 * @return string|null
+		 */
+		public function getMailerooApiKey() {
+            
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
+
+			if ( isset( $this->options[ PostmanOptions::MAILEROO_API_KEY ] ) ) {
+				return base64_decode( $this->options[ PostmanOptions::MAILEROO_API_KEY ] );
+			}
+			return null;
+		}
+		
+
+				
+		/**
+		 * Get Maileroo API Key
+		 * @return string|null
+		 */
+		public function getSweegoApiKey() {
+            
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
+
+			if ( isset( $this->options[ PostmanOptions::SWEEGO_API_KEY ] ) ) {
+				return base64_decode( $this->options[ PostmanOptions::SWEEGO_API_KEY ] );
+			}
+			return null;
+		}
+
         /**
-         * @since 2.1
+         * Get Resend API Key
+         * 
+         * @since 3.2.0
          * @version 1.0
          */
-        public function getSendinblueApiKey() {
+        public function getResendApiKey() {
 
             if ( defined( 'POST_SMTP_API_KEY' ) ) {
                 return POST_SMTP_API_KEY;
             }
 
-            if ( isset( $this->options[PostmanOptions::SENDINBLUE_API_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::SENDINBLUE_API_KEY] );
+            if ( isset( $this->options[PostmanOptions::RESEND_API_KEY] ) ) {
+                return base64_decode( $this->options[PostmanOptions::RESEND_API_KEY] );
             }
 
         }
@@ -590,82 +744,82 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		/**
 		 * Gets Mailjet API key
 		 * 
-         * @since 2.7
-         * @version 1.0
-         */
+		 * @since 2.7
+		 * @version 1.0
+		 */
 
 		public function getMailjetApiKey() {
 
-            if ( defined( 'POST_SMTP_API_KEY' ) ) {
-                return POST_SMTP_API_KEY;
-            }
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
 
-            if ( isset( $this->options[PostmanOptions::MAILJET_API_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::MAILJET_API_KEY] );
-            }
+			if ( isset( $this->options[PostmanOptions::MAILJET_API_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::MAILJET_API_KEY] );
+			}
 
-        }
+		}
 
 		/**
 		 * Get SendPulse API key
 		 * 
-         * @since 2.7
-         * @version 1.0
-         */
+		 * @since 2.7
+		 * @version 1.0
+		 */
 		public function getSendpulseApiKey() {
 
-            if ( defined( 'POST_SMTP_API_KEY' ) ) {
-                return POST_SMTP_API_KEY;
-            }
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
 
-            if ( isset( $this->options[PostmanOptions::SENDPULSE_API_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::SENDPULSE_API_KEY] );
-            }
+			if ( isset( $this->options[PostmanOptions::SENDPULSE_API_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::SENDPULSE_API_KEY] );
+			}
 
-        }
+		}
 
 		/**
 		 * Gets Mailjet Secret key
 		 * 
-         * @since 2.7
-         * @version 1.0
-         */
+		 * @since 2.7
+		 * @version 1.0
+		 */
 		public function getMailjetSecretKey() {
 
-            if ( defined( 'POST_SMTP_API_KEY' ) ) {
-                return POST_SMTP_API_KEY;
-            }
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
 
-            if ( isset( $this->options[PostmanOptions::MAILJET_SECRET_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::MAILJET_SECRET_KEY] );
-            }
+			if ( isset( $this->options[PostmanOptions::MAILJET_SECRET_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::MAILJET_SECRET_KEY] );
+			}
 
-        }
+		}
 
 		/**
 		 * Gets SendPulse Secret key
 		 * 
-         * @since 2.7
-         * @version 1.0
-         */
+		 * @since 2.7
+		 * @version 1.0
+		 */
 		public function getSendpulseSecretKey() {
 
-            if ( defined( 'POST_SMTP_SECRET_KEY' ) ) {
-                return POST_SMTP_SECRET_KEY;
-            }
+			if ( defined( 'POST_SMTP_SECRET_KEY' ) ) {
+				return POST_SMTP_SECRET_KEY;
+			}
 
-            if ( isset( $this->options[PostmanOptions::SENDPULSE_SECRET_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::SENDPULSE_SECRET_KEY] );
-            }
+			if ( isset( $this->options[PostmanOptions::SENDPULSE_SECRET_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::SENDPULSE_SECRET_KEY] );
+			}
 
-        }
+		}
 
 		/**
 		 * Gets SparkPost API key
 		 * 
-         * @since 2.2
-         * @version 1.0
-         */
+		 * @since 2.2
+		 * @version 1.0
+		 */
 		public function getSparkPostApiKey() {
 
 			if ( defined( 'POST_SMTP_API_KEY' ) ) {
@@ -680,20 +834,20 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 
 		/**
-         * @since 2.6.0
-         * @version 1.0
-         */
-        public function getElasticEmailApiKey() {
+		 * @since 2.6.0
+		 * @version 1.0
+		 */
+		public function getElasticEmailApiKey() {
 
-            if ( defined( 'POST_SMTP_API_KEY' ) ) {
-                return POST_SMTP_API_KEY;
-            }
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
 
-            if ( isset( $this->options[PostmanOptions::ELASTICEMAIL_API_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::ELASTICEMAIL_API_KEY] );
-            }
+			if ( isset( $this->options[PostmanOptions::ELASTICEMAIL_API_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::ELASTICEMAIL_API_KEY] );
+			}
 
-        }
+		}
 
 		/**
 		 * (non-PHPdoc)
@@ -736,12 +890,12 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		}
 
 		public function getSmtpMailer() {
-		    if ( empty($this->options [ 'smtp_mailers' ]) ) {
-		        return 'postsmtp';
-            }
+			if ( empty($this->options [ 'smtp_mailers' ]) ) {
+				return 'postsmtp';
+			}
 
-            return $this->options [ 'smtp_mailers' ];
-        }
+			return $this->options [ 'smtp_mailers' ];
+		}
 
 		public function isAuthTypePassword() {
 			return $this->isAuthTypeLogin() || $this->isAuthTypeCrammd5() || $this->isAuthTypePlain();
@@ -835,15 +989,15 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 
 		public function getPostmarkApiKey() {
 
-            if ( defined( 'POST_SMTP_API_KEY' ) ) {
-                return POST_SMTP_API_KEY;
-            }
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
 
-            if ( isset( $this->options[PostmanOptions::POSTMARK_API_KEY] ) ) {
-                return base64_decode( $this->options[PostmanOptions::POSTMARK_API_KEY] );
-            }
+			if ( isset( $this->options[PostmanOptions::POSTMARK_API_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::POSTMARK_API_KEY] );
+			}
 
-        }
+		}
 
 
 		/**
