@@ -8,7 +8,9 @@ import { renderConfigureSenderFields } from '../../setup-wizard/components/Wizar
 import {
 	appendOAuthReturnRouteToParams,
 	appendOAuthReturnRouteToUrl,
+	OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD,
 } from '../../../utils/oauthReturnRoute';
+import { WIZARD_OAUTH_RETURN_KEY } from '../../setup-wizard/SetupWizardContext';
 
 const CopyReadonlyField = ( { label, hint, value } ) => {
 	const [ copied, setCopied ] = useState( false );
@@ -484,6 +486,13 @@ const Office365OneClickBlock = ( {
 					oauthReturnRoute
 				);
 				if ( url ) {
+					if ( oauthReturnRoute === OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD ) {
+						try {
+							window.sessionStorage.setItem( WIZARD_OAUTH_RETURN_KEY, '1' );
+						} catch {
+							// sessionStorage unavailable
+						}
+					}
 					setLiveSignInUrl( url );
 					window.location.assign( url );
 				} else {
