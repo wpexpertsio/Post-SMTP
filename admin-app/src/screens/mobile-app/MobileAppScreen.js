@@ -28,7 +28,7 @@ const MobileAppScreen = () => {
 	}
 
 	const handleCopy = async () => {
-		const text = data?.secret_key || data?.connect_url || '';
+		const text = data?.secret_key || '';
 		if ( ! text ) {
 			return;
 		}
@@ -217,7 +217,8 @@ const MobileAppScreen = () => {
 								<div className="ps-v2-mobile-connect__block">
 									<p className="ps-v2-mobile-connect__label">Secret Key</p>
 									<p className="ps-v2-mobile-connect__hint">
-										Paste this in the app if you can&apos;t scan the QR code.
+										Paste this code in the app if you can&apos;t scan the QR code.
+										It includes the full connection key (starts with pst_sk_).
 									</p>
 									<div className="ps-v2-mobile-secret-row">
 										<div className="ps-v2-mobile-secret-field">
