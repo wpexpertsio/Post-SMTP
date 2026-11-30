@@ -1,0 +1,46 @@
+{
+    "name": "post-smtp/google-api-client-build",
+    "description": "Build scoped Google API client for Post SMTP (Gmail only)",
+    "license": "Apache-2.0",
+    "type": "project",
+    "require": {
+        "google/apiclient": "^2.18.1"
+    },
+    "extra": {
+        "google/apiclient-services": [
+            "Gmail"
+        ]
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@prefix-dependencies"
+        ],
+        "post-update-cmd": [
+            "@prefix-dependencies"
+        ],
+        "prefix-dependencies": [
+            "mkdir -p php-scoper && echo '{ \"require\": { \"humbug/php-scoper\": \"^0.17.0\" }, \"config\": { \"platform\": { \"php\": \"7.4\" }, \"allow-plugins\": { \"composer/package-versions-deprecated\": true } }, \"minimum-stability\": \"dev\", \"prefer-stable\": true }' > php-scoper/composer.json",
+            "@composer --working-dir=php-scoper install --no-interaction",
+            "@php -dxdebug.mode=off php-scoper/vendor/bin/php-scoper add --config=scoper.inc.php --output-dir=./build/vendor --force --quiet",
+            "rm -rf php-scoper",
+            "@autoload-third-party",
+            "@deploy-to-vendor-prefixed"
+        ],
+        "autoload-third-party": [
+            "echo '{ \"autoload\": { \"classmap\": [\"\"] } }' > build/composer.json",
+            "@composer --working-dir=build dump-autoload --classmap-authoritative --no-interaction"
+        ],
+        "deploy-to-vendor-prefixed": [
+            "@php deploy-google-vendor.php"
+        ]
+    }
+}

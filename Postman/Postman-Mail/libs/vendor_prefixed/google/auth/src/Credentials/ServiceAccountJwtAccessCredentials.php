@@ -90,7 +90,7 @@ class ServiceAccountJwtAccessCredentials extends \PostSMTP\Vendor\Google\Auth\Cr
      * @param callable $httpHandler callback which delivers psr7 request
      * @return array<mixed> updated metadata hashmap
      */
-    public function updateMetadata($metadata, $authUri = null, callable $httpHandler = null)
+    public function updateMetadata($metadata, $authUri = null, ?callable $httpHandler = null)
     {
         $scope = $this->auth->getScope();
         if (empty($authUri) && empty($scope)) {
@@ -106,7 +106,7 @@ class ServiceAccountJwtAccessCredentials extends \PostSMTP\Vendor\Google\Auth\Cr
      *
      * @return null|array{access_token:string} A set of auth related metadata
      */
-    public function fetchAuthToken(callable $httpHandler = null)
+    public function fetchAuthToken(?callable $httpHandler = null)
     {
         $audience = $this->auth->getAudience();
         $scope = $this->auth->getScope();
@@ -143,7 +143,7 @@ class ServiceAccountJwtAccessCredentials extends \PostSMTP\Vendor\Google\Auth\Cr
      * @param callable $httpHandler Not used by this credentials type.
      * @return string|null
      */
-    public function getProjectId(callable $httpHandler = null)
+    public function getProjectId(?callable $httpHandler = null)
     {
         return $this->projectId;
     }
@@ -155,7 +155,7 @@ class ServiceAccountJwtAccessCredentials extends \PostSMTP\Vendor\Google\Auth\Cr
      * @param callable $httpHandler Not used by this credentials type.
      * @return string
      */
-    public function getClientName(callable $httpHandler = null)
+    public function getClientName(?callable $httpHandler = null)
     {
         return $this->auth->getIssuer();
     }

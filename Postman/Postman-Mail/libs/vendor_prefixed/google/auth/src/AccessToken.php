@@ -65,7 +65,7 @@ class AccessToken
      * @param callable $httpHandler [optional] An HTTP Handler to deliver PSR-7 requests.
      * @param CacheItemPoolInterface $cache [optional] A PSR-6 compatible cache implementation.
      */
-    public function __construct(callable $httpHandler = null, \PostSMTP\Vendor\Psr\Cache\CacheItemPoolInterface $cache = null)
+    public function __construct(?callable $httpHandler = null, ?\PostSMTP\Vendor\Psr\Cache\CacheItemPoolInterface $cache = null)
     {
         $this->httpHandler = $httpHandler ?: \PostSMTP\Vendor\Google\Auth\HttpHandler\HttpHandlerFactory::build(\PostSMTP\Vendor\Google\Auth\HttpHandler\HttpClientCache::getHttpClient());
         $this->cache = $cache ?: new \PostSMTP\Vendor\Google\Auth\Cache\MemoryCacheItemPool();

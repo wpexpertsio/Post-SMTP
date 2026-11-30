@@ -59,7 +59,7 @@ class Verify
      * Instantiates the class, but does not initiate the login flow, leaving it
      * to the discretion of the caller.
      */
-    public function __construct(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http = null, \PostSMTP\Vendor\Psr\Cache\CacheItemPoolInterface $cache = null, $jwt = null)
+    public function __construct(?\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http = null, ?\PostSMTP\Vendor\Psr\Cache\CacheItemPoolInterface $cache = null, $jwt = null)
     {
         if (null === $http) {
             $http = new \PostSMTP\Vendor\GuzzleHttp\Client();

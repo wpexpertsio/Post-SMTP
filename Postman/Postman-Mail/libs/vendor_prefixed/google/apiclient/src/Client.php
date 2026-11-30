@@ -243,7 +243,7 @@ class Client
      * @param ClientInterface $authHttp optional.
      * @return array access token
      */
-    public function fetchAccessTokenWithAssertion(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $authHttp = null)
+    public function fetchAccessTokenWithAssertion(?\PostSMTP\Vendor\GuzzleHttp\ClientInterface $authHttp = null)
     {
         if (!$this->isUsingApplicationDefaultCredentials()) {
             throw new \DomainException('set the JSON service account credentials using' . ' Google\\Client::setAuthConfig or set the path to your JSON file' . ' with the "GOOGLE_APPLICATION_CREDENTIALS" environment variable' . ' and call Google\\Client::useApplicationDefaultCredentials to' . ' refresh a token with assertion.');
@@ -333,7 +333,7 @@ class Client
      * @param ClientInterface $http the http client object.
      * @return ClientInterface the http client object
      */
-    public function authorize(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http = null)
+    public function authorize(?\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http = null)
     {
         $http = $http ?: $this->getHttpClient();
         $authHandler = $this->getAuthHandler();
