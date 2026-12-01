@@ -41,6 +41,11 @@ final class AdminExperienceGuard {
 			exit;
 		}
 
+		if ( LegacyRevertPage::PAGE_SLUG === $page ) {
+			wp_safe_redirect( ReactAdminSubmenu::dashboardUrlForRoute( 'tools/revert-legacy' ) );
+			exit;
+		}
+
 		$revamp_route = ReactAdminSubmenu::routeForPageSlug( $page );
 		if ( null !== $revamp_route ) {
 			wp_safe_redirect( ReactAdminSubmenu::dashboardUrlForRoute( $revamp_route ) );

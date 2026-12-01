@@ -2,8 +2,6 @@ import { useEffect, useState } from '@wordpress/element';
 import { useQuery } from '@tanstack/react-query';
 import apiFetch from '../../api/client';
 import FormGenerator from '../../components/form-generator/FormGenerator';
-import RevertLegacyPanel from '../../components/RevertLegacyPanel';
-
 const ConnectionsScreen = () => {
 	const [ selectedProvider, setSelectedProvider ] = useState( null );
 	const [ formValues, setFormValues ] = useState( {} );
@@ -82,7 +80,6 @@ const ConnectionsScreen = () => {
 					</>
 				) }
 			</div>
-			<RevertLegacyPanel />
 		</div>
 	);
 };

@@ -114,8 +114,95 @@
 .ps-v2-tools-empty,
 .ps-v2-tools-placeholder,
 .ps-v2-tools-import-export,
-.ps-v2-tools-reset {
+.ps-v2-tools-reset,
+.ps-v2-tools-revert-legacy {
 	max-width: 640px;
+}
+
+/* —— Revert to Legacy (672:8724) —— */
+.ps-v2-tools-revert-legacy__card {
+	gap: 15px;
+}
+
+.ps-v2-tools-revert-legacy__banner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 8px 12px;
+	background: #eff8ff;
+	border: 1px solid #b2ddff;
+	border-radius: 4px;
+}
+
+.ps-v2-tools-revert-legacy__banner-icon {
+	flex: 0 0 15px;
+	width: 15px;
+	height: 15px;
+	display: block;
+}
+
+.ps-v2-tools-revert-legacy__banner-text {
+	margin: 0;
+	font-family: Inter, Satoshi, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: normal;
+	color: #175cd3;
+}
+
+.ps-v2-tools-revert-legacy__body,
+.ps-v2-tools-revert-legacy__backup {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #6c6c6c;
+}
+
+.ps-v2-tools-revert-legacy__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 15px;
+	align-items: center;
+}
+
+.ps-v2-tools-revert-legacy__btn {
+	font-family: Satoshi, Inter, sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: normal;
+	padding: 8px 16px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.ps-v2-tools-revert-legacy__btn--outline {
+	background: #fff;
+	border: 1px solid #d0d0d0;
+	color: #2d3340;
+}
+
+.ps-v2-tools-revert-legacy__btn--outline:hover:not(:disabled),
+.ps-v2-tools-revert-legacy__btn--outline:focus:not(:disabled) {
+	border-color: #b8b8b8;
+}
+
+.ps-v2-tools-revert-legacy__btn--primary {
+	background: #5279cc;
+	border: 1px solid #5279cc;
+	color: #fff;
+}
+
+.ps-v2-tools-revert-legacy__btn--primary:hover:not(:disabled),
+.ps-v2-tools-revert-legacy__btn--primary:focus:not(:disabled) {
+	background: #4669b8;
+	border-color: #4669b8;
+}
+
+.ps-v2-tools-revert-legacy__btn:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
 }
 
 /* —— Import Export (560:10350) —— */

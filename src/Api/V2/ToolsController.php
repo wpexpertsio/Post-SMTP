@@ -11,6 +11,7 @@ use PostSMTP\Tools\CheckConnectionService;
 use PostSMTP\Tools\DiagnosticReportService;
 use PostSMTP\Tools\ImportExportSettingsService;
 use PostSMTP\Tools\ResetPluginService;
+use PostSMTP\Tools\RevertLegacyToolService;
 use PostSMTP\Tools\TestEmailService;
 use WP_REST_Request;
 use WP_REST_Server;
@@ -31,12 +32,15 @@ final class ToolsController extends BaseController {
 
 	private ResetPluginService $resetService;
 
+	private RevertLegacyToolService $revertLegacyService;
+
 	public function __construct() {
-		$this->service             = new TestEmailService();
-		$this->checkService        = new CheckConnectionService();
-		$this->diagnosticService   = new DiagnosticReportService();
-		$this->importExportService = new ImportExportSettingsService();
-		$this->resetService        = new ResetPluginService();
+		$this->service               = new TestEmailService();
+		$this->checkService          = new CheckConnectionService();
+		$this->diagnosticService     = new DiagnosticReportService();
+		$this->importExportService   = new ImportExportSettingsService();
+		$this->resetService          = new ResetPluginService();
+		$this->revertLegacyService   = new RevertLegacyToolService();
 	}
 
 	public function register_routes(): void {
@@ -179,6 +183,30 @@ final class ToolsController extends BaseController {
 
 		register_rest_route(
 			$this->namespace,
+			'/tools/revert-legacy',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'getRevertLegacy' ),
+					'permission_callback' => array( $this, 'checkPermission' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/tools/revert-legacy/acknowledge',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'postRevertLegacyAcknowledge' ),
+					'permission_callback' => array( $this, 'checkPermission' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/tools/send-test-email/preview',
 			array(
 				array(
@@ -308,6 +336,33 @@ final class ToolsController extends BaseController {
 
 	public function getResetPlugin() {
 		return rest_ensure_response( $this->resetService->getBootstrap() );
+	}
+
+	public function getRevertLegacy() {
+		$payload = $this->revertLegacyService->getBootstrap();
+		if ( empty( $payload['available'] ) ) {
+			return new \WP_REST_Response(
+				array(
+					'available' => false,
+					'message'   => __( 'Revert to Legacy is only available after migration.', 'post-smtp' ),
+				),
+				403
+			);
+		}
+
+		return rest_ensure_response( $payload );
+	}
+
+	public function postRevertLegacyAcknowledge( WP_REST_Request $request ) {
+		$nonce_check = $this->requireRestNonce( $request );
+		if ( is_wp_error( $nonce_check ) ) {
+			return $nonce_check;
+		}
+
+		$result = $this->revertLegacyService->acknowledgeMigration();
+		$status = ! empty( $result['success'] ) ? 200 : 400;
+
+		return new \WP_REST_Response( $result, $status );
 	}
 
 	public function postResetPlugin( WP_REST_Request $request ) {

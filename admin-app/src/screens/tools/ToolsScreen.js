@@ -5,6 +5,7 @@ import CheckConnectionPanel from './components/CheckConnectionPanel';
 import DiagnosticReportPanel from './components/DiagnosticReportPanel';
 import ImportExportPanel from './components/ImportExportPanel';
 import ResetPluginPanel from './components/ResetPluginPanel';
+import RevertLegacyPanel from './components/RevertLegacyPanel';
 import { DEFAULT_TOOL_SLUG } from './toolsNav';
 
 const ToolsScreen = () => {
@@ -22,6 +23,8 @@ const ToolsScreen = () => {
 				return <ImportExportPanel />;
 			case 'reset-plugin':
 				return <ResetPluginPanel />;
+			case 'revert-legacy':
+				return <RevertLegacyPanel />;
 			default:
 				return (
 					<div className="ps-v2-tools-placeholder">

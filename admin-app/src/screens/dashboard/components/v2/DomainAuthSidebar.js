@@ -1,5 +1,3 @@
-import { domainFromSiteUrl } from '../../../../utils/format';
-import { getAdminConfig } from '../../../../config/admin';
 import { statusCheck, statusFail } from './sidebarAssets';
 
 const CHECKS = [
@@ -13,8 +11,6 @@ const CHECKS = [
  * Figma: Post-SMTP-Dashboard-Revamp — node 672-4945
  */
 const DomainAuthSidebar = () => {
-	const config = getAdminConfig();
-	const domain = domainFromSiteUrl( config.siteUrl || '' );
 	const passing = CHECKS.filter( ( c ) => c.pass ).length;
 	const score = Math.round( ( passing / CHECKS.length ) * 100 );
 
@@ -22,7 +18,6 @@ const DomainAuthSidebar = () => {
 		<section className="ps-v2-domain-card" data-figma-node="672:4945">
 			<header className="ps-v2-domain-card__head">
 				<h3>Domain authentication</h3>
-				<span className="ps-v2-domain-card__domain">{ domain }</span>
 			</header>
 
 			<div className="ps-v2-domain-card__grid">

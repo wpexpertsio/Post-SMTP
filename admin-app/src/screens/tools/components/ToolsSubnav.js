@@ -1,11 +1,15 @@
 import { NavLink } from 'react-router-dom';
-import { TOOLS_NAV } from '../toolsNav';
+import { getAdminConfig } from '../../../config/admin';
+import { getToolsNavItems } from '../toolsNav';
 import { TOOLS_NAV_ICONS } from '../toolsNavAssets';
 
-const ToolsSubnav = ( { activeSlug } ) => (
+const ToolsSubnav = ( { activeSlug } ) => {
+	const navItems = getToolsNavItems( Boolean( getAdminConfig().canRevertLegacy ) );
+
+	return (
 	<nav className="ps-v2-tools-nav" aria-label="Tools" data-figma-node="547:6890">
 		<ul className="ps-v2-tools-nav__list">
-			{ TOOLS_NAV.map( ( item ) => {
+			{ navItems.map( ( item ) => {
 				const icon = TOOLS_NAV_ICONS[ item.slug ];
 				return (
 					<li key={ item.slug } className="ps-v2-tools-nav__item">
@@ -30,6 +34,7 @@ const ToolsSubnav = ( { activeSlug } ) => (
 			} ) }
 		</ul>
 	</nav>
-);
+	);
+};
 
 export default ToolsSubnav;

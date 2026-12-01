@@ -91,13 +91,7 @@ final class ReactAdminSubmenu {
 	 * @return string[]
 	 */
 	public static function protectedSubmenuSlugs(): array {
-		$slugs = self::reactShellPageSlugs();
-
-		if ( CohortResolver::current() === CohortResolver::COHORT_MIGRATED ) {
-			$slugs[] = LegacyRevertPage::PAGE_SLUG;
-		}
-
-		return array_values( array_unique( $slugs ) );
+		return array_values( array_unique( self::reactShellPageSlugs() ) );
 	}
 
 	public static function routeForPageSlug( string $page_slug ): ?string {

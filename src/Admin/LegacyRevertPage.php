@@ -19,23 +19,7 @@ final class LegacyRevertPage {
 	public const PAGE_SLUG = 'post_smtp_revert_legacy';
 
 	public static function init(): void {
-		add_action( 'admin_menu', array( self::class, 'registerPage' ), 99 );
 		add_action( 'admin_post_post_smtp_revert_legacy', array( self::class, 'handleRevert' ) );
-	}
-
-	public static function registerPage(): void {
-		if ( CohortResolver::current() !== CohortResolver::COHORT_MIGRATED ) {
-			return;
-		}
-
-		add_submenu_page(
-			'postman',
-			__( 'Revert to Legacy', 'post-smtp' ),
-			__( 'Revert to Legacy', 'post-smtp' ),
-			'manage_options',
-			self::PAGE_SLUG,
-			array( self::class, 'renderPage' )
-		);
 	}
 
 	public static function handleRevert(): void {

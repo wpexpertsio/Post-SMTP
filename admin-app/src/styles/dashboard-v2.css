@@ -1255,10 +1255,7 @@
 }
 
 .ps-v2-domain-card__head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
+	display: block;
 }
 
 .ps-v2-domain-card h3 {
@@ -1267,18 +1264,7 @@
 	font-weight: 700;
 	line-height: normal;
 	color: #2d3340;
-}
-
-.ps-v2-domain-card__domain {
-	padding: 7px;
-	font-size: 14px;
-	font-weight: 400;
-	line-height: normal;
-	color: #4a4a4a;
 	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	max-width: 50%;
 }
 
 .ps-v2-domain-card__grid {
