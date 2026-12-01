@@ -28,6 +28,87 @@
 	max-width: 100%;
 }
 
+/* Add connection — setup guide row aligns with configure panel (Figma 672:5745) */
+.ps-v2-conn-layout--aligned-sidebar {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) min(300px, 100%);
+	grid-template-rows: auto auto;
+	column-gap: 20px;
+	row-gap: 20px;
+	align-items: start;
+	flex-wrap: nowrap;
+}
+
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-panel--choose {
+	grid-column: 1;
+	grid-row: 1;
+}
+
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-panel--configure {
+	grid-column: 1;
+	grid-row: 2;
+}
+
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-choose__aside--upper {
+	grid-column: 2;
+	grid-row: 1;
+	align-self: stretch;
+}
+
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-choose__aside--lower {
+	grid-column: 2;
+	grid-row: 2;
+}
+
+.ps-v2-conn-choose__aside--upper,
+.ps-v2-conn-choose__aside--lower {
+	flex: none;
+	max-width: min(300px, 100%);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.ps-v2-conn-choose__aside--upper {
+	position: relative;
+	overflow: visible;
+}
+
+.ps-v2-conn-choose__aside--lower {
+	position: sticky;
+	top: 0;
+	align-self: start;
+	z-index: 1;
+}
+
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-choose__aside--lower .ps-v2-conn-helper-stack {
+	margin-bottom: 0;
+	position: static;
+}
+
+/* Edit connection — configure + setup guide share top row; promo/mailers below help */
+.ps-v2-conn-layout--edit-mailer .ps-v2-conn-panel--edit-main {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+}
+
+.ps-v2-conn-layout--edit-mailer .ps-v2-conn-choose__aside--lower {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+.ps-v2-conn-layout--edit-mailer .ps-v2-conn-choose__aside--upper {
+	grid-column: 2;
+	grid-row: 2;
+	align-self: start;
+}
+
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-panel--configure,
+.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-choose__aside--lower {
+	margin-top: 0;
+}
+
 .ps-v2-conn-panel--main {
 	flex: 1 1 520px;
 	max-width: 100%;
@@ -594,15 +675,9 @@
 	display: flex;
 	flex-direction: column;
 	gap: 20px;
-	position: sticky;
-	top: 20px;
+	position: relative;
 	align-self: flex-start;
-	max-height: calc(100vh - 40px);
-	overflow-y: auto;
-	overflow-x: clip;
-	overflow-anchor: none;
-	overscroll-behavior: contain;
-	scroll-behavior: smooth;
+	overflow: visible;
 }
 
 .ps-v2-conn-choose__aside .ps-v2-conn-promo {
@@ -621,6 +696,9 @@
 
 .ps-v2-conn-choose__aside .ps-v2-conn-helper-stack {
 	flex-shrink: 0;
+	position: sticky;
+	top: 20px;
+	z-index: 1;
 }
 
 .ps-v2-mailer-choose__rows {
@@ -1529,6 +1607,7 @@
 }
 
 .ps-v2-gmail-configure__google-btn--brand {
+	border-color: #000;
 	background: #000;
 	color: #fff;
 	box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
@@ -1611,15 +1690,18 @@
 }
 
 .ps-v2-office365-configure__microsoft-btn--brand {
-	border-color: #d1d5db;
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+	border-color: #000;
+	background: #000;
+	color: #fff;
+	font-weight: 700;
+	box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
 }
 
 .ps-v2-office365-configure__microsoft-btn--brand:hover,
 .ps-v2-office365-configure__microsoft-btn--brand:focus-visible {
-	border-color: #9ca3af;
-	background: #f9fafb;
-	color: #111827;
+	border-color: #1a1a1a;
+	background: #1a1a1a;
+	color: #fff;
 }
 
 .ps-v2-office365-configure__microsoft-btn--locked {
@@ -1887,6 +1969,21 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 		flex-direction: column;
 	}
 
+	.ps-v2-conn-layout--aligned-sidebar {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-panel--choose,
+	.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-panel--configure,
+	.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-choose__aside--upper,
+	.ps-v2-conn-layout--aligned-sidebar .ps-v2-conn-choose__aside--lower {
+		grid-column: auto;
+		grid-row: auto;
+		width: 100%;
+		max-width: 100%;
+	}
+
 	.ps-v2-conn-panel--main,
 	.ps-v2-conn-panel--choose,
 	.ps-v2-conn-choose__main {
@@ -1896,7 +1993,9 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 	}
 
 	.ps-v2-conn-promo,
-	.ps-v2-conn-choose__aside {
+	.ps-v2-conn-choose__aside,
+	.ps-v2-conn-choose__aside--upper,
+	.ps-v2-conn-choose__aside--lower {
 		flex: 1 1 auto;
 		max-width: 100%;
 		width: 100%;

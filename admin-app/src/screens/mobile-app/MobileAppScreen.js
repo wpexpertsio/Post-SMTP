@@ -2,8 +2,8 @@ import { useState } from '@wordpress/element';
 import FormNotice from '../connections/components/FormNotice';
 import badgeAppStore from '../../assets/mobile-app/badge-app-store.png';
 import badgeGooglePlay from '../../assets/mobile-app/badge-google-play.png';
-import iconBenefitCheck from '../../assets/mobile-app/icon-benefit-check.svg';
 import iconCheck from '../../assets/mobile-app/icon-check.svg';
+import MobileAppSidebar from './components/MobileAppSidebar';
 import iconCopy from '../../assets/mobile-app/icon-copy.svg';
 import iconPhone from '../../assets/mobile-app/icon-phone.svg';
 import iconRegenerate from '../../assets/mobile-app/icon-regenerate.svg';
@@ -281,21 +281,8 @@ const MobileAppScreen = () => {
 					</section>
 				</div>
 
-				<aside className="ps-v2-mobile-aside" data-figma-node="672:9219">
-					<div className="ps-v2-mobile-card ps-v2-mobile-benefits">
-						<h3 className="ps-v2-mobile-benefits__title">What you get</h3>
-						<p className="ps-v2-mobile-benefits__lead">
-							Check email delivery and get failure alerts on your phone.
-						</p>
-						<ul className="ps-v2-mobile-benefits__list">
-							{ ( data?.benefits || [] ).map( ( item ) => (
-								<li key={ item }>
-									<img src={ iconBenefitCheck } alt="" width="20" height="20" />
-									<span>{ item }</span>
-								</li>
-							) ) }
-						</ul>
-					</div>
+				<aside className="ps-v2-mobile-aside" data-figma-node="1624:20421">
+					<MobileAppSidebar qr={ data?.qr } />
 				</aside>
 			</div>
 		</div>

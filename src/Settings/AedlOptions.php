@@ -79,13 +79,8 @@ final class AedlOptions {
 	 *
 	 * @return array{enable_auto_retry:int,times_to_retry:int}
 	 */
-	public static function autoRetryForLogsApi( bool $pro_active ): array {
-		if ( ! $pro_active ) {
-			return array(
-				'enable_auto_retry' => 0,
-				'times_to_retry'    => 3,
-			);
-		}
+	public static function autoRetryForLogsApi( bool $pro_active = true ): array {
+		unset( $pro_active );
 
 		$pro = self::mergeWithDefaults( self::readRaw() );
 

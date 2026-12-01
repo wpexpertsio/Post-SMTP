@@ -6,9 +6,7 @@ import NotificationsChannelNav from './components/NotificationsChannelNav';
 import NotificationsChannelPageHeader from './components/NotificationsChannelPageHeader';
 import AdminEmailChannelPanel from './components/AdminEmailChannelPanel';
 import NotificationsSetupSidebar from './components/NotificationsSetupSidebar';
-import NotificationsChromeInstallAside from './components/NotificationsChromeInstallAside';
-import NotificationsMobileAppAside from './components/NotificationsMobileAppAside';
-import NotificationsGmailPromoAside from './components/NotificationsGmailPromoAside';
+import NotificationsPushoverMobilePromo from './components/NotificationsPushoverMobilePromo';
 import NotificationsProChannelsAside from './components/NotificationsProChannelsAside';
 import ChromeChannelPanel from './components/ChromeChannelPanel';
 import WebhookChannelPanel from './components/WebhookChannelPanel';
@@ -76,12 +74,7 @@ const NotificationsScreen = () => {
 		}
 	};
 
-	const showProChannelPromos =
-		! isPro &&
-		activeSlug !== 'chrome' &&
-		activeSlug !== 'pushover' &&
-		activeSlug !== 'teams' &&
-		activeSlug !== 'twilio';
+	const showProChannelPromos = ! isPro && activeSlug !== 'teams' && activeSlug !== 'twilio';
 
 	const showLockedUpgradeBar =
 		panelLocked &&
@@ -91,12 +84,13 @@ const NotificationsScreen = () => {
 	const upgradeUrl = activeSettings.upgrade_url || urls.pro;
 	const upgradeLabel = activeSettings.upgrade_label || 'Upgrade to Pro';
 
-	const chromeExtensionUrl =
-		channelSettings.chrome?.chrome_extension_url ||
-		'https://chrome.google.com/webstore/detail/npklmbkpbknkmbohdbpikeidiaekjoch';
-
 	return (
-		<div className="ps-v2-notify-page" data-figma-node="672:7917">
+		<div
+			className="ps-v2-notify-page"
+			data-figma-node={
+				activeSlug === 'chrome' ? '672:7983' : activeSlug === 'pushover' ? '672:8135' : '672:7917'
+			}
+		>
 			<div className="ps-v2-notify-layout">
 				<aside className="ps-v2-notify-layout__nav">
 					<NotificationsChannelNav channels={ channels } activeSlug={ activeSlug } isPro={ isPro } />
@@ -107,9 +101,21 @@ const NotificationsScreen = () => {
 						isPro={ isPro }
 						panelLocked={ panelLocked }
 					/>
-					<div className="ps-v2-notify-content-row">
-						<div className="ps-v2-notify-layout__main">
+					<div
+						className="ps-v2-notify-content-row"
+						data-figma-node={
+							activeSlug === 'chrome' ? '672:7984' : activeSlug === 'pushover' ? '1072:44055' : undefined
+						}
+					>
+						<div
+							className={
+								activeSlug === 'pushover'
+									? 'ps-v2-notify-layout__main ps-v2-notify-layout__main--stacked'
+									: 'ps-v2-notify-layout__main'
+							}
+						>
 							{ renderPanel() }
+							{ activeSlug === 'pushover' && <NotificationsPushoverMobilePromo /> }
 							{ showLockedUpgradeBar && (
 								<div className="ps-v2-notify-upgrade-bar" data-figma-node="1007:24774">
 									<a
@@ -125,13 +131,6 @@ const NotificationsScreen = () => {
 							) }
 						</div>
 						<aside className="ps-v2-notify-layout__aside">
-							{ activeSlug === 'chrome' && (
-								<NotificationsChromeInstallAside installUrl={ chromeExtensionUrl } />
-							) }
-							{ activeSlug === 'pushover' && <NotificationsMobileAppAside /> }
-							{ ( activeSlug === 'chrome' || activeSlug === 'pushover' ) && ! isPro && (
-								<NotificationsGmailPromoAside />
-							) }
 							{ showProChannelPromos && (
 								<NotificationsProChannelsAside promos={ data?.pro_channel_promos } />
 							) }

@@ -1,8 +1,8 @@
 /**
- * Sidebar “Setup helper” / “Need a hand?” copy per mailer (Figma 672:5689, 672:5704).
+ * Sidebar “Setup Guide” / “Need a hand?” copy per mailer (Figma 1963:21866, 672:5704).
  */
 
-const SETUP_TAG = 'Setup helper';
+const SETUP_TAG = 'SETUP GUIDE';
 
 const EXPERT_CARD = {
 	tag: 'Need a hand?',
@@ -15,133 +15,124 @@ const EXPERT_CARD = {
 const DOCS_MAILER_GUIDE =
 	'https://postmansmtp.com/documentation/sockets-addons/post-smtp-complete-mailer-guide/';
 
-const SETUP_LINK_CTA = 'View documentation';
+const SETUP_LINK_CTA = 'View Documentation';
 
 /**
  * @param {string} title
  * @param {string} body
  * @param {string} url
+ * @param {object} [overrides]
  */
-function setupCard( title, body, url ) {
+function setupCard( title, body, url, overrides = {} ) {
 	return {
 		tag: SETUP_TAG,
 		title,
 		body,
 		cta: SETUP_LINK_CTA,
 		url,
+		...overrides,
 	};
+}
+
+/**
+ * @param {string} providerName Display name in title/body
+ * @param {string} url
+ * @param {object} [overrides]
+ */
+function mailerGuide( providerName, url, overrides = {} ) {
+	return setupCard(
+		`${ providerName } Setup Guide`,
+		`Learn how to connect ${ providerName } with Post SMTP.`,
+		url,
+		overrides
+	);
 }
 
 /** @type {Record<string, ReturnType<typeof setupCard>>} */
 const MAILER_SETUP = {
-	gmail_api: setupCard(
-		'What is Gmail?',
-		'Send from Google Workspace or Gmail with secure OAuth.',
-		'https://postmansmtp.com/documentation/sockets-addons/gmail/'
+	gmail_api: mailerGuide( 'Gmail', 'https://postmansmtp.com/documentation/sockets-addons/gmail/', {
+		figmaNode: '1963:22028',
+	} ),
+	office365_api: mailerGuide(
+		'Microsoft 365',
+		'https://postmansmtp.com/documentation/sockets-addons/how-to-configure-post-smtp-with-office-365/',
+		{ figmaNode: '1963:21866' }
 	),
-	office365_api: setupCard(
-		'What is Microsoft 365?',
-		'Connect Outlook / Microsoft 365 for business email.',
-		'https://postmansmtp.com/documentation/sockets-addons/how-to-configure-post-smtp-with-office-365/'
-	),
-	amazon_ses_api: setupCard(
-		'What is Amazon SES?',
-		'High-volume sending with AWS Simple Email Service.',
+	amazon_ses_api: mailerGuide(
+		'Amazon SES',
 		'https://postmansmtp.com/documentation/sockets-addons/amazon-ses-pro/'
 	),
-	sendgrid_api: setupCard(
-		'What is SendGrid?',
-		'Reliable sending for busy sites.',
+	sendgrid_api: mailerGuide(
+		'SendGrid',
 		'https://postmansmtp.com/documentation/sockets-addons/how-to-setup-sendgrid-with-post-smtp/'
 	),
-	mailgun_api: setupCard(
-		'What is Mailgun?',
-		'Developer-friendly API delivery and logs.',
+	mailgun_api: mailerGuide(
+		'Mailgun',
 		'https://postmansmtp.com/documentation/sockets-addons/how-to-configure-post-smtp-with-mail-gun/'
 	),
-	cloudflare_email_api: setupCard(
-		'What is Cloudflare Email?',
-		'Send from addresses on domains you manage in Cloudflare.',
-		DOCS_MAILER_GUIDE
-	),
-	smtp: setupCard(
-		'What is Other SMTP?',
-		'Use any SMTP host, port, and credentials you already have.',
+	cloudflare_email_api: mailerGuide( 'Cloudflare Email', DOCS_MAILER_GUIDE ),
+	smtp: mailerGuide(
+		'Other SMTP',
 		'https://postmansmtp.com/documentation/sockets-addons/configure-post-smtp-with-other-smtp/'
 	),
-	zohomail_api: setupCard(
-		'What is Zoho Mail?',
-		"Send your site's emails through Zoho Mail.",
+	zohomail_api: mailerGuide(
+		'Zoho Mail',
 		'https://postmansmtp.com/documentation/sockets-addons/zoho-with-post-smtp/'
 	),
-	postmark_api: setupCard(
-		'What is Postmark?',
-		'Fast transactional email with great deliverability.',
+	postmark_api: mailerGuide(
+		'Postmark',
 		'https://postmansmtp.com/documentation/sockets-addons/postmark/'
 	),
-	sendinblue_api: setupCard(
-		'What is Brevo?',
-		'Marketing and transactional email from Brevo (Sendinblue).',
+	sendinblue_api: mailerGuide(
+		'Brevo',
 		'https://postmansmtp.com/documentation/sockets-addons/how-to-setup-sendinblue-aka-brevo-with-post-smtp/'
 	),
-	sendpulse_api: setupCard(
-		'What is SendPulse?',
-		'Automated campaigns and transactional sending.',
+	sendpulse_api: mailerGuide(
+		'SendPulse',
 		'https://postmansmtp.com/documentation/sockets-addons/configure-post-smtp-with-sendpulse/'
 	),
-	mailersend_api: setupCard(
-		'What is MailerSend?',
-		'Simple API sending for apps and WordPress.',
+	mailersend_api: mailerGuide(
+		'MailerSend',
 		'https://postmansmtp.com/documentation/sockets-addons/how-to-setup-mailersend-with-post-smtp/'
 	),
-	smtp2go_api: setupCard(
-		'What is SMTP2GO?',
-		'Global SMTP relay with detailed delivery reports.',
+	smtp2go_api: mailerGuide(
+		'SMTP2GO',
 		'https://postmansmtp.com/documentation/sockets-addons/how-to-setup-smtp2go-with-post-smtp/'
 	),
-	elasticemail_api: setupCard(
-		'What is Elastic Email?',
-		'Affordable API and SMTP for high volume.',
+	elasticemail_api: mailerGuide(
+		'Elastic Email',
 		'https://postmansmtp.com/documentation/sockets-addons/configure-post-smtp-with-elastic-email/'
 	),
-	sparkpost_api: setupCard(
-		'What is SparkPost?',
-		'Enterprise-grade email analytics and delivery.',
+	sparkpost_api: mailerGuide(
+		'SparkPost',
 		'https://postmansmtp.com/documentation/sockets-addons/sparkpost/'
 	),
-	smtp_com_api: setupCard(
-		'What is SMTP.com?',
-		'API-based sending without manual SMTP settings.',
+	smtp_com_api: mailerGuide(
+		'SMTP.com',
 		'https://postmansmtp.com/docs/mailers/how-to-setup-smtp-com-with-post-smtp/'
 	),
-	maileroo_api: setupCard(
-		'What is Maileroo?',
-		'Transactional email API built for deliverability.',
+	maileroo_api: mailerGuide(
+		'Maileroo',
 		'https://postmansmtp.com/docs/mailers/how-to-setup-maileroo-with-post-smtp/'
 	),
-	emailit_api: setupCard(
-		'What is Emailit?',
-		'Send authenticated mail after domain verification.',
+	emailit_api: mailerGuide(
+		'Emailit',
 		'https://postmansmtp.com/docs/mailers/emailit-with-post-smtp/'
 	),
-	mailtrap_api: setupCard(
-		'What is Mailtrap?',
-		'Production sending with tracking and analytics.',
+	mailtrap_api: mailerGuide(
+		'Mailtrap',
 		'https://postmansmtp.com/docs/mailers/how-to-setup-mailtrap-with-post-smtp/'
 	),
-	sweego_api: setupCard(
-		'What is Sweego?',
-		'European email API with strong deliverability.',
+	sweego_api: mailerGuide(
+		'Sweego',
 		'https://postmansmtp.com/docs/mailers/how-to-setup-sweego-with-post-smtp/'
 	),
-	resend_api: setupCard(
-		'What is Resend?',
-		'Modern API email for developers and WordPress.',
+	resend_api: mailerGuide(
+		'Resend',
 		'https://postmansmtp.com/docs/mailers/how-to-setup-resend-with-post-smtp/'
 	),
-	mandrill_api: setupCard(
-		'What is Mandrill?',
-		'Transactional email from Mailchimp’s Mandrill.',
+	mandrill_api: mailerGuide(
+		'Mandrill',
 		'https://postmansmtp.com/documentation/sockets-addons/how-to-setup-mandrill-with-post-smtp/'
 	),
 };
@@ -158,8 +149,8 @@ export function mailerSidebarHelp( providerSlug ) {
 	const setup =
 		MAILER_SETUP[ providerSlug ] ||
 		setupCard(
-			'Set up your mailer',
-			'Follow our guide to connect this provider in a few steps.',
+			'Mailer Setup Guide',
+			'Learn how to connect this mailer with Post SMTP.',
 			DOCS_MAILER_GUIDE
 		);
 

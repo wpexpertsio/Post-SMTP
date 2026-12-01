@@ -1,10 +1,20 @@
 import { useEffect, useState } from '@wordpress/element';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiFetch from '../../api/client';
+import badgeStar from '../../assets/migration/badge-star.svg';
+import successCheck from '../../assets/migration/success-check.svg';
+import dashboardArrow from '../../assets/migration/dashboard-arrow.svg';
 
 const config = window.postSmtpAdmin || {};
 const dashboardUrl = config.adminUrls?.dashboard || '/wp-admin/admin.php?page=postman';
 const connectionsUrl = `${ dashboardUrl }#/connections`;
+
+const MIGRATE_PREVIEW_ITEMS = [
+	'Primary Connection',
+	'Email Logs',
+	'Reports & Analytic',
+	'Settings & Notifications',
+];
 
 const LOADING_STEPS = [
 	'Checking your existing Settings.',
@@ -21,12 +31,7 @@ const PROGRESS_STEP_MS = PROGRESS_TOTAL_MS / LOADING_STEPS.length;
 
 const Badge = () => (
 	<div className="ps-migration-modal__badge">
-		<svg className="ps-migration-modal__badge-icon" viewBox="0 0 14 14" aria-hidden="true">
-			<path
-				fill="currentColor"
-				d="M7 1.5l1.76 3.57 3.94.57-2.85 2.78.67 3.92L7 10.4l-3.52 1.85.67-3.92-2.85-2.78 3.94-.57L7 1.5z"
-			/>
-		</svg>
+		<img className="ps-migration-modal__badge-icon" src={ badgeStar } alt="" width="14" height="14" />
 		<span className="ps-migration-modal__badge-label">Post SMTP Update</span>
 	</div>
 );
@@ -43,9 +48,10 @@ const GreenCheckIcon = () => (
 
 const BlueSyncIcon = () => (
 	<svg className="ps-migration-modal__progress-sync" viewBox="0 0 14 14" aria-hidden="true">
+		<circle cx="7" cy="7" r="7" fill="#5279cc" />
 		<path
-			fill="#5279cc"
-			d="M7 1.5a5.5 5.5 0 0 1 5.2 3.7h-1.4l2 2.3-2 2.3V7.8A4 4 0 1 0 11 7h1.5A5.5 5.5 0 0 1 7 12.5 5.5 5.5 0 0 1 1.5 7 5.5 5.5 0 0 1 7 1.5z"
+			fill="#fff"
+			d="M7 2.75a4.25 4.25 0 0 1 4.05 2.95H9.5l1.55 1.78-1.55 1.77V7.55A3.05 3.05 0 1 0 10.1 7H11.4A4.75 4.75 0 1 1 7 11.75 4.75 4.75 0 0 1 2.25 7 4.75 4.75 0 0 1 7 2.75z"
 		/>
 	</svg>
 );
@@ -58,6 +64,7 @@ const MigrationModal = () => {
 	const [ step, setStep ] = useState( 'preview' );
 	const [ completedStepCount, setCompletedStepCount ] = useState( 0 );
 	const [ migrationApiDone, setMigrationApiDone ] = useState( false );
+	const [ consentAccepted, setConsentAccepted ] = useState( false );
 	const queryClient = useQueryClient();
 
 	const previewQuery = useQuery( {
@@ -114,7 +121,6 @@ const MigrationModal = () => {
 	}, [ step, migrationApiDone, completedStepCount ] );
 
 	const preview = previewQuery.data || {};
-	const connections = preview.connections || [];
 	const alreadyMigrated = Boolean( preview.already_migrated );
 	const canMigrate = preview.can_migrate !== false && ! alreadyMigrated;
 
@@ -148,32 +154,24 @@ const MigrationModal = () => {
 	if ( step === 'done' || alreadyMigrated ) {
 		return modalShell(
 			<>
-				<div className="ps-migration-modal__header">
-					<Badge />
-					<h2 id="ps-migration-modal-title" className="ps-migration-modal__title">
-						Your settings have been moved successfully!
-					</h2>
-					<p className="ps-migration-modal__body">
-						Your existing Post SMTP settings are now available in the new experience. Review your
-						migrated settings or explore the updated dashboard.
-					</p>
-				</div>
-				<div className="ps-migration-modal__check-grid">
-					<div className="ps-migration-modal__check-item">
-						<GreenCheckIcon />
-						Primary Connection
-					</div>
-					<div className="ps-migration-modal__check-item">
-						<GreenCheckIcon />
-						Email Logs
-					</div>
-					<div className="ps-migration-modal__check-item">
-						<GreenCheckIcon />
-						Reports &amp; Analytic
-					</div>
-					<div className="ps-migration-modal__check-item">
-						<GreenCheckIcon />
-						Settings
+				<div className="ps-migration-modal__success-header">
+					<div className="ps-migration-modal__success-row">
+						<img
+							className="ps-migration-modal__success-icon"
+							src={ successCheck }
+							alt=""
+							width="60"
+							height="60"
+						/>
+						<div className="ps-migration-modal__success-copy">
+							<h2 id="ps-migration-modal-title" className="ps-migration-modal__title">
+								You&apos;re all set!
+							</h2>
+							<p className="ps-migration-modal__body">
+								Your Post SMTP settings have been successfully migrated. Welcome to the new Post SMTP
+								experience!
+							</p>
+						</div>
 					</div>
 				</div>
 				<div className="ps-migration-modal__actions ps-migration-modal__actions--end">
@@ -182,9 +180,13 @@ const MigrationModal = () => {
 					</a>
 					<a href={ dashboardUrl } className="ps-migration-modal__btn-primary">
 						Go to Dashboard
-						<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
-							<path fill="currentColor" d="M1 6h12M9 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" fill="none" />
-						</svg>
+						<img
+							className="ps-migration-modal__btn-primary-arrow"
+							src={ dashboardArrow }
+							alt=""
+							width="16"
+							height="12"
+						/>
 					</a>
 				</div>
 			</>,
@@ -198,9 +200,12 @@ const MigrationModal = () => {
 				<div className="ps-migration-modal__header">
 					<Badge />
 					<h2 id="ps-migration-modal-title" className="ps-migration-modal__title">
-						Moving your existing Post SMTP settings
+						Moving your Post SMTP settings
 					</h2>
-					<p className="ps-migration-modal__body">This may take a moment.</p>
+					<p className="ps-migration-modal__body">
+						We&apos;re transferring your existing settings to the new experience. This may take a
+						moment
+					</p>
 				</div>
 				<ul className="ps-migration-modal__progress" aria-live="polite">
 					{ LOADING_STEPS.map( ( label, index ) => {
@@ -227,14 +232,9 @@ const MigrationModal = () => {
 				{ migrateMutation.error && (
 					<p className="ps-migration-modal__error">{ migrateMutation.error.message }</p>
 				) }
-				<div className="ps-migration-modal__actions ps-migration-modal__actions--end">
-					<button type="button" className="ps-migration-modal__btn-outline" disabled>
-						Cancel
-					</button>
-					<button type="button" className="ps-migration-modal__btn-primary" disabled>
-						Migrate Now
-					</button>
-				</div>
+				<p className="ps-migration-modal__note">
+					Please keep this window open while migration is in progress.
+				</p>
 			</>,
 			'1523:18642'
 		);
@@ -245,25 +245,35 @@ const MigrationModal = () => {
 			<div className="ps-migration-modal__header">
 				<Badge />
 				<h2 id="ps-migration-modal-title" className="ps-migration-modal__title">
-					Upgrade to the new Post SMTP experience
+					Ready to Move to the New Experience?
 				</h2>
 				<p className="ps-migration-modal__body">
-					Review the connections we will create from your current settings. Your credentials stay on this
-					site — nothing is sent externally.
+					Your existing Post SMTP configuration will be migrated to the updated dashboard. You won&apos;t
+					need to setup your connections again.
 				</p>
 			</div>
 			{ preview.pro_error && <p className="ps-migration-modal__error">{ preview.pro_error }</p> }
-			<ul className="ps-migration-modal__connections">
-				{ connections.map( ( row, i ) => (
-					<li key={ i }>
-						<strong>{ row.title || row.provider }</strong>
-						{ row.sender_email ? ` — ${ row.sender_email }` : '' }
-					</li>
-				) ) }
-			</ul>
-			<p className="ps-migration-modal__note">
-				After migration, <strong>Revert to Legacy</strong> stays available under the Post SMTP menu.
-			</p>
+			<div className="ps-migration-modal__migrate-section">
+				<p className="ps-migration-modal__section-title">Here&apos;s what we will migrate:</p>
+				<div className="ps-migration-modal__check-grid">
+					{ MIGRATE_PREVIEW_ITEMS.map( ( label ) => (
+						<div key={ label } className="ps-migration-modal__check-item">
+							<GreenCheckIcon />
+							{ label }
+						</div>
+					) ) }
+				</div>
+			</div>
+			<label className="ps-migration-modal__consent">
+				<input
+					type="checkbox"
+					checked={ consentAccepted }
+					onChange={ ( event ) => setConsentAccepted( event.target.checked ) }
+				/>
+				<span>
+					I understand that my existing Post SMTP data will be migrated to new experience.
+				</span>
+			</label>
 			<div className="ps-migration-modal__actions ps-migration-modal__actions--end">
 				<a href={ dashboardUrl } className="ps-migration-modal__btn-outline">
 					Cancel
@@ -271,7 +281,7 @@ const MigrationModal = () => {
 				<button
 					type="button"
 					className="ps-migration-modal__btn-primary"
-					disabled={ ! canMigrate }
+					disabled={ ! canMigrate || ! consentAccepted }
 					onClick={ startMigration }
 				>
 					Migrate Now

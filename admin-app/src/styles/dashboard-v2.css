@@ -1039,10 +1039,21 @@
 
 .ps-v2-pro-banner h2 {
 	margin: 0;
-	font-size: 40px;
+	max-width: 553px;
+	font-size: 38px;
 	font-weight: 700;
 	line-height: 1.2;
 	color: #2d3340;
+}
+
+.ps-v2-pro-banner__headline-line {
+	display: block;
+}
+
+@media (min-width: 600px) {
+	.ps-v2-pro-banner__headline-line {
+		white-space: nowrap;
+	}
 }
 
 .ps-v2-pro-banner__intro > p {

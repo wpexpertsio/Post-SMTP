@@ -105,7 +105,7 @@ final class SettingsEmailLogsService {
 			 * @param array<string,mixed> $payload Save payload.
 			 */
 			do_action( 'post_smtp_settings_email_logs_auto_retry_locked_save_attempt', $payload );
-		} elseif ( SettingsEmailLogsPanelHooks::isProForApi() && $this->mapPayloadHasAutoRetry( $payload ) ) {
+		} elseif ( ! SettingsEmailLogsPanelHooks::isAutoRetryLocked() && $this->mapPayloadHasAutoRetry( $payload ) ) {
 			$validation = AedlOptions::validateAndBuildPatch( $payload );
 			if ( empty( $validation['success'] ) ) {
 				return array(

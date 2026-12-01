@@ -217,9 +217,9 @@ const ConfigureMailerForm = ( {
 			className={ `ps-v2-configure-form${ isWizardLayout ? ' ps-v2-configure-form--wizard' : '' }` }
 			data-figma-node={
 				isGmailOAuthLayout
-					? schema?.configure_figma_node || '1310:15740'
+					? schema?.configure_figma_node || '1381:15381'
 					: isOffice365OAuthLayout
-						? schema?.configure_figma_node || '1329:16097'
+						? schema?.configure_figma_node || '1310:15290'
 						: isZohoOAuthLayout
 							? schema?.configure_figma_node || '1339:17258'
 							: figmaMailer?.figmaNode || '672:5588'

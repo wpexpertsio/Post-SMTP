@@ -7,9 +7,12 @@ import { proCrownIcon } from '../dashboard/components/v2/gmailBarAssets';
 import ReportsPageTrackingSlot from './components/ReportsPageTrackingSlot';
 
 const FEATURES = [
-	'Email delivery',
-	'Email quota',
-	'By subject filtration',
+	'Email Delivery & Performance Reports',
+	'Sent, Delivered, Failed & Opened Email Stats',
+	'Email Quota Usage Reports',
+	'Filter Reports by Email Subject',
+	'Daily, Weekly & Monthly Email Reports',
+	'Email Open Rate Tracking',
 ];
 
 const PREVIEW_SLOTS = [ 'delivery', 'quota', 'subjects' ];
@@ -46,14 +49,14 @@ const ReportsScreen = () => {
 	}
 
 	return (
-		<div className="ps-v2-reports-page" data-figma-node="672:9240">
+		<div className="ps-v2-reports-page" data-figma-node="672:9268">
 			<div className="ps-v2-reports-stack" data-figma-node="1072:44860">
 				<header className="ps-v2-reports-head" data-figma-node="1072:44861">
-					<span className="ps-v2-reports-head__icon" aria-hidden="true">
+					<span className="ps-v2-reports-head__icon" aria-hidden="true" data-figma-node="1072:44862">
 						<img src={ iconReportsChart } alt="" width="20" height="20" />
 					</span>
 					<div className="ps-v2-reports-head__title-row" data-figma-node="1072:44871">
-						<h1 className="ps-v2-reports-head__title">Reports and Analytics</h1>
+						<h1 className="ps-v2-reports-head__title">Track Your WordPress Email Performance</h1>
 						<span className="ps-v2-mailer-pro-tag" data-figma-node="1072:44873">
 							<img src={ proCrownIcon } alt="" width="11" height="9" />
 							PRO
@@ -62,9 +65,10 @@ const ReportsScreen = () => {
 				</header>
 
 				<section className="ps-v2-reports-features" data-figma-node="1072:44874">
-					<h2 className="ps-v2-reports-features__lead">
-						Unlock these awesome logging features:
-					</h2>
+					<p className="ps-v2-reports-features__lead" data-figma-node="1072:44875">
+						Get detailed email reports, monitor delivery performance, and make data-driven
+						decisions.
+					</p>
 					<ul className="ps-v2-reports-features__list" data-figma-node="1072:44876">
 						{ FEATURES.map( ( label ) => (
 							<li key={ label }>

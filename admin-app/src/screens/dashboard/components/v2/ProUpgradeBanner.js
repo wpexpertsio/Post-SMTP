@@ -12,18 +12,20 @@ import {
 
 const FEATURES_LEFT = [
 	{
-		id: 'integrations',
-		label: 'Integrations',
+		id: 'mailers',
+		label: '20+ SMTP mailers',
 		icons: true,
 	},
-	{ id: 'one-click', label: 'One-Click Mailer Setup' },
-	{ id: 'tracking', label: 'Email Sends & Failure Tracking' },
+	{ id: 'retries', label: 'Automatic Failed Email Retries' },
+	{ id: 'alerts', label: 'Instant Failure Alerts' },
+	{ id: 'open-tracking', label: 'Email Open Tracking' },
 ];
 
 const FEATURES_RIGHT = [
-	{ id: 'quotas', label: 'Email Quotas & Failure Alerts' },
-	{ id: 'opens', label: 'Open Tracking & Per-Mailer Reports' },
-	{ id: 'logs', label: 'Log Attachments & Delivery Reports' },
+	{ id: 'backup', label: 'Backup SMTP Connections' },
+	{ id: 'one-click', label: 'One-Click Gmail & Microsoft 365 Setup' },
+	{ id: 'logs', label: 'Advanced Email Logs & Reports' },
+	{ id: 'quotas', label: 'Email Quota Scheduling' },
 ];
 
 const IntegrationStack = () => (
@@ -81,9 +83,17 @@ const ProUpgradeBanner = () => {
 
 			<div className="ps-v2-pro-banner__content">
 				<div className="ps-v2-pro-banner__intro">
-					<h2>Take Full Control of Your Email Delivery</h2>
+					<h2>
+						<span className="ps-v2-pro-banner__headline-line">
+							Improve Your WordPress Email
+						</span>
+						<span className="ps-v2-pro-banner__headline-line">
+							Delivery with Post SMTP Pro
+						</span>
+					</h2>
 					<p>
-						Connect your favorite mailers, track email activity, and monitor delivery performance with Post SMTP Pro.
+						Unlock advanced email delivery, automatic retries, detailed email reports, one-click mailer
+						setup, and powerful monitoring tools.
 					</p>
 				</div>
 

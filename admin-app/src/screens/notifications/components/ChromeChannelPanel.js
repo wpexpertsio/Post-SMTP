@@ -1,6 +1,10 @@
 import { useEffect, useState } from '@wordpress/element';
 import FormNotice from '../../connections/components/FormNotice';
-import { iconExternalLink } from '../../connections/components/connectionHelperAssets';
+import chromeStepInstall from '../../../assets/notifications/chrome-step-install.svg';
+import chromeStepCopyUid from '../../../assets/notifications/chrome-step-copy-uid.svg';
+import chromeStepPaste from '../../../assets/notifications/chrome-step-paste.svg';
+import chromeStepArrow from '../../../assets/notifications/chrome-step-arrow.svg';
+import chromeAddExternal from '../../../assets/notifications/chrome-add-external.svg';
 import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
 
@@ -50,7 +54,57 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 		<div className="ps-v2-notify-settings-card" data-figma-node="1072:43930">
 			<FormNotice type={ notice?.type } message={ notice?.message } onDismiss={ () => setNotice( null ) } />
 
-			<div className="ps-v2-notify-toggle-row">
+			<div className="ps-v2-notify-chrome-connect" data-figma-node="1971:24168">
+				<p className="ps-v2-notify-chrome-connect__title">Connect your Chrome Extension</p>
+				<div className="ps-v2-notify-chrome-connect__steps" data-figma-node="1971:24170">
+					<div className="ps-v2-notify-chrome-connect__step">
+						<span className="ps-v2-notify-chrome-connect__step-icon ps-v2-notify-chrome-connect__step-icon--install">
+							<img src={ chromeStepInstall } alt="" width="16" height="16" />
+						</span>
+						<p>Install the Post SMTP Chrome extension</p>
+					</div>
+					<img
+						className="ps-v2-notify-chrome-connect__arrow"
+						src={ chromeStepArrow }
+						alt=""
+						width="15"
+						height="20"
+						aria-hidden="true"
+					/>
+					<div className="ps-v2-notify-chrome-connect__step">
+						<span className="ps-v2-notify-chrome-connect__step-icon">
+							<img src={ chromeStepCopyUid } alt="" width="30" height="30" />
+						</span>
+						<p>Open the extension and copy your UID</p>
+					</div>
+					<img
+						className="ps-v2-notify-chrome-connect__arrow"
+						src={ chromeStepArrow }
+						alt=""
+						width="15"
+						height="20"
+						aria-hidden="true"
+					/>
+					<div className="ps-v2-notify-chrome-connect__step">
+						<span className="ps-v2-notify-chrome-connect__step-icon">
+							<img src={ chromeStepPaste } alt="" width="30" height="30" />
+						</span>
+						<p>Enable the alerts below and paste the UID.</p>
+					</div>
+				</div>
+				<a
+					href={ extensionUrl }
+					className="ps-v2-notify-chrome-connect__store"
+					target="_blank"
+					rel="noreferrer"
+					data-figma-node="1971:24191"
+				>
+					<span>Add to Chrome</span>
+					<img src={ chromeAddExternal } alt="" width="13" height="13" />
+				</a>
+			</div>
+
+			<div className="ps-v2-notify-toggle-row" data-figma-node="1072:43931">
 				<label className="ps-v2-notify-switch">
 					<input
 						type="checkbox"
@@ -62,25 +116,7 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 				<span className="ps-v2-notify-toggle-row__label">Enable Chrome alerts</span>
 			</div>
 
-			<div className="ps-v2-notify-chrome-steps">
-				<div className="ps-v2-notify-chrome-steps__title">Connect the extension</div>
-				<ol className="ps-v2-notify-chrome-steps__list">
-					<li>Install the Post SMTP Chrome extension</li>
-					<li>Open the extension and copy your UID</li>
-					<li>Paste the UID below and save</li>
-				</ol>
-				<a
-					href={ extensionUrl }
-					className="ps-v2-notify-chrome-steps__link"
-					target="_blank"
-					rel="noreferrer"
-				>
-					<span>Get the extension</span>
-					<img src={ iconExternalLink } alt="" width="12" height="12" />
-				</a>
-			</div>
-
-			<div className="ps-v2-form-field ps-v2-notify-field">
+			<div className="ps-v2-form-field ps-v2-notify-field" data-figma-node="1072:43946">
 				<div className="ps-v2-notify-field__labels">
 					<label htmlFor="ps-notify-chrome-uid" className="ps-v2-notify-field__label">
 						Chrome UID
@@ -90,7 +126,7 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 				<input
 					id="ps-notify-chrome-uid"
 					className="ps-v2-notify-field__input"
-					type="password"
+					type="text"
 					value={ uid }
 					placeholder="Placeholder"
 					onChange={ ( e ) => setUid( e.target.value ) }
@@ -98,7 +134,7 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 				/>
 			</div>
 
-			<div className="ps-v2-notify-toggle-row ps-v2-notify-toggle-row--stacked">
+			<div className="ps-v2-notify-toggle-row ps-v2-notify-toggle-row--stacked" data-figma-node="1072:43951">
 				<label className="ps-v2-notify-switch">
 					<input
 						type="checkbox"
@@ -119,6 +155,7 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 			<button
 				type="button"
 				className="ps-v2-notify-test-btn"
+				data-figma-node="1072:43957"
 				disabled={ ! canTest || testChannel.isPending }
 				onClick={ handleTest }
 				title="Test notifications are not available for the Chrome extension channel."
@@ -127,7 +164,7 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 				<span>{ testChannel.isPending ? 'Sending…' : 'Send test notification' }</span>
 			</button>
 
-			<div className="ps-v2-notify-settings-card__save">
+			<div className="ps-v2-notify-settings-card__save" data-figma-node="1273:18725">
 				<button
 					type="button"
 					className="ps-v2-btn ps-v2-btn--primary ps-v2-notify-save-btn"

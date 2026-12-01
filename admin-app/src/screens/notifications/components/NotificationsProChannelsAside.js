@@ -1,6 +1,5 @@
 import { getAdminUrls } from '../../../config/admin';
 import { arrowIcon } from '../../dashboard/components/v2/proBannerAssets';
-import { proCrownIcon } from '../../dashboard/components/v2/gmailBarAssets';
 import { navTeams, navTwilio } from '../notificationChannelAssets';
 
 const PROMO_ICONS = {
@@ -9,8 +8,9 @@ const PROMO_ICONS = {
 };
 
 const DEFAULT_PROMO = {
-	title: 'Teams & SMS failure alerts',
-	description: 'Upgrade to configure Microsoft Teams and Twilio (SMS) notification channels.',
+	title: 'Get Email Failure Alerts on MS Teams & SMS',
+	description:
+		'Stay informed about failed emails through Microsoft Teams and SMS (via Twilio).',
 	upgrade_label: 'Upgrade to Pro',
 };
 
@@ -23,8 +23,8 @@ const NotificationsProChannelsAside = ( { promos = [] } ) => {
 	const upgradeUrl =
 		items.find( ( p ) => p.upgrade_url )?.upgrade_url || urls.pro || 'https://postmansmtp.com/pricing/';
 	const upgradeLabel = items.find( ( p ) => p.upgrade_label )?.upgrade_label || DEFAULT_PROMO.upgrade_label;
-	const title = items.find( ( p ) => p.title )?.title || DEFAULT_PROMO.title;
-	const description = items.find( ( p ) => p.description )?.description || DEFAULT_PROMO.description;
+	const title = DEFAULT_PROMO.title;
+	const description = DEFAULT_PROMO.description;
 
 	const iconSlugs = items.map( ( p ) => p.slug ).filter( ( slug ) => PROMO_ICONS[ slug ] );
 
@@ -43,13 +43,7 @@ const NotificationsProChannelsAside = ( { promos = [] } ) => {
 				) }
 			</div>
 			<div className="ps-v2-notify-promo__copy">
-				<div className="ps-v2-notify-promo__title-row">
-					<strong>{ title }</strong>
-					<span className="ps-v2-notify-pro-tag">
-						<img src={ proCrownIcon } alt="" width="12" height="10" />
-						PRO
-					</span>
-				</div>
+				<strong className="ps-v2-notify-promo__title">{ title }</strong>
 				<p>{ description }</p>
 			</div>
 			<a href={ upgradeUrl } className="ps-v2-notify-promo__cta" target="_blank" rel="noreferrer">

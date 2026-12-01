@@ -26,7 +26,7 @@ const GmailPromoBar = () => {
 					</div>
 					<div className="ps-v2-gmail-bar__copy">
 						<div className="ps-v2-gmail-bar__title-row">
-							<strong>Connect Gmail in one click</strong>
+							<strong>Set Up Gmail SMTP in One Click</strong>
 							{ showProTag && (
 								<span className="ps-v2-gmail-bar__pro-tag">
 									<img src={ proCrownIcon } alt="" width="12" height="10" />
@@ -35,10 +35,10 @@ const GmailPromoBar = () => {
 							) }
 							<span className="ps-v2-gmail-bar__setup-tag">
 								<img src={ lightningIcon } alt="" width="9" height="12" />
-								20-second setup
+								Google OAuth
 							</span>
 						</div>
-						<p>Sign in with Google and Post SMTP does the rest.</p>
+						<p>Sign in with Google. Post SMTP handles the rest.</p>
 					</div>
 				</div>
 				<div className="ps-v2-gmail-bar__actions">

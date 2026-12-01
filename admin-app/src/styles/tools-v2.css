@@ -555,6 +555,14 @@
 	max-width: 520px;
 }
 
+.ps-v2-tools-empty__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding-top: 20px;
+}
+
 .ps-v2-tools-loading {
 	color: #6c6c6c;
 	font-size: 14px;

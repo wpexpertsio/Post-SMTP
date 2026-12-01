@@ -7,9 +7,10 @@ const DOC_COPY = {
 		cta: 'View documentation',
 	},
 	chrome: {
-		title: 'What is Chrome Extension?',
-		description: 'Reliable sending for busy sites.',
-		cta: 'View documentation',
+		tag: 'SETUP GUIDE',
+		title: 'Set Up Chrome Notifications',
+		description: 'Get email failure alerts in your browser.',
+		cta: 'View Documentation',
 	},
 	slack: {
 		title: 'What is Slack?',
@@ -17,9 +18,10 @@ const DOC_COPY = {
 		cta: 'View documentation',
 	},
 	pushover: {
-		title: 'What is Pushover?',
-		description: 'Reliable sending for busy sites.',
-		cta: 'View documentation',
+		tag: 'SETUP GUIDE',
+		title: 'Set Up Pushover Alerts',
+		description: 'Get instant failure alerts on your mobile device.',
+		cta: 'View Documentation',
 	},
 	webhook: {
 		title: 'What is Webhook?',
@@ -52,12 +54,17 @@ const NotificationsSetupSidebar = ( { slug, docUrl } ) => {
 		isAdminEmail || isChrome || isWebhook || isPushover || isSlack || isTeams || isTwilio;
 
 	return (
-		<aside className="ps-v2-conn-helper-card ps-v2-notify-helper-card" data-figma-node="1273:18215">
+		<aside
+			className="ps-v2-conn-helper-card ps-v2-notify-helper-card"
+			data-figma-node={ isChrome ? '1952:20934' : isPushover ? '1952:21020' : '1273:18215' }
+		>
 			<div className="ps-v2-conn-helper-card__tag">
 				<span className="ps-v2-conn-helper-card__tag-icon" aria-hidden="true">
 					<img src={ iconSetupHelperTag } alt="" width="13" height="14" />
 				</span>
-				<span className="ps-v2-conn-helper-card__tag-label">Setup helper</span>
+				<span className="ps-v2-conn-helper-card__tag-label">
+					{ copy.tag || 'SETUP GUIDE' }
+				</span>
 			</div>
 			<div className="ps-v2-conn-helper-card__content">
 				<div className="ps-v2-conn-helper-card__main">

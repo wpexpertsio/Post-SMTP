@@ -30,7 +30,7 @@ final class GmailProvider extends AbstractApiProvider implements ProviderInterfa
 			'provider_sequence'   => 10,
 			'configure_title'     => __( 'Configure Gmail', 'post-smtp' ),
 			'configure_layout'    => 'gmail_oauth',
-			'configure_figma_node' => '1350:18576',
+			'configure_figma_node' => '1381:15381',
 			'doc_url'             => 'https://postmansmtp.com/docs/mailers/how-to-setup-gmail-with-post-smtp/',
 			'doc_label'           => __( 'Get credentials', 'post-smtp' ),
 			'field_sequence'      => array(

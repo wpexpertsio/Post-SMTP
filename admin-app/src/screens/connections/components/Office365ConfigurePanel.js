@@ -64,8 +64,8 @@ const CopyReadonlyField = ( { label, hint, value } ) => {
 };
 
 const Office365ConnectModeTabs = ( { activeTab, onChange, office365 } ) => {
-	const oneClickLabel = office365.tabOneClickLabel || 'Connect in just one click';
-	const manualLabel = office365.tabManualLabel || 'Connect manually';
+	const oneClickLabel = office365.tabOneClickLabel || 'One-Click Setup';
+	const manualLabel = office365.tabManualLabel || 'Manual Setup';
 
 	return (
 		<div
@@ -290,8 +290,8 @@ const Office365OneClickBlock = ( {
 	const bootstrapOneClick = office365.oneClick || admin.office365Configure?.oneClick || {};
 	const { disconnectOffice365OAuth, create } = useConnectionMutations();
 	const {
-		title = 'Connect Microsoft 365 in one click',
-		description = '',
+		title = 'Connect Microsoft 365 in One Click',
+		description = 'Sign in with your Microsoft account and Post SMTP does the rest.',
 		extensionEnabled: extensionEnabledProp,
 		toggleDisabled: toggleDisabledProp,
 		toggleChecked: toggleCheckedProp,
@@ -379,8 +379,10 @@ const Office365OneClickBlock = ( {
 	] );
 
 	const sectionTitle =
-		office365.oneClickSectionTitle || 'Microsoft 365 / Outlook one click';
-	const sectionHint = office365.oneClickSectionHint || '';
+		office365.oneClickSectionTitle || 'One-Click Microsoft Setup';
+	const sectionHint =
+		office365.oneClickSectionHint ||
+		'Connect your Microsoft 365 account with a quick and secure sign-in.';
 
 	const signInLocked = ! canUseOneClick || ! extensionEnabled;
 	const showConnected = canUseOneClick && extensionEnabled && isConnected;
@@ -759,7 +761,7 @@ const Office365ManualConnectAction = ( {
 	if ( ! office365CredentialFieldsPresent( values ) ) {
 		return (
 			<p className="ps-v2-configure-form__section-hint">
-				Enter your Application (client) ID and client secret, save the connection, then connect to the Microsoft API.
+				Enter your Client ID and client secret, save the connection, then connect to the Microsoft API.
 			</p>
 		);
 	}
@@ -872,6 +874,7 @@ const Office365ManualSection = ( {
 			id="ps-office365-panel-manual"
 			role="tabpanel"
 			aria-labelledby="ps-office365-tab-manual"
+			data-figma-node="1381:16206"
 		>
 			<div className="ps-v2-configure-form__api ps-v2-gmail-configure__manual-body">
 				<div className="ps-v2-configure-form__api-head">
@@ -880,7 +883,9 @@ const Office365ManualSection = ( {
 							{ manualSection.title || office365.manualSectionTitle || 'Connect it yourself' }
 						</h4>
 						<p className="ps-v2-configure-form__section-hint">
-							{ manualSection.description || office365.manualSectionHint }
+							{ manualSection.description ||
+								office365.manualSectionHint ||
+								'Create an app in your Microsoft account, then paste the values below.' }
 						</p>
 					</div>
 					{ schema?.doc_url && (
@@ -898,12 +903,18 @@ const Office365ManualSection = ( {
 				<div className="ps-v2-gmail-configure__manual-fields">
 					<CopyReadonlyField
 						label={ office365.redirectLabel || 'Redirect URL' }
-						hint={ office365.redirectHint }
+						hint={
+							office365.redirectHint ||
+							'Copy this into your Microsoft app settings.'
+						}
 						value={ office365.redirectUri || '' }
 					/>
 					<CopyReadonlyField
-						label={ office365.jsOriginLabel || 'Authorized JavaScript origin' }
-						hint={ office365.jsOriginHint }
+						label={ office365.jsOriginLabel || 'JavaScript origin' }
+						hint={
+							office365.jsOriginHint ||
+							'Copy this into your app\'s allowed origins.'
+						}
 						value={ office365.jsOrigin || '' }
 					/>
 					{ manualKeys.map( ( key ) => renderField( key ) ) }
@@ -970,7 +981,7 @@ const Office365ConfigurePanel = ( {
 	return (
 		<div
 			className="ps-v2-gmail-configure ps-v2-office365-configure"
-			data-figma-node={ office365.configureFigmaNode || '1329:16097' }
+			data-figma-node={ office365.configureFigmaNode || '1310:15290' }
 		>
 			<div className="ps-v2-configure-form__sections">
 				{ renderField( 'connection_title' ) }

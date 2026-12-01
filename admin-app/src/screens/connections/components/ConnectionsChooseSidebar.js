@@ -1,28 +1,20 @@
-import { useEffect, useRef } from '@wordpress/element';
 import ConnectionsGmailPromoCard from './ConnectionsGmailPromoCard';
 import ConnectionsMailerHelpSidebar from './ConnectionsMailerHelpSidebar';
 import ActiveMailersSidebar from '../../dashboard/components/v2/ActiveMailersSidebar';
 import useConnections from '../hooks/useConnections';
 
-const ConnectionsChooseSidebar = ( { selectedProvider = null } ) => {
-	const asideRef = useRef( null );
+const useConnectionsSidebarData = () => {
 	const connectionsQuery = useConnections();
 	const connections = connectionsQuery.data?.connections || [];
+	return { connections, connectionsQuery };
+};
 
-	useEffect( () => {
-		const aside = asideRef.current;
-		if ( ! aside ) {
-			return;
-		}
-		aside.scrollTop = 0;
-	}, [ selectedProvider ] );
+/** Promo + active mailers (Figma sidebar upper column). */
+export const ConnectionsChooseSidebarUpper = ( { selectedProvider = null } ) => {
+	const { connections, connectionsQuery } = useConnectionsSidebarData();
 
 	return (
-		<div
-			ref={ asideRef }
-			className="ps-v2-conn-choose__aside"
-			data-figma-node="672:5901"
-		>
+		<>
 			{ selectedProvider !== 'gmail_api' && <ConnectionsGmailPromoCard /> }
 			<ActiveMailersSidebar
 				connections={ connections }
@@ -30,9 +22,40 @@ const ConnectionsChooseSidebar = ( { selectedProvider = null } ) => {
 				hideCta
 				compactBadges
 			/>
-			{ selectedProvider && (
-				<ConnectionsMailerHelpSidebar providerSlug={ selectedProvider } />
-			) }
+		</>
+	);
+};
+
+/** Setup guide + expert help — aligns with configure panel when layout is split. */
+export const ConnectionsChooseSidebarHelp = ( { selectedProvider = null } ) => {
+	if ( ! selectedProvider ) {
+		return null;
+	}
+	return <ConnectionsMailerHelpSidebar providerSlug={ selectedProvider } />;
+};
+
+/**
+ * @param {'all'|'upper'|'lower'} [part] Use upper/lower on add-connection grid layout.
+ */
+const ConnectionsChooseSidebar = ( { selectedProvider = null, part = 'all' } ) => {
+	const upper = (
+		<ConnectionsChooseSidebarUpper selectedProvider={ selectedProvider } />
+	);
+	const lower = (
+		<ConnectionsChooseSidebarHelp selectedProvider={ selectedProvider } />
+	);
+
+	if ( part === 'upper' ) {
+		return upper;
+	}
+	if ( part === 'lower' ) {
+		return lower;
+	}
+
+	return (
+		<div className="ps-v2-conn-choose__aside" data-figma-node="672:5901">
+			{ upper }
+			{ lower }
 		</div>
 	);
 };

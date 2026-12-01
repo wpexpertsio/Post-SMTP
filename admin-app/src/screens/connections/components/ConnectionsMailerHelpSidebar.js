@@ -1,10 +1,5 @@
 import { mailerSidebarHelp } from '../model/mailerSidebarHelp';
-import {
-	iconExternalLink,
-	iconNeedHand,
-	iconPostSmtpBrand,
-	iconSetupHelperTag,
-} from './connectionHelperAssets';
+import { iconExternalLink, iconNeedHand, iconSetupHelperTag } from './connectionHelperAssets';
 
 const HelpCard = ( {
 	tag,
@@ -80,13 +75,14 @@ const ConnectionsMailerHelpSidebar = ( { providerSlug } ) => {
 		return null;
 	}
 
+	const { figmaNode: setupFigmaNode = '672:5689', ...setupProps } = help.setup;
+
 	return (
 		<div className="ps-v2-conn-helper-stack">
 			<HelpCard
-				{ ...help.setup }
+				{ ...setupProps }
 				tagIcon={ iconSetupHelperTag }
-				brandMark={ iconPostSmtpBrand }
-				figmaNode="672:5689"
+				figmaNode={ setupFigmaNode }
 			/>
 			<HelpCard
 				{ ...help.expert }

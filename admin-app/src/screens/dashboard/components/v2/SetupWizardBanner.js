@@ -12,12 +12,12 @@ const SetupWizardBanner = () => {
 					<img src={ wizardWandIcon } alt="" width="24" height="24" />
 				</div>
 				<div className="ps-v2-wizard-banner__text">
-					<strong>Run setup wizard and start sending email</strong>
-					<p>Pick a mailer, connect it, send a test email.</p>
+					<strong>Set Up WordPress Email Delivery in 3 Simple Steps</strong>
+					<p>Choose your mailer, connect it, and send a test email.</p>
 				</div>
 			</div>
 			<Link to="/setup-wizard" className="ps-v2-wizard-banner__cta">
-				Open Setup Wizard
+				Start Setup Wizard
 			</Link>
 		</section>
 	);

@@ -8,7 +8,9 @@ import { renderConfigureSenderFields } from '../../setup-wizard/components/Wizar
 import {
 	appendOAuthReturnRouteToParams,
 	appendOAuthReturnRouteToUrl,
+	OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD,
 } from '../../../utils/oauthReturnRoute';
+import { WIZARD_OAUTH_RETURN_KEY } from '../../setup-wizard/SetupWizardContext';
 
 const CopyReadonlyField = ( { label, hint, value } ) => {
 	const [ copied, setCopied ] = useState( false );
@@ -62,8 +64,8 @@ const CopyReadonlyField = ( { label, hint, value } ) => {
 };
 
 const GmailConnectModeTabs = ( { activeTab, onChange, gmail } ) => {
-	const oneClickLabel = gmail.tabOneClickLabel || 'Connect in just one click';
-	const manualLabel = gmail.tabManualLabel || 'Connect manually';
+	const oneClickLabel = gmail.tabOneClickLabel || 'One-Click Setup';
+	const manualLabel = gmail.tabManualLabel || 'Manual Setup';
 
 	return (
 		<div
@@ -253,8 +255,8 @@ const GmailOneClickBlock = ( {
 	const { disconnectGmailOAuth, create } = useConnectionMutations();
 	const bootstrapOneClick = gmail.oneClick || admin.gmailConfigure?.oneClick || {};
 	const {
-		title = 'Connect Gmail in one click',
-		description = 'Sign in with Gmail and Post SMTP does the rest.',
+		title = 'Connect Gmail in One Click',
+		description = 'Sign in with Google and Post SMTP handles the rest.',
 		extensionEnabled: extensionEnabledProp,
 		toggleDisabled: toggleDisabledProp,
 		toggleChecked: toggleCheckedProp,
@@ -277,11 +279,10 @@ const GmailOneClickBlock = ( {
 	const toggleDisabled =
 		typeof toggleDisabledProp === 'boolean' ? toggleDisabledProp : isFreeOneClick;
 
-	const sectionTitle =
-		gmail.oneClickSectionTitle || 'Google Workspace (Gmail) one click';
+	const sectionTitle = gmail.oneClickSectionTitle || 'One-Click Gmail Setup';
 	const sectionHint =
 		gmail.oneClickSectionHint ||
-		'Post SMTP offers two ways to connect Gmail API with WordPress: One-Click Setup (fastest).';
+		'Connect your Google account with a quick and secure sign-in.';
 
 	const initialToggleOn = resolveGmailOneClickToggleOn(
 		values,
@@ -477,6 +478,13 @@ const GmailOneClickBlock = ( {
 				}
 				const url = await fetchGmailAuthUrl( authUrlAjax, grantConnectionId, oauthReturnRoute );
 				if ( url ) {
+					if ( oauthReturnRoute === OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD ) {
+						try {
+							window.sessionStorage.setItem( WIZARD_OAUTH_RETURN_KEY, '1' );
+						} catch {
+							// sessionStorage unavailable
+						}
+					}
 					setLiveSignInUrl( url );
 					window.location.assign( url );
 				} else {
@@ -991,7 +999,9 @@ const GmailManualSection = ( {
 							{ manualSection.title || gmail.manualSectionTitle || 'Connect it yourself' }
 						</h4>
 						<p className="ps-v2-configure-form__section-hint">
-							{ manualSection.description || gmail.manualSectionHint }
+							{ manualSection.description ||
+								gmail.manualSectionHint ||
+								'Create an app in your Google account, then paste the values below.' }
 						</p>
 					</div>
 					{ schema?.doc_url && (
@@ -1009,12 +1019,14 @@ const GmailManualSection = ( {
 				<div className="ps-v2-gmail-configure__manual-fields">
 					<CopyReadonlyField
 						label={ gmail.redirectLabel || 'Redirect URL' }
-						hint={ gmail.redirectHint }
+						hint={ gmail.redirectHint || 'Copy this into your Google app settings.' }
 						value={ gmail.redirectUri || '' }
 					/>
 					<CopyReadonlyField
 						label={ gmail.jsOriginLabel || 'JavaScript origin' }
-						hint={ gmail.jsOriginHint }
+						hint={
+							gmail.jsOriginHint || 'Copy this into your app\'s allowed origins.'
+						}
 						value={ gmail.jsOrigin || '' }
 					/>
 					{ manualKeys.map( ( key ) => renderField( key ) ) }
@@ -1116,7 +1128,7 @@ const GmailConfigurePanel = ( {
 	return (
 		<div
 			className="ps-v2-gmail-configure"
-			data-figma-node={ gmail.configureFigmaNode || '1350:18576' }
+			data-figma-node={ gmail.configureFigmaNode || '1381:15381' }
 		>
 			<div className="ps-v2-configure-form__sections">
 				{ renderField( 'connection_title' ) }

@@ -35,7 +35,6 @@
 	align-items: center;
 	gap: 15px;
 	width: 100%;
-	max-width: 620px;
 }
 
 .ps-v2-reports-head__icon {
@@ -69,7 +68,6 @@
 
 .ps-v2-reports-features {
 	width: 100%;
-	max-width: 620px;
 	padding: 15px;
 	background: #fff;
 	border: 1px solid #e5e5e5;

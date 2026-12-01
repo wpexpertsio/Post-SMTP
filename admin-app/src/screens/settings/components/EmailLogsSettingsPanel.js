@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import iconExternalLink from '../../../assets/dashboard/connections/helper/icon-external-link.svg';
 import iconEmailLogs from '../../../assets/settings/nav-email-logs.svg';
 import iconAutoRetry from '../../../assets/settings/icon-auto-retry.svg';
-import checkIcon from '../../../assets/dashboard/pro-banner/check.svg';
+import iconEmailLogsProStack from '../../../assets/settings/icon-email-logs-pro-stack.svg';
+import iconEmailLogsProCheck from '../../../assets/settings/icon-email-logs-pro-check.svg';
 import iconUpgradeArrow from '../../../assets/help-docs/icon-upgrade-arrow.svg';
 import { getAdminConfig, getAdminUrls } from '../../../config/admin';
 import { proCrownIcon } from '../../dashboard/components/v2/gmailBarAssets';
@@ -15,11 +16,16 @@ import SettingsSectionHeader from './SettingsSectionHeader';
 import SettingsSelectField from './SettingsSelectField';
 import SettingsToggleRow from './SettingsToggleRow';
 
-const PRO_LOG_FEATURES = [
-	'Save attachments',
-	'Advance log filter',
-	'Delete logs after days',
-	'Export logs',
+const PRO_LOG_FEATURES_LEFT = [
+	'Save Email Attachments',
+	'Advanced Email Filters',
+	'Track Email Opens',
+];
+
+const PRO_LOG_FEATURES_RIGHT = [
+	'Automatically Delete Old Logs',
+	'Export Email Logs',
+	'Resend Emails in Bulk',
 ];
 
 const SectionIcon = ( { src, white = false } ) => (
@@ -54,24 +60,20 @@ const EmailLogsSettingsPanel = () => {
 	const handleSave = async () => {
 		setNotice( null );
 		const proLocked = query.data?.pro_features_locked ?? ! ( query.data?.is_pro ?? config.isPro );
-		const autoRetryLocked = query.data?.auto_retry_locked ?? ! ( query.data?.is_pro ?? config.isPro );
 
 		const body = {
 			logging_enabled: form.logging_enabled,
 			save_message_body: form.save_message_body,
 			max_log_entries: form.max_log_entries,
 			transcript_size_kb: form.transcript_size_kb,
+			auto_retry_enabled: form.auto_retry_enabled,
+			auto_retry_max_attempts: form.auto_retry_max_attempts,
 		};
 
 		if ( ! proLocked ) {
 			body.save_attachments = form.save_attachments;
 			body.advanced_log_filter = form.advanced_log_filter;
 			body.delete_logs_days = form.delete_logs_days;
-		}
-
-		if ( ! autoRetryLocked ) {
-			body.auto_retry_enabled = form.auto_retry_enabled;
-			body.auto_retry_max_attempts = form.auto_retry_max_attempts;
 		}
 
 		try {
@@ -105,7 +107,6 @@ const EmailLogsSettingsPanel = () => {
 
 	const isPro = query.data?.is_pro ?? config.isPro;
 	const loggingAllowed = query.data?.logging_allowed !== false;
-	const autoRetryLocked = query.data?.auto_retry_locked ?? ! isPro;
 	const proLocked = query.data?.pro_features_locked ?? ! isPro;
 
 	return (
@@ -132,7 +133,7 @@ const EmailLogsSettingsPanel = () => {
 					</Link>
 				</div>
 
-				<SettingsSectionCard figmaNode="486:6176" className="ps-v2-settings-section--flat">
+				<SettingsSectionCard figmaNode="672:7652" className="ps-v2-settings-section--flat">
 					<SettingsToggleRow
 						id="logging-enabled"
 						label="Enable email logging"
@@ -146,22 +147,24 @@ const EmailLogsSettingsPanel = () => {
 						checked={ form.save_message_body }
 						onChange={ ( v ) => patch( 'save_message_body', v ) }
 					/>
-					<SettingsToggleRow
-						id="save-attachments"
-						label="Save attachments"
-						description="Keep files sent with each email"
-						checked={ proLocked ? false : form.save_attachments }
-						disabled={ proLocked }
-						onChange={ ( v ) => patch( 'save_attachments', v ) }
-					/>
-					<SettingsToggleRow
-						id="advanced-log-filter"
-						label="Advance log filter"
-						description="Record which plugin initiated each email and enable the Source filter on Email Logs."
-						checked={ proLocked ? false : form.advanced_log_filter }
-						disabled={ proLocked }
-						onChange={ ( v ) => patch( 'advanced_log_filter', v ) }
-					/>
+					{ ! proLocked && (
+						<>
+							<SettingsToggleRow
+								id="save-attachments"
+								label="Save attachments"
+								description="Keep files sent with each email"
+								checked={ form.save_attachments }
+								onChange={ ( v ) => patch( 'save_attachments', v ) }
+							/>
+							<SettingsToggleRow
+								id="advanced-log-filter"
+								label="Advance log filter"
+								description="Record which plugin initiated each email and enable the Source filter on Email Logs."
+								checked={ form.advanced_log_filter }
+								onChange={ ( v ) => patch( 'advanced_log_filter', v ) }
+							/>
+						</>
+					) }
 					<SettingsSelectField
 						label="Maximum log entries"
 						hint="Older entries are removed automatically."
@@ -176,14 +179,15 @@ const EmailLogsSettingsPanel = () => {
 						options={ transcriptChoices }
 						onChange={ ( v ) => patch( 'transcript_size_kb', parseInt( v, 10 ) ) }
 					/>
-					<SettingsSelectField
-						label="Delete logs after days"
-						hint="How long to keep each entry."
-						value={ form.delete_logs_days ?? 0 }
-						options={ deleteLogsChoices }
-						disabled={ proLocked }
-						onChange={ ( v ) => patch( 'delete_logs_days', parseInt( v, 10 ) ) }
-					/>
+					{ ! proLocked && (
+						<SettingsSelectField
+							label="Delete logs after days"
+							hint="How long to keep each entry."
+							value={ form.delete_logs_days ?? 0 }
+							options={ deleteLogsChoices }
+							onChange={ ( v ) => patch( 'delete_logs_days', parseInt( v, 10 ) ) }
+						/>
+					) }
 				</SettingsSectionCard>
 			</div>
 
@@ -198,8 +202,7 @@ const EmailLogsSettingsPanel = () => {
 					<SettingsToggleRow
 						id="auto-retry-enabled"
 						label="Enable auto-retry for failed emails"
-						checked={ autoRetryLocked ? false : form.auto_retry_enabled }
-						disabled={ autoRetryLocked }
+						checked={ form.auto_retry_enabled }
 						onChange={ ( v ) => patch( 'auto_retry_enabled', v ) }
 					/>
 					<SettingsSelectField
@@ -207,36 +210,39 @@ const EmailLogsSettingsPanel = () => {
 						hint="Attempts before the email is marked Failed. Default is 5."
 						value={ form.auto_retry_max_attempts }
 						options={ retryChoices }
-						disabled={ autoRetryLocked || ! form.auto_retry_enabled }
+						disabled={ ! form.auto_retry_enabled }
 						onChange={ ( v ) => patch( 'auto_retry_max_attempts', parseInt( v, 10 ) ) }
 					/>
 				</SettingsSectionCard>
 			</div>
 
-			<div className="ps-v2-settings-email-logs__block" data-figma-node="486:6216">
-				<SettingsSectionHeader
-					icon={ <SectionIcon src={ iconEmailLogs } white /> }
-					title="Export logs"
-					description="Download the email log entries you need."
-					figmaNode="486:6224"
-				/>
-				<SettingsSectionCard figmaNode="486:6226" className="ps-v2-settings-section--flat">
-					<EmailLogsExportSection
-						disabled={ proLocked }
-						durationChoices={ exportDurations }
-						columnDefs={ exportColumns }
+			{ ! proLocked && (
+				<div className="ps-v2-settings-email-logs__block" data-figma-node="486:6216">
+					<SettingsSectionHeader
+						icon={ <SectionIcon src={ iconEmailLogs } white /> }
+						title="Export logs"
+						description="Download the email log entries you need."
+						figmaNode="486:6224"
 					/>
-				</SettingsSectionCard>
-			</div>
+					<SettingsSectionCard figmaNode="486:6226" className="ps-v2-settings-section--flat">
+						<EmailLogsExportSection
+							durationChoices={ exportDurations }
+							columnDefs={ exportColumns }
+						/>
+					</SettingsSectionCard>
+				</div>
+			) }
 
 			{ ! isPro && (
 				<section className="ps-v2-settings-log-pro" data-figma-node="1065:43488">
 					<header className="ps-v2-settings-log-pro__head" data-figma-node="1065:43489">
-						<span className="ps-v2-settings-section-head__icon-box ps-v2-settings-section-head__icon-box--lg">
-							<img src={ iconEmailLogs } alt="" width="24" height="24" />
+						<span className="ps-v2-settings-section-head__icon-box ps-v2-settings-section-head__icon-box--lg ps-v2-settings-section-head__icon-box--white ps-v2-settings-log-pro__head-icon">
+							<img src={ iconEmailLogsProStack } alt="" width="21" height="23" />
 						</span>
 						<div className="ps-v2-settings-log-pro__title-row">
-							<h2 className="ps-v2-settings-section-head__title">More Features</h2>
+							<h2 className="ps-v2-settings-section-head__title ps-v2-settings-log-pro__title">
+								Unlock Advanced Email Logging Features
+							</h2>
 							<span className="ps-v2-mailer-pro-tag">
 								<img src={ proCrownIcon } alt="" width="11" height="9" />
 								PRO
@@ -244,16 +250,43 @@ const EmailLogsSettingsPanel = () => {
 						</div>
 					</header>
 
-					<SettingsSectionCard className="ps-v2-settings-section--flat ps-v2-settings-log-pro__card">
-						<p className="ps-v2-settings-log-pro__lead">Unlock these awesome logging features:</p>
-						<ul className="ps-v2-settings-log-pro__features" data-figma-node="1065:43504">
-							{ PRO_LOG_FEATURES.map( ( label ) => (
-								<li key={ label }>
-									<img src={ checkIcon } alt="" width="14" height="14" aria-hidden="true" />
-									<span>{ label }</span>
-								</li>
-							) ) }
-						</ul>
+					<SettingsSectionCard
+						figmaNode="1065:43502"
+						className="ps-v2-settings-section--flat ps-v2-settings-log-pro__card"
+					>
+						<p className="ps-v2-settings-log-pro__lead">
+							Get more control over your email logs with these powerful Pro features:
+						</p>
+						<div className="ps-v2-settings-log-pro__features" data-figma-node="1065:43504">
+							<ul className="ps-v2-settings-log-pro__features-col">
+								{ PRO_LOG_FEATURES_LEFT.map( ( label ) => (
+									<li key={ label }>
+										<img
+											src={ iconEmailLogsProCheck }
+											alt=""
+											width="14"
+											height="14"
+											aria-hidden="true"
+										/>
+										<span>{ label }</span>
+									</li>
+								) ) }
+							</ul>
+							<ul className="ps-v2-settings-log-pro__features-col">
+								{ PRO_LOG_FEATURES_RIGHT.map( ( label ) => (
+									<li key={ label }>
+										<img
+											src={ iconEmailLogsProCheck }
+											alt=""
+											width="14"
+											height="14"
+											aria-hidden="true"
+										/>
+										<span>{ label }</span>
+									</li>
+								) ) }
+							</ul>
+						</div>
 					</SettingsSectionCard>
 
 					<div className="ps-v2-settings-log-pro__cta-wrap" data-figma-node="672:7779">

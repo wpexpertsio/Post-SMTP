@@ -149,8 +149,8 @@ const EditConnectionView = () => {
 					<FormNotice type="error" message="Connection not found." />
 				) }
 				{ connection && schema && (
-					<div className="ps-v2-conn-layout">
-						<section className="ps-v2-conn-panel ps-v2-conn-panel--choose">
+					<div className="ps-v2-conn-layout ps-v2-conn-layout--aligned-sidebar ps-v2-conn-layout--edit-mailer">
+						<section className="ps-v2-conn-panel ps-v2-conn-panel--configure ps-v2-conn-panel--edit-main">
 							<div className="ps-v2-conn-choose__configure ps-v2-conn-choose__configure--figma">
 								<ConfigureMailerForm
 									schema={ schema }
@@ -175,7 +175,18 @@ const EditConnectionView = () => {
 								</div>
 							</div>
 						</section>
-						<ConnectionsChooseSidebar selectedProvider={ connection.provider } />
+						<div className="ps-v2-conn-choose__aside ps-v2-conn-choose__aside--lower">
+							<ConnectionsChooseSidebar
+								selectedProvider={ connection.provider }
+								part="lower"
+							/>
+						</div>
+						<div className="ps-v2-conn-choose__aside ps-v2-conn-choose__aside--upper">
+							<ConnectionsChooseSidebar
+								selectedProvider={ connection.provider }
+								part="upper"
+							/>
+						</div>
 					</div>
 				) }
 			</QueryState>

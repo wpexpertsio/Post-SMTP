@@ -100,23 +100,25 @@ final class MigrationPromoBanner {
 
 	private static function renderMarkup( string $migration_url ): void {
 		?>
+		<?php
+		$star_url = POST_SMTP_ASSETS . 'migration/promo-star.svg';
+		$arrow_url = POST_SMTP_ASSETS . 'migration/cta-arrow.svg';
+		?>
 		<div class="ps-migration-promo" data-post-smtp-migration-banner="1">
 			<div class="ps-migration-promo__copy">
-				<svg class="ps-migration-promo__icon" viewBox="0 0 20 20" aria-hidden="true">
-					<path
-						fill="currentColor"
-						d="M10 2.5l2.47 5.01 5.53.8-4 3.9.94 5.5L10 15.4l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 2.5z"
-					/>
-				</svg>
-				<p class="ps-migration-promo__text">
-					<?php esc_html_e( 'Post SMTP has a better experience — simpler setup and advanced Settings.', 'post-smtp' ); ?>
-				</p>
+				<img class="ps-migration-promo__icon" src="<?php echo esc_url( $star_url ); ?>" width="42" height="42" alt="" />
+				<div class="ps-migration-promo__text-block">
+					<p class="ps-migration-promo__title">
+						<?php esc_html_e( 'Introducing the New Post SMTP Experience', 'post-smtp' ); ?>
+					</p>
+					<p class="ps-migration-promo__text">
+						<?php esc_html_e( 'Your Post SMTP dashboard has a new look! Switch to the updated experience with simpler setup, improved navigation, and advanced settings.', 'post-smtp' ); ?>
+					</p>
+				</div>
 			</div>
 			<a class="ps-migration-promo__cta" href="<?php echo esc_url( $migration_url ); ?>">
 				<?php esc_html_e( 'Migrate Now', 'post-smtp' ); ?>
-				<svg class="ps-migration-promo__cta-arrow" viewBox="0 0 13 10" aria-hidden="true">
-					<path d="M1 5h10M7.5 1.5 11 5l-3.5 3.5" stroke="currentColor" stroke-width="1.2" fill="none" />
-				</svg>
+				<img class="ps-migration-promo__cta-arrow" src="<?php echo esc_url( $arrow_url ); ?>" width="13" height="10" alt="" />
 			</a>
 		</div>
 		<?php
@@ -169,29 +171,42 @@ final class MigrationPromoBanner {
 			}
 			.ps-migration-promo__icon {
 				flex-shrink: 0;
-				width: 20px;
-				height: 20px;
-				color: #fbb21f;
+				width: 42px;
+				height: 42px;
+				display: block;
+			}
+			.ps-migration-promo__text-block {
+				display: flex;
+				flex-direction: column;
+				gap: 4px;
+				min-width: 0;
+			}
+			.ps-migration-promo__title {
+				margin: 0;
+				font-size: 14px;
+				font-weight: 600;
+				line-height: 18px;
+				color: #263e30;
 			}
 			.ps-migration-promo__text {
 				margin: 0;
 				font-size: 12px;
-				font-weight: 500;
-				line-height: 18px;
+				font-weight: 400;
+				line-height: 16px;
 				color: #263e30;
 			}
 			.ps-migration-promo__cta {
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
-				gap: 4px;
+				gap: 8px;
 				flex-shrink: 0;
 				padding: 8px 16px;
 				background: #000;
 				border: none;
 				border-radius: 4px;
 				color: #fff !important;
-				font-size: 12px;
+				font-size: 14px;
 				font-weight: 600;
 				line-height: 18px;
 				text-decoration: none;

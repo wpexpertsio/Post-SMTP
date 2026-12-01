@@ -1,5 +1,6 @@
 import navAdminEmail from '../../assets/notifications/nav-admin-email.svg';
 import navChrome from '../../assets/notifications/nav-chrome.png';
+import chromeHeaderIcon from '../../assets/notifications/chrome-header-icon.svg';
 import navSlack from '../../assets/notifications/nav-slack.png';
 import navPushover from '../../assets/notifications/nav-pushover.png';
 import navWebhook from '../../assets/notifications/nav-webhook.png';
@@ -25,10 +26,10 @@ export const CHANNEL_PAGE_HEADERS = {
 		subtitle: 'Email your WordPress admin when a send fails.',
 	},
 	chrome: {
-		icon: navChrome,
+		icon: chromeHeaderIcon,
 		iconFramed: true,
-		title: 'Chrome Extension',
-		subtitle: 'Get failure alerts in Chrome with the Post SMTP extension.',
+		title: 'Post SMTP Chrome Extension',
+		subtitle: 'Get instant WordPress email failure alerts in your Chrome browser.',
 	},
 	slack: {
 		icon: navSlack,

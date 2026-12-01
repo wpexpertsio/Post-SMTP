@@ -1,52 +1,26 @@
 import { useEffect, useState } from '@wordpress/element';
 import iconEmailQueue from '../../../assets/settings/nav-email-queue.svg';
-import iconEmailQueueHeader from '../../../assets/settings/icon-email-queue-header.svg';
-import previewAdvanced from '../../../assets/settings/email-queue/preview-advanced.svg';
-import previewBatch from '../../../assets/settings/email-queue/preview-batch.svg';
-import previewQuota from '../../../assets/settings/email-queue/preview-quota.svg';
 import iconAutoRetry from '../../../assets/settings/icon-auto-retry.svg';
-import previewRetry from '../../../assets/settings/email-queue/preview-retry.svg';
+import iconEmailLogsProStack from '../../../assets/settings/icon-email-logs-pro-stack.svg';
+import iconEmailLogsProCheck from '../../../assets/settings/icon-email-logs-pro-check.svg';
+import iconUpgradeArrow from '../../../assets/help-docs/icon-upgrade-arrow.svg';
 import { getAdminConfig, getAdminUrls } from '../../../config/admin';
 import { proCrownIcon } from '../../dashboard/components/v2/gmailBarAssets';
 import FormNotice from '../../connections/components/FormNotice';
 import useSettingsEmailQueue from '../hooks/useSettingsEmailQueue';
-import ImageLightbox from './ImageLightbox';
-import ProFeaturePreviewCard from './ProFeaturePreviewCard';
 import SettingsSectionCard from './SettingsSectionCard';
 import SettingsSectionHeader from './SettingsSectionHeader';
 import SettingsSelectField from './SettingsSelectField';
 import SettingsToggleRow from './SettingsToggleRow';
 
-const PREVIEW_META = [
-	{
-		id: 'advanced_delivery',
-		imageSrc: previewAdvanced,
-		title: 'Advanced Delivery',
-		description:
-			'Queue outgoing emails and send them automatically in the background to support higher email volumes.',
-	},
-	{
-		id: 'batch_settings',
-		imageSrc: previewBatch,
-		title: 'Batch Settings',
-		description:
-			'Control how many emails are sent in each batch and the waiting time between batches to manage server load.',
-	},
-	{
-		id: 'quota_settings',
-		imageSrc: previewQuota,
-		title: 'Quota Settings',
-		description:
-			'Set email sending limits for an hour, day, week, or month. Additional queued emails wait until the next available quota period.',
-	},
-	{
-		id: 'auto_retry',
-		imageSrc: previewRetry,
-		title: 'Auto Retry',
-		description:
-			'Automatically retry failed email sends using a configurable retry limit to improve delivery reliability.',
-	},
+const QUEUE_PRO_FEATURES = [
+	'Automatic Failed Email Retries',
+	'Batch Email Sending',
+	'Email Quota Scheduling',
+	'Email Queue Reporting',
 ];
+
+const QUEUE_PREVIEW_PLACEHOLDERS = [ 'batch', 'quota', 'reporting' ];
 
 const SectionIcon = ( { src } ) => (
 	<span className="ps-v2-settings-section-head__icon-box ps-v2-settings-section-head__icon-box--lg">
@@ -79,30 +53,65 @@ const SettingsNumberField = ( { label, hint, value, onChange, min = 1, disabled 
 );
 
 const EmailQueueFreePreviews = ( { upgradeUrl } ) => (
-	<div className="ps-v2-settings-email-queue ps-v2-settings-queue-previews" data-figma-node="672:7812">
-		<header className="ps-v2-settings-queue-previews__head">
-			<span
-				className="ps-v2-settings-section-head__icon-box ps-v2-settings-section-head__icon-box--lg ps-v2-settings-section-head__icon-box--white"
-				aria-hidden="true"
-			>
-				<img src={ iconEmailQueueHeader } alt="" width="24" height="24" />
-			</span>
-			<div className="ps-v2-settings-queue-previews__title-row">
-				<h2 className="ps-v2-settings-section-head__title">Email Queue</h2>
-				<ProTag />
-			</div>
-		</header>
+	<div className="ps-v2-settings-queue-upsell" data-figma-node="672:7812">
+		<div className="ps-v2-settings-queue-upsell__main" data-figma-node="672:7813">
+			<header className="ps-v2-settings-queue-upsell__head" data-figma-node="672:7814">
+				<span
+					className="ps-v2-settings-section-head__icon-box ps-v2-settings-section-head__icon-box--lg ps-v2-settings-section-head__icon-box--white ps-v2-settings-queue-upsell__head-icon"
+					aria-hidden="true"
+				>
+					<img src={ iconEmailLogsProStack } alt="" width="21" height="23" />
+				</span>
+				<div className="ps-v2-settings-queue-upsell__title-row">
+					<h2 className="ps-v2-settings-section-head__title ps-v2-settings-log-pro__title">
+						Get More Control Over Your Email Queue
+					</h2>
+					<ProTag />
+				</div>
+			</header>
 
-		<div className="ps-v2-settings-queue-previews__list">
-			{ PREVIEW_META.map( ( item ) => (
-				<ProFeaturePreviewCard
-					key={ item.id }
-					title={ item.title }
-					description={ item.description }
-					imageSrc={ item.imageSrc }
-					upgradeUrl={ upgradeUrl }
-				/>
-			) ) }
+			<SettingsSectionCard figmaNode="672:7821" className="ps-v2-settings-section--flat">
+				<p className="ps-v2-settings-queue-upsell__lead" data-figma-node="1065:43465">
+					Keep your emails moving with smarter delivery controls and automated retries.
+				</p>
+				<ul className="ps-v2-settings-queue-upsell__features" data-figma-node="1065:43453">
+					{ QUEUE_PRO_FEATURES.map( ( label ) => (
+						<li key={ label }>
+							<img
+								src={ iconEmailLogsProCheck }
+								alt=""
+								width="14"
+								height="14"
+								aria-hidden="true"
+							/>
+							<span>{ label }</span>
+						</li>
+					) ) }
+				</ul>
+			</SettingsSectionCard>
+
+			<div className="ps-v2-settings-queue-upsell__previews" data-figma-node="1065:43483">
+				{ QUEUE_PREVIEW_PLACEHOLDERS.map( ( key ) => (
+					<div
+						key={ key }
+						className="ps-v2-settings-queue-upsell__preview"
+						aria-hidden="true"
+					/>
+				) ) }
+			</div>
+		</div>
+
+		<div className="ps-v2-settings-queue-upsell__cta-wrap" data-figma-node="672:7886">
+			<a
+				href={ upgradeUrl }
+				className="ps-v2-reports-cta ps-v2-settings-queue-upsell__cta"
+				target="_blank"
+				rel="noreferrer"
+				data-figma-node="1042:26519"
+			>
+				Upgrade to Pro
+				<img src={ iconUpgradeArrow } alt="" width="14" height="10" />
+			</a>
 		</div>
 	</div>
 );
@@ -298,4 +307,3 @@ const EmailQueueSettingsPanel = () => {
 };
 
 export default EmailQueueSettingsPanel;
-export { ImageLightbox };

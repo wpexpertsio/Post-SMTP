@@ -60,9 +60,11 @@ const CheckConnectionPanel = () => {
 				<p className="ps-v2-tools-panel__lead">
 					Set up a mailer in Connections before running connection checks.
 				</p>
-				<Link to="/connections" className="ps-v2-btn ps-v2-btn--primary">
-					Open Connections
-				</Link>
+				<div className="ps-v2-tools-empty__actions">
+					<Link to="/connections" className="ps-v2-btn ps-v2-btn--primary">
+						Open Connections
+					</Link>
+				</div>
 			</div>
 		);
 	}
