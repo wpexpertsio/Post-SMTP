@@ -37,6 +37,13 @@ const ConnectionsManageView = () => {
 	};
 
 	const handleDelete = async ( index ) => {
+		if ( index === 0 ) {
+			setNotice( {
+				type: 'error',
+				message: 'The primary connection cannot be deleted. Reorder the list to change which connection is primary.',
+			} );
+			return;
+		}
 		if ( ! window.confirm( 'Delete this connection?' ) ) {
 			return;
 		}

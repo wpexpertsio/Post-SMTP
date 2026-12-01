@@ -64,14 +64,16 @@ const ConnectionRow = ( {
 						>
 							<img src={ iconEdit } alt="" width="35" height="35" />
 						</Link>
-						<button
-							type="button"
-							className="ps-v2-conn-row__icon-btn ps-v2-conn-row__icon-btn--danger"
-							aria-label="Delete connection"
-							onClick={ () => onDelete( index ) }
-						>
-							<img src={ iconDelete } alt="" width="13" height="15" />
-						</button>
+						{ ! isPrimary && (
+							<button
+								type="button"
+								className="ps-v2-conn-row__icon-btn ps-v2-conn-row__icon-btn--danger"
+								aria-label="Delete connection"
+								onClick={ () => onDelete( index ) }
+							>
+								<img src={ iconDelete } alt="" width="13" height="15" />
+							</button>
+						) }
 					</>
 				) }
 			</div>

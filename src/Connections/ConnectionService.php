@@ -579,6 +579,13 @@ final class ConnectionService {
 			);
 		}
 
+		if ( 0 === $index ) {
+			return array(
+				'success' => false,
+				'message' => __( 'The primary connection cannot be deleted. Add another connection and reorder if you need to remove this mailer.', 'post-smtp' ),
+			);
+		}
+
 		array_splice( $connections, $index, 1 );
 		$options = $repo->getOptions();
 		$options['primary_connection'] = 0;
