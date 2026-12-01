@@ -111,6 +111,7 @@ const AddConnectionView = () => {
 					<ConnectionsChooseSidebar
 						selectedProvider={ selectedProvider }
 						part="upper"
+						showActiveMailers={ false }
 					/>
 				</div>
 

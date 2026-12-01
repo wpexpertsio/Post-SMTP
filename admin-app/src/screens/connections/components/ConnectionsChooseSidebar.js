@@ -10,18 +10,23 @@ const useConnectionsSidebarData = () => {
 };
 
 /** Promo + active mailers (Figma sidebar upper column). */
-export const ConnectionsChooseSidebarUpper = ( { selectedProvider = null } ) => {
+export const ConnectionsChooseSidebarUpper = ( {
+	selectedProvider = null,
+	showActiveMailers = true,
+} ) => {
 	const { connections, connectionsQuery } = useConnectionsSidebarData();
 
 	return (
 		<>
 			{ selectedProvider !== 'gmail_api' && <ConnectionsGmailPromoCard /> }
-			<ActiveMailersSidebar
-				connections={ connections }
-				connectionsQuery={ connectionsQuery }
-				hideCta
-				compactBadges
-			/>
+			{ showActiveMailers && (
+				<ActiveMailersSidebar
+					connections={ connections }
+					connectionsQuery={ connectionsQuery }
+					hideCta
+					compactBadges
+				/>
+			) }
 		</>
 	);
 };
@@ -37,9 +42,16 @@ export const ConnectionsChooseSidebarHelp = ( { selectedProvider = null } ) => {
 /**
  * @param {'all'|'upper'|'lower'} [part] Use upper/lower on add-connection grid layout.
  */
-const ConnectionsChooseSidebar = ( { selectedProvider = null, part = 'all' } ) => {
+const ConnectionsChooseSidebar = ( {
+	selectedProvider = null,
+	part = 'all',
+	showActiveMailers = true,
+} ) => {
 	const upper = (
-		<ConnectionsChooseSidebarUpper selectedProvider={ selectedProvider } />
+		<ConnectionsChooseSidebarUpper
+			selectedProvider={ selectedProvider }
+			showActiveMailers={ showActiveMailers }
+		/>
 	);
 	const lower = (
 		<ConnectionsChooseSidebarHelp selectedProvider={ selectedProvider } />
