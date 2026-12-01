@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Filters:
  * - post_smtp_settings_email_logs_is_pro — bool for REST `is_pro`
- * - post_smtp_settings_email_logs_auto_retry_locked — bool, default false (core supports auto-retry)
+ * - post_smtp_settings_email_logs_auto_retry_locked — bool, default true (configure in Email Queue / Pro)
  * - post_smtp_settings_email_logs_pro_features_locked — bool (attachments, filters, retention, export)
  * - post_smtp_settings_email_logs_panel_config — upgrade_url, upgrade_label (second arg: auto_retry_locked)
  * - post_smtp_settings_email_logs_get — full GET payload (second arg: service instance)
@@ -118,7 +118,7 @@ final class SettingsEmailLogsPanelHooks {
 		 */
 		return (bool) apply_filters(
 			'post_smtp_settings_email_logs_auto_retry_locked',
-			false
+			true
 		);
 	}
 

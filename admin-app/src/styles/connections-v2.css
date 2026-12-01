@@ -1620,10 +1620,8 @@
 }
 
 .ps-v2-gmail-configure__google-btn--locked {
-	pointer-events: none;
-	cursor: default;
+	cursor: pointer;
 	user-select: none;
-	touch-action: none;
 }
 
 .ps-v2-gmail-configure__google-btn--locked:hover,
@@ -2113,4 +2111,158 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 .ps-v2-zoho-configure__credentials .ps-v2-zoho-configure__readonly + .ps-v2-form-field,
 .ps-v2-zoho-configure__credentials .ps-v2-zoho-configure__readonly + .ps-v2-zoho-configure__readonly {
 	margin-top: 0;
+}
+
+/* Gmail one-click Pro upsell (Figma 1967:23449) */
+.ps-gmail-oneclick-modal-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: rgba(248, 250, 254, 0.72);
+}
+
+.ps-gmail-oneclick-modal {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 420px;
+	padding: 20px;
+	border-radius: 10px;
+	background: #fff;
+	overflow: hidden;
+	box-shadow: 0 0 50px rgba(0, 0, 0, 0.2);
+}
+
+.ps-gmail-oneclick-modal__glow {
+	position: absolute;
+	width: 153px;
+	height: 153px;
+	border-radius: 50%;
+	pointer-events: none;
+	filter: blur(40px);
+	opacity: 0.65;
+}
+
+.ps-gmail-oneclick-modal__glow--tl {
+	top: -77px;
+	left: -77px;
+	background: radial-gradient(circle, rgba(251, 188, 31, 0.85) 0%, rgba(251, 188, 31, 0) 70%);
+}
+
+.ps-gmail-oneclick-modal__glow--br {
+	right: -40px;
+	bottom: -20px;
+	background: radial-gradient(circle, rgba(130, 170, 255, 0.75) 0%, rgba(130, 170, 255, 0) 70%);
+}
+
+.ps-gmail-oneclick-modal__close {
+	position: absolute;
+	top: 14px;
+	right: 15px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: #6c6c6c;
+	cursor: pointer;
+	z-index: 2;
+}
+
+.ps-gmail-oneclick-modal__content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 20px;
+	text-align: center;
+}
+
+.ps-gmail-oneclick-modal__icon-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 65px;
+	height: 65px;
+	border-radius: 8.667px;
+	background: #fff;
+	box-shadow: 0 2px 14px rgba(0, 0, 0, 0.15);
+}
+
+.ps-gmail-oneclick-modal__icon-wrap img {
+	display: block;
+}
+
+.ps-gmail-oneclick-modal__copy {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: 100%;
+	color: #2d3340;
+}
+
+.ps-gmail-oneclick-modal__title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.ps-gmail-oneclick-modal__lead {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+}
+
+.ps-gmail-oneclick-modal__cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 10px 20px;
+	border-radius: 6px;
+	background: #fbbc1f;
+	color: #000;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: normal;
+	text-decoration: none;
+}
+
+#post-smtp-admin-root a.ps-gmail-oneclick-modal__cta:hover,
+#post-smtp-admin-root a.ps-gmail-oneclick-modal__cta:focus {
+	background: #e5ab1a;
+	color: #000;
+	text-decoration: none;
+}
+
+.ps-gmail-oneclick-modal__cta img {
+	display: block;
+}
+
+.ps-v2-gmail-configure__one-click-row--pro-upsell {
+	cursor: pointer;
+}
+
+.ps-v2-gmail-configure__pro-tag-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	font: inherit;
+}
+
+.ps-v2-gmail-configure__toggle-static--clickable {
+	cursor: pointer;
 }

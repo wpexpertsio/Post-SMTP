@@ -2,7 +2,6 @@ import { useEffect, useState } from '@wordpress/element';
 import { Link } from 'react-router-dom';
 import iconExternalLink from '../../../assets/dashboard/connections/helper/icon-external-link.svg';
 import iconEmailLogs from '../../../assets/settings/nav-email-logs.svg';
-import iconAutoRetry from '../../../assets/settings/icon-auto-retry.svg';
 import iconEmailLogsProStack from '../../../assets/settings/icon-email-logs-pro-stack.svg';
 import iconEmailLogsProCheck from '../../../assets/settings/icon-email-logs-pro-check.svg';
 import iconUpgradeArrow from '../../../assets/help-docs/icon-upgrade-arrow.svg';
@@ -66,8 +65,6 @@ const EmailLogsSettingsPanel = () => {
 			save_message_body: form.save_message_body,
 			max_log_entries: form.max_log_entries,
 			transcript_size_kb: form.transcript_size_kb,
-			auto_retry_enabled: form.auto_retry_enabled,
-			auto_retry_max_attempts: form.auto_retry_max_attempts,
 		};
 
 		if ( ! proLocked ) {
@@ -100,7 +97,6 @@ const EmailLogsSettingsPanel = () => {
 
 	const maxChoices = query.data?.max_entries_choices || [];
 	const transcriptChoices = query.data?.transcript_choices || [];
-	const retryChoices = query.data?.retry_attempt_choices || [];
 	const deleteLogsChoices = query.data?.delete_logs_choices || [];
 	const exportDurations = query.data?.export_duration_choices || [];
 	const exportColumns = query.data?.export_columns || [];
@@ -188,31 +184,6 @@ const EmailLogsSettingsPanel = () => {
 							onChange={ ( v ) => patch( 'delete_logs_days', parseInt( v, 10 ) ) }
 						/>
 					) }
-				</SettingsSectionCard>
-			</div>
-
-			<div className="ps-v2-settings-email-logs__block" data-figma-node="529:4625">
-				<SettingsSectionHeader
-					icon={ <SectionIcon src={ iconAutoRetry } /> }
-					title="Auto Retry"
-					description="Try failed emails again automatically."
-					figmaNode="529:4631"
-				/>
-				<SettingsSectionCard figmaNode="529:4633" className="ps-v2-settings-section--flat">
-					<SettingsToggleRow
-						id="auto-retry-enabled"
-						label="Enable auto-retry for failed emails"
-						checked={ form.auto_retry_enabled }
-						onChange={ ( v ) => patch( 'auto_retry_enabled', v ) }
-					/>
-					<SettingsSelectField
-						label="Maximum Retry Attempts"
-						hint="Attempts before the email is marked Failed. Default is 5."
-						value={ form.auto_retry_max_attempts }
-						options={ retryChoices }
-						disabled={ ! form.auto_retry_enabled }
-						onChange={ ( v ) => patch( 'auto_retry_max_attempts', parseInt( v, 10 ) ) }
-					/>
 				</SettingsSectionCard>
 			</div>
 

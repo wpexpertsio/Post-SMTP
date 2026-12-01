@@ -40,15 +40,11 @@ final class SettingsEmailLogsService {
 	 */
 	public function getEmailLogs(): array {
 		$options = PostmanOptions::getInstance();
-		$pro     = AedlOptions::autoRetryForLogsApi( SettingsEmailLogsPanelHooks::isProForApi() );
-
 		$payload = array(
-			'values'                => $this->readValues( $options, $pro ),
+			'values'                => $this->readValues( $options ),
 			'max_entries_choices'   => $this->maxEntriesChoices(),
 			'transcript_choices'    => $this->transcriptChoices(),
-			'retry_attempt_choices' => $this->retryAttemptChoices(),
 			'is_pro'                => SettingsEmailLogsPanelHooks::isProForApi(),
-			'auto_retry_locked'      => SettingsEmailLogsPanelHooks::isAutoRetryLocked(),
 			'pro_features_locked'    => SettingsEmailLogsPanelHooks::isProFeaturesLocked(),
 			'delete_logs_choices'    => $this->deleteLogsDayChoices(),
 			'export_duration_choices'=> $this->exportDurationChoices(),
@@ -98,34 +94,16 @@ final class SettingsEmailLogsService {
 			do_action( 'post_smtp_settings_email_logs_pro_locked_save_attempt', $payload );
 		}
 
-		if ( $this->mapPayloadHasAutoRetry( $payload ) && SettingsEmailLogsPanelHooks::isAutoRetryLocked() ) {
-			/**
-			 * Fires when the client POST includes auto-retry fields while that block is locked.
-			 *
-			 * @param array<string,mixed> $payload Save payload.
-			 */
+		if ( $this->mapPayloadHasAutoRetry( $payload ) ) {
 			do_action( 'post_smtp_settings_email_logs_auto_retry_locked_save_attempt', $payload );
-		} elseif ( ! SettingsEmailLogsPanelHooks::isAutoRetryLocked() && $this->mapPayloadHasAutoRetry( $payload ) ) {
-			$validation = AedlOptions::validateAndBuildPatch( $payload );
-			if ( empty( $validation['success'] ) ) {
-				return array(
-					'success' => false,
-					'message' => $validation['message'] ?? __( 'Could not save settings.', 'post-smtp' ),
-				);
-			}
-			if ( ! empty( $validation['patch'] ) ) {
-				AedlOptions::savePatch( $validation['patch'] );
-			}
 		}
 
 		SettingsEmailLogsPanelHooks::saveProFeatureFields( $payload );
 
-		$pro = AedlOptions::autoRetryForLogsApi( SettingsEmailLogsPanelHooks::isProForApi() );
-
 		$result = array(
 			'success' => true,
 			'message' => __( 'Settings saved.', 'post-smtp' ),
-			'values'  => $this->readValues( PostmanOptions::getInstance(), $pro ),
+			'values'  => $this->readValues( PostmanOptions::getInstance() ),
 		);
 
 		/**
@@ -142,19 +120,12 @@ final class SettingsEmailLogsService {
 	/**
 	 * @return array<string,mixed>
 	 */
-	private function readValues( PostmanOptions $options, array $pro ): array {
-		$raw = get_option( PostmanOptions::POSTMAN_OPTIONS, array() );
-		if ( ! is_array( $raw ) ) {
-			$raw = array();
-		}
-
+	private function readValues( PostmanOptions $options ): array {
 		$values = array(
-			'logging_enabled'         => (bool) $options->isMailLoggingEnabled(),
-			'save_message_body'       => self::isSaveMessageBodyEnabled(),
-			'max_log_entries'         => (int) $options->getMailLoggingMaxEntries(),
-			'transcript_size_kb'      => (int) $options->getTranscriptSize(),
-			'auto_retry_enabled'      => ! empty( $pro['enable_auto_retry'] ),
-			'auto_retry_max_attempts' => (int) $pro['times_to_retry'],
+			'logging_enabled'    => (bool) $options->isMailLoggingEnabled(),
+			'save_message_body'  => self::isSaveMessageBodyEnabled(),
+			'max_log_entries'    => (int) $options->getMailLoggingMaxEntries(),
+			'transcript_size_kb' => (int) $options->getTranscriptSize(),
 		);
 
 		return array_merge( $values, SettingsEmailLogsPanelHooks::proFeatureValuesForApi() );
@@ -333,18 +304,4 @@ final class SettingsEmailLogsService {
 		return $out;
 	}
 
-	/**
-	 * @return list<array{value:int,label:string}>
-	 */
-	private function retryAttemptChoices(): array {
-		$out = array();
-		for ( $i = 1; $i <= 10; $i++ ) {
-			$out[] = array(
-				'value' => $i,
-				'label' => (string) $i,
-			);
-		}
-
-		return $out;
-	}
 }

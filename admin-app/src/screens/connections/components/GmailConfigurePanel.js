@@ -11,6 +11,7 @@ import {
 	OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD,
 } from '../../../utils/oauthReturnRoute';
 import { WIZARD_OAUTH_RETURN_KEY } from '../../setup-wizard/SetupWizardContext';
+import GmailOneClickProModal from './GmailOneClickProModal';
 
 const CopyReadonlyField = ( { label, hint, value } ) => {
 	const [ copied, setCopied ] = useState( false );
@@ -293,7 +294,24 @@ const GmailOneClickBlock = ( {
 	const [ extensionEnabled, setExtensionEnabled ] = useState( initialToggleOn );
 	const [ toggleChecked, setToggleChecked ] = useState( initialToggleOn );
 	const [ toggleBusy, setToggleBusy ] = useState( false );
+	const [ proModalOpen, setProModalOpen ] = useState( false );
 	const toggleRequestRef = useRef( 0 );
+
+	const openProUpsell = useCallback(
+		( event ) => {
+			if ( event?.preventDefault ) {
+				event.preventDefault();
+			}
+			if ( event?.stopPropagation ) {
+				event.stopPropagation();
+			}
+			if ( ! isFreeOneClick ) {
+				return;
+			}
+			setProModalOpen( true );
+		},
+		[ isFreeOneClick ]
+	);
 
 	useEffect( () => {
 		if ( resolveGmailOAuthGrantTab( values ) === 'manual' ) {
@@ -371,6 +389,10 @@ const GmailOneClickBlock = ( {
 
 	const handleToggle = useCallback( async () => {
 		if ( switchDisabled || toggleBusy ) {
+			if ( isFreeOneClick ) {
+				setProModalOpen( true );
+				return;
+			}
 			if ( bootstrapOneClick.openUpgradeOnToggle && upgradeUrl ) {
 				window.open( upgradeUrl, '_blank', 'noopener,noreferrer' );
 			}
@@ -424,6 +446,7 @@ const GmailOneClickBlock = ( {
 		bootstrapOneClick.openUpgradeOnToggle,
 		connectionId,
 		extensionEnabled,
+		isFreeOneClick,
 		onChange,
 		switchDisabled,
 		toggleAjax,
@@ -520,15 +543,16 @@ const GmailOneClickBlock = ( {
 			{ authFetchBusy ? 'Redirecting…' : signInLabel }
 		</a>
 	) : showLockedGoogleBtn ? (
-		<span
+		<button
+			type="button"
 			className="ps-v2-gmail-configure__google-btn ps-v2-gmail-configure__google-btn--brand ps-v2-gmail-configure__google-btn--locked"
 			aria-disabled="true"
-			role="presentation"
 			data-figma-node="1395:16418"
+			onClick={ openProUpsell }
 		>
 			<img src={ gmailIcon } alt="" width="19" height="19" aria-hidden="true" />
 			<span>{ signInLabel }</span>
-		</span>
+		</button>
 	) : canSignIn ? (
 		<button
 			type="button"
@@ -561,10 +585,28 @@ const GmailOneClickBlock = ( {
 					className="ps-v2-gmail-configure__one-click-action"
 					data-figma-node="1395:16408"
 				>
-					<div className="ps-v2-gmail-configure__one-click-row">
+					<div
+						className={
+							switchDisabled
+								? 'ps-v2-gmail-configure__one-click-row ps-v2-gmail-configure__one-click-row--pro-upsell'
+								: 'ps-v2-gmail-configure__one-click-row'
+						}
+						onClick={ switchDisabled ? openProUpsell : undefined }
+						onKeyDown={
+							switchDisabled
+								? ( event ) => {
+										if ( event.key === 'Enter' || event.key === ' ' ) {
+											openProUpsell( event );
+										}
+								  }
+								: undefined
+						}
+						role={ switchDisabled ? 'button' : undefined }
+						tabIndex={ switchDisabled ? 0 : undefined }
+					>
 						{ switchDisabled ? (
 							<span
-								className="ps-v2-gmail-configure__toggle-static"
+								className="ps-v2-gmail-configure__toggle-static ps-v2-gmail-configure__toggle-static--clickable"
 								aria-hidden="true"
 							/>
 						) : (
@@ -585,10 +627,14 @@ const GmailOneClickBlock = ( {
 							<div className="ps-v2-gmail-configure__one-click-head">
 								<span className="ps-v2-gmail-configure__one-click-row-title">{ title }</span>
 								{ showProTag && (
-									<span className="ps-v2-notify-pro-tag">
+									<button
+										type="button"
+										className="ps-v2-notify-pro-tag ps-v2-gmail-configure__pro-tag-btn"
+										onClick={ openProUpsell }
+									>
 										<img src={ proCrownIcon } alt="" width="12" height="10" />
 										PRO
-									</span>
+									</button>
 								) }
 							</div>
 							{ description && (
@@ -623,6 +669,11 @@ const GmailOneClickBlock = ( {
 				) }
 				<hr className="ps-v2-gmail-configure__panel-divider" />
 			</div>
+			<GmailOneClickProModal
+				open={ proModalOpen }
+				onClose={ () => setProModalOpen( false ) }
+				upgradeUrl={ upgradeUrl }
+			/>
 		</div>
 	);
 };

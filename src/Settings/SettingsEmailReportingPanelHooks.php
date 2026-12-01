@@ -107,6 +107,7 @@ final class SettingsEmailReportingPanelHooks {
 			'description'        => __( 'See who opened your emails.', 'post-smtp' ),
 			'show_pro_tag'       => $locked,
 			'show_upgrade_cta'   => $locked,
+			'show_toggle'        => ! $locked,
 			'toggle'             => array(
 				'label'    => __( 'Track email opens', 'post-smtp' ),
 				'hint'     => __( 'Add a small hidden image to your emails.', 'post-smtp' ),
@@ -114,6 +115,10 @@ final class SettingsEmailReportingPanelHooks {
 				'disabled' => $locked,
 			),
 		);
+
+		if ( $locked ) {
+			unset( $defaults['toggle'] );
+		}
 
 		/**
 		 * Open Email Tracking section for GET /settings/email-reporting.
@@ -127,7 +132,9 @@ final class SettingsEmailReportingPanelHooks {
 		}
 
 		$merged = array_merge( $defaults, $panel );
-		if ( isset( $panel['toggle'] ) && is_array( $panel['toggle'] ) ) {
+		if ( $locked ) {
+			unset( $merged['toggle'] );
+		} elseif ( isset( $panel['toggle'] ) && is_array( $panel['toggle'] ) && isset( $defaults['toggle'] ) ) {
 			$merged['toggle'] = array_merge( $defaults['toggle'], $panel['toggle'] );
 		}
 
@@ -139,27 +146,11 @@ final class SettingsEmailReportingPanelHooks {
 	 * @return array<string,mixed>
 	 */
 	public static function defaultOpenTrackingPanel( array $panel, bool $locked ): array {
-		$checked = ! $locked && self::isOpenTrackingEnabledInDb();
-
-		$defaults = array(
-			'locked'             => $locked,
-			'title'              => __( 'Open Email Tracking', 'post-smtp' ),
-			'description'        => __( 'See who opened your emails.', 'post-smtp' ),
-			'show_pro_tag'       => $locked,
-			'show_upgrade_cta'   => $locked,
-			'toggle'             => array(
-				'label'    => __( 'Track email opens', 'post-smtp' ),
-				'hint'     => __( 'Add a small hidden image to your emails.', 'post-smtp' ),
-				'checked'  => $checked,
-				'disabled' => $locked,
-			),
-		);
-
-		$merged = array_merge( $defaults, $panel );
-		if ( isset( $panel['toggle'] ) && is_array( $panel['toggle'] ) ) {
-			$merged['toggle'] = array_merge( $defaults['toggle'], $panel['toggle'] );
+		if ( $locked ) {
+			unset( $panel['toggle'] );
+			$panel['show_toggle'] = false;
 		}
 
-		return $merged;
+		return $panel;
 	}
 }

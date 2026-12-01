@@ -117,6 +117,8 @@ const EmailReportingSettingsPanel = () => {
 	const panelConfig = query.data?.panel_config || {};
 	const isPro = Boolean( config.isPro );
 	const trackingLocked = Boolean( openTracking.locked ) && ! isPro;
+	const showOpenTrackingToggle =
+		! trackingLocked && openTracking.show_toggle !== false && Boolean( openTracking.toggle );
 	const showOpenTrackingProTag = Boolean( openTracking.show_pro_tag ) && ! isPro;
 	const showUpgradeCta = Boolean( openTracking.show_upgrade_cta ) && ! isPro;
 	const upgradeUrl = panelConfig.upgrade_url || urls.pro;
@@ -158,19 +160,23 @@ const EmailReportingSettingsPanel = () => {
 				</SettingsSectionCard>
 			</div>
 
-			<div className="ps-v2-settings-email-reporting__block" data-figma-node="672:7475">
-				<OpenTrackingSectionHeader panel={ openTracking } showProTag={ showOpenTrackingProTag } />
-				<SettingsSectionCard figmaNode="672:7485" className="ps-v2-settings-section--flat">
-					<SettingsToggleRow
-						id="track-email-opens"
-						label={ toggleMeta.label || 'Track email opens' }
-						description={ toggleMeta.hint || 'Add a small hidden image to your emails.' }
-						checked={ trackingLocked ? false : form.track_email_opens }
-						onChange={ ( v ) => patch( 'track_email_opens', v ) }
-						disabled={ trackingLocked || ( ! isPro && Boolean( toggleMeta.disabled ) ) }
-					/>
-				</SettingsSectionCard>
-			</div>
+			{ ( ! trackingLocked || showOpenTrackingProTag || showUpgradeCta ) && (
+				<div className="ps-v2-settings-email-reporting__block" data-figma-node="672:7475">
+					<OpenTrackingSectionHeader panel={ openTracking } showProTag={ showOpenTrackingProTag } />
+					{ showOpenTrackingToggle && (
+						<SettingsSectionCard figmaNode="672:7485" className="ps-v2-settings-section--flat">
+							<SettingsToggleRow
+								id="track-email-opens"
+								label={ toggleMeta.label || 'Track email opens' }
+								description={ toggleMeta.hint || 'Add a small hidden image to your emails.' }
+								checked={ form.track_email_opens }
+								onChange={ ( v ) => patch( 'track_email_opens', v ) }
+								disabled={ ! isPro && Boolean( toggleMeta.disabled ) }
+							/>
+						</SettingsSectionCard>
+					) }
+				</div>
+			) }
 
 			{ showUpgradeCta && (
 				<div className="ps-v2-settings-email-reporting__upgrade" data-figma-node="1007:24774">
