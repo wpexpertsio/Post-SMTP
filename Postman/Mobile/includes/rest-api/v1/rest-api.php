@@ -1,5 +1,7 @@
 <?php
 
+use PostSMTP\Mobile\MobileAppAuthKey;
+
 class Post_SMTP_Mobile_Rest_API {
 	
 	private $filter = '';
@@ -62,14 +64,16 @@ class Post_SMTP_Mobile_Rest_API {
 	
 	public function connect_app( WP_REST_Request $request ) {
 		
-		$nonce = get_transient( 'post_smtp_auth_nonce' );
-		$auth_key = sanitize_text_field( (string) $request->get_header( 'auth_key' ) );
+		$nonce     = get_transient( 'post_smtp_auth_nonce' );
+		$auth_key  = sanitize_text_field( (string) $request->get_header( 'auth_key' ) );
+		$auth_key  = MobileAppAuthKey::extractAuthKey( $auth_key );
 		$fcm_token = sanitize_text_field( (string) $request->get_header( 'fcm_token' ) );
 		$device = sanitize_text_field( (string) $request->get_header( 'device' ) );
 		$server_url = esc_url_raw( (string) $request->get_header( 'server_url' ) );
-		
-		if( $auth_key === $nonce ) {
-			
+
+		if ( $nonce && MobileAppAuthKey::matchesTransient( $auth_key, (string) $nonce ) ) {
+			$auth_key = (string) $nonce;
+
 			$data = array(
 				$fcm_token	=>	array(
 					'auth_key'				=>	$auth_key,

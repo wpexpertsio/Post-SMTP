@@ -286,6 +286,16 @@
 	word-break: break-all;
 }
 
+.ps-v2-mobile-secret-field--url {
+	height: auto;
+	min-height: 38px;
+	align-items: flex-start;
+}
+
+.ps-v2-mobile-secret-field--url code {
+	line-height: 1.4;
+}
+
 .ps-v2-mobile-copy-btn {
 	flex: 0 0 38px;
 	width: 38px;

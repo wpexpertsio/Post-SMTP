@@ -15,7 +15,8 @@ const MobileAppScreen = () => {
 	const { bootstrapQuery, regenerateMutation, disconnectMutation, notificationsMutation } =
 		useMobileApp();
 	const [ notice, setNotice ] = useState( null );
-	const [ copyLabel, setCopyLabel ] = useState( 'Copy' );
+	const [ copySecretLabel, setCopySecretLabel ] = useState( 'Copy' );
+	const [ copyUrlLabel, setCopyUrlLabel ] = useState( 'Copy' );
 
 	const data = bootstrapQuery.data;
 
@@ -27,19 +28,22 @@ const MobileAppScreen = () => {
 		return <FormNotice type="error" message="Could not load Mobile App settings." />;
 	}
 
-	const handleCopy = async () => {
-		const text = data?.secret_key || data?.connect_url || '';
+	const copyToClipboard = async ( text, setLabel ) => {
 		if ( ! text ) {
 			return;
 		}
 		try {
 			await navigator.clipboard.writeText( text );
-			setCopyLabel( 'Copied' );
-			window.setTimeout( () => setCopyLabel( 'Copy' ), 2000 );
+			setLabel( 'Copied' );
+			window.setTimeout( () => setLabel( 'Copy' ), 2000 );
 		} catch ( err ) {
 			setNotice( { type: 'error', message: 'Could not copy to clipboard.' } );
 		}
 	};
+
+	const handleCopySecret = () => copyToClipboard( data?.secret_key, setCopySecretLabel );
+
+	const handleCopyConnectUrl = () => copyToClipboard( data?.connect_url, setCopyUrlLabel );
 
 	const handleRegenerate = async () => {
 		setNotice( null );
@@ -217,7 +221,8 @@ const MobileAppScreen = () => {
 								<div className="ps-v2-mobile-connect__block">
 									<p className="ps-v2-mobile-connect__label">Secret Key</p>
 									<p className="ps-v2-mobile-connect__hint">
-										Paste this in the app if you can&apos;t scan the QR code.
+										Paste this code in the app if you can&apos;t scan the QR code. It
+										includes the full connection key (starts with pst_sk_).
 									</p>
 									<div className="ps-v2-mobile-secret-row">
 										<div className="ps-v2-mobile-secret-field">
@@ -226,12 +231,35 @@ const MobileAppScreen = () => {
 										<button
 											type="button"
 											className="ps-v2-mobile-copy-btn"
-											onClick={ handleCopy }
+											onClick={ handleCopySecret }
 											disabled={ ! data?.secret_key }
 											aria-label="Copy secret key"
 										>
 											<img src={ iconCopy } alt="" width="38" height="38" />
-											<span className="screen-reader-text">{ copyLabel }</span>
+											<span className="screen-reader-text">{ copySecretLabel }</span>
+										</button>
+									</div>
+								</div>
+
+								<div className="ps-v2-mobile-connect__block">
+									<p className="ps-v2-mobile-connect__label">Connection URL</p>
+									<p className="ps-v2-mobile-connect__hint">
+										Paste this full link in the app when you don&apos;t need to enter your
+										site URL separately.
+									</p>
+									<div className="ps-v2-mobile-secret-row">
+										<div className="ps-v2-mobile-secret-field ps-v2-mobile-secret-field--url">
+											<code>{ data?.connect_url || '—' }</code>
+										</div>
+										<button
+											type="button"
+											className="ps-v2-mobile-copy-btn"
+											onClick={ handleCopyConnectUrl }
+											disabled={ ! data?.connect_url }
+											aria-label="Copy connection URL"
+										>
+											<img src={ iconCopy } alt="" width="38" height="38" />
+											<span className="screen-reader-text">{ copyUrlLabel }</span>
 										</button>
 									</div>
 								</div>

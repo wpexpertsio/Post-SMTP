@@ -251,7 +251,7 @@ final class MobileAppService {
 			);
 		}
 
-		$secret_display = 'pst_sk_' . substr( $auth_key, 0, 16 );
+		$secret_display = MobileAppAuthKey::formatSecretKey( $auth_key );
 
 		return array(
 			'qr_data_url'  => 'data:image/png;base64,' . base64_encode( $png ),
