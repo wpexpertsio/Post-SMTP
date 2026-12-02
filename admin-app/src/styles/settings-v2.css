@@ -123,6 +123,31 @@
 	gap: 20px;
 }
 
+.ps-v2-settings-general .ps-v2-settings-section-head {
+	align-items: center;
+	gap: 15px;
+}
+
+.ps-v2-settings-general .ps-v2-settings-section-head__desc {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #2d3340;
+}
+
+.ps-v2-settings-section-head__icon-mark {
+	display: block;
+	flex-shrink: 0;
+	width: 50px;
+	height: 50px;
+	line-height: 0;
+}
+
+.ps-v2-settings-section-head__icon-mark img {
+	display: block;
+	width: 50px;
+	height: 50px;
+}
+
 .ps-v2-settings-loading {
 	margin: 0;
 	font-size: 14px;
@@ -273,16 +298,39 @@
 	border: 1px solid #e5e5e5;
 	border-radius: 6px;
 	background: #fff;
+	font-family: inherit;
 	font-size: 12px;
 	font-weight: 400;
 	line-height: normal;
 	color: #2d3340;
 }
 
-.ps-v2-settings-input:focus {
+#post-smtp-admin-root .ps-v2-settings-input,
+#post-smtp-admin-root input.ps-v2-settings-input {
+	min-height: 38px;
+	border: 1px solid #e5e5e5 !important;
+	background: #fff !important;
+	box-shadow: none !important;
+	outline: none;
+}
+
+#post-smtp-admin-root .ps-v2-settings-input::placeholder,
+#post-smtp-admin-root input.ps-v2-settings-input::placeholder {
+	color: #6c6c6c !important;
+	opacity: 1;
+}
+
+#post-smtp-admin-root .ps-v2-settings-input::-webkit-input-placeholder {
+	color: #6c6c6c;
+	opacity: 1;
+}
+
+#post-smtp-admin-root .ps-v2-settings-input:focus,
+#post-smtp-admin-root input.ps-v2-settings-input:focus {
 	outline: 2px solid #5279cc;
 	outline-offset: 0;
-	border-color: #5279cc;
+	border-color: #5279cc !important;
+	box-shadow: none !important;
 }
 
 .ps-v2-settings-check {

@@ -1,16 +1,24 @@
 import { useEffect, useState } from '@wordpress/element';
 import iconChevronDown from '../../../assets/tools/icon-chevron-down.svg';
-import iconGeneral from '../../../assets/settings/nav-general.svg';
 import iconFromDetailsInfo from '../../../assets/settings/icon-general-from-info.svg';
+import iconMailHandler from '../../../assets/settings/icon-general-mail-handler.svg';
+import iconFromDetails from '../../../assets/settings/icon-general-from-details.svg';
+import iconExtraAddresses from '../../../assets/settings/icon-general-extra-addresses.svg';
 import FormNotice from '../../connections/components/FormNotice';
 import { useHeaderNotifications } from '../../../context/HeaderNotificationsContext';
 import useSettingsGeneral from '../hooks/useSettingsGeneral';
 import SettingsSectionCard from './SettingsSectionCard';
 import SettingsSectionHeader from './SettingsSectionHeader';
 
-const SectionIcon = ( { src } ) => (
+const SectionIconMark = ( { src, width, height } ) => (
+	<span className="ps-v2-settings-section-head__icon-mark">
+		<img src={ src } alt="" width={ width } height={ height } />
+	</span>
+);
+
+const SectionIcon = ( { src, width = 24, height = 24 } ) => (
 	<span className="ps-v2-settings-section-head__icon-box ps-v2-settings-section-head__icon-box--lg ps-v2-settings-section-head__icon-box--white">
-		<img src={ src } alt="" width="24" height="24" />
+		<img src={ src } alt="" width={ width } height={ height } />
 	</span>
 );
 
@@ -23,6 +31,8 @@ const SettingsField = ( { label, hint, children } ) => (
 		{ children }
 	</div>
 );
+
+const settingsTextValue = ( value ) => ( value == null ? '' : String( value ) );
 
 const SettingsCheckbox = ( { id, label, checked, onChange } ) => (
 	<label className="ps-v2-settings-check" htmlFor={ id }>
@@ -78,7 +88,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 		mailerTypes.find( ( h ) => h.value === ( form.mailer_type || 'postsmtp' ) ) ||
 		mailerTypes[ 0 ];
 	const mailerTypeLabel = selectedMailerType?.label || 'Post SMTP';
-	const showMailerRecommended = Boolean( selectedMailerType?.recommended );
+	const mailerSelectLabel = selectedMailerType?.recommended
+		? `${ mailerTypeLabel } (recommended)`
+		: mailerTypeLabel;
 
 	return (
 		<div className="ps-v2-settings-general" data-figma-node="1096:45074">
@@ -92,24 +104,21 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 
 			<div className="ps-v2-settings-general__block" data-figma-node="1096:45075">
 				<SettingsSectionHeader
-					icon={ <SectionIcon src={ iconGeneral } /> }
-					title="Mailer type"
-					description="How Post SMTP hooks into wp_mail on this site."
+					icon={ <SectionIconMark src={ iconMailHandler } width={ 50 } height={ 50 } /> }
+					title="WordPress mail handler"
+					description="Who handles wp_mail on this site."
 					figmaNode="1096:45076"
 				/>
 				<SettingsSectionCard figmaNode="1096:45075" className="ps-v2-settings-section--flat">
 					<div className="ps-v2-settings-panel">
 						<SettingsField
-							label="Mailer Type"
-							hint="Use PHP Mailer only if another plugin conflicts with wp_mail."
+							label="Mail handler"
+							hint="Mailer accounts are configured in Connections."
 						>
 							<div className="ps-v2-settings-select-wrap">
 								<label className="ps-v2-settings-select">
 									<span className="ps-v2-settings-select__face">
-										<span>{ mailerTypeLabel }</span>
-										{ showMailerRecommended && (
-											<span className="ps-v2-settings-recommended">Recommended</span>
-										) }
+										<span>{ mailerSelectLabel }</span>
 									</span>
 									<img
 										className="ps-v2-settings-select__chevron"
@@ -122,7 +131,7 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 										className="ps-v2-settings-select__native"
 										value={ form.mailer_type || 'postsmtp' }
 										onChange={ ( e ) => patch( 'mailer_type', e.target.value ) }
-										aria-label="Mailer Type"
+										aria-label="Mail handler"
 									>
 										{ mailerTypes.map( ( opt ) => (
 											<option key={ opt.value } value={ opt.value }>
@@ -139,7 +148,7 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 
 			<div className="ps-v2-settings-general__block" data-figma-node="1096:45094">
 				<SettingsSectionHeader
-					icon={ <SectionIcon src={ iconGeneral } /> }
+					icon={ <SectionIcon src={ iconFromDetails } width={ 19 } height={ 22 } /> }
 					title="From details"
 					description="Global sender identity, mapped to your Primary connection."
 					figmaNode="1096:45095"
@@ -167,8 +176,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="text"
 							className="ps-v2-settings-input"
-							value={ form.from_name }
+							value={ settingsTextValue( form.from_name ) }
 							onChange={ ( e ) => patch( 'from_name', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 						<SettingsCheckbox
 							id="enforce-from-name"
@@ -185,8 +195,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="email"
 							className="ps-v2-settings-input"
-							value={ form.from_email }
+							value={ settingsTextValue( form.from_email ) }
 							onChange={ ( e ) => patch( 'from_email', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 						<SettingsCheckbox
 							id="enforce-from-email"
@@ -201,7 +212,7 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 
 			<div className="ps-v2-settings-general__block" data-figma-node="1096:45122">
 				<SettingsSectionHeader
-					icon={ <SectionIcon src={ iconGeneral } /> }
+					icon={ <SectionIcon src={ iconExtraAddresses } width={ 26 } height={ 22 } /> }
 					title="Extra addresses"
 					description="Reply-To, CC and BCC for every email."
 					figmaNode="1096:45123"
@@ -212,8 +223,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="text"
 							className="ps-v2-settings-input"
-							value={ form.reply_to_name }
+							value={ settingsTextValue( form.reply_to_name ) }
 							onChange={ ( e ) => patch( 'reply_to_name', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 					</SettingsField>
 
@@ -221,8 +233,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="email"
 							className="ps-v2-settings-input"
-							value={ form.reply_to_email }
+							value={ settingsTextValue( form.reply_to_email ) }
 							onChange={ ( e ) => patch( 'reply_to_email', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 					</SettingsField>
 
@@ -230,8 +243,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="text"
 							className="ps-v2-settings-input"
-							value={ form.forced_to }
+							value={ settingsTextValue( form.forced_to ) }
 							onChange={ ( e ) => patch( 'forced_to', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 					</SettingsField>
 
@@ -239,8 +253,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="text"
 							className="ps-v2-settings-input"
-							value={ form.forced_cc }
+							value={ settingsTextValue( form.forced_cc ) }
 							onChange={ ( e ) => patch( 'forced_cc', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 					</SettingsField>
 
@@ -248,8 +263,9 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 						<input
 							type="text"
 							className="ps-v2-settings-input"
-							value={ form.forced_bcc }
+							value={ settingsTextValue( form.forced_bcc ) }
 							onChange={ ( e ) => patch( 'forced_bcc', e.target.value ) }
+							placeholder="Placeholder"
 						/>
 					</SettingsField>
 					</div>
@@ -263,7 +279,7 @@ const GeneralSettingsPanel = ( { onSaved } ) => {
 					onClick={ handleSave }
 					disabled={ saveMutation.isPending }
 				>
-					{ saveMutation.isPending ? 'Saving…' : 'Save changes' }
+					{ saveMutation.isPending ? 'Saving…' : 'Save Changes' }
 				</button>
 			</div>
 		</div>
