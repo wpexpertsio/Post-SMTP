@@ -411,6 +411,20 @@
 	left: 21.5px;
 }
 
+/* Primary row — disabled toggle (Figma 1381:15140) */
+.ps-v2-conn-status.is-primary-locked .ps-v2-conn-status__switch {
+	background: #e0e0e0;
+	border-color: #efefef;
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.ps-v2-conn-status.is-primary-locked .ps-v2-conn-status__knob {
+	left: 1.5px;
+	background: #f5f5f5;
+	box-shadow: 0 0 3.75px rgba(0, 0, 0, 0.25);
+}
+
 .ps-v2-conn-row__icon-btn {
 	display: inline-flex;
 	align-items: center;
@@ -451,6 +465,11 @@
 
 .ps-v2-conn-row__icon-btn--danger {
 	background: #fff5f5;
+}
+
+.ps-v2-conn-row__icon-btn--danger:disabled {
+	background: #f4f4f4;
+	cursor: not-allowed;
 }
 
 .ps-v2-conn-legend {

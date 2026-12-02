@@ -3,7 +3,7 @@ import MailerAvatar from '../../dashboard/components/MailerAvatar';
 import { connectionLabel } from '../../../utils/providers';
 import { connectionSubtitle } from '../model/connectionSubtitle';
 import ConnectionStatusToggle from './ConnectionStatusToggle';
-import { iconDelete, iconDrag, iconEdit } from './connectionRowAssets';
+import { iconDelete, iconDeleteDisabled, iconDrag, iconEdit } from './connectionRowAssets';
 
 const ConnectionRow = ( {
 	connection,
@@ -64,16 +64,25 @@ const ConnectionRow = ( {
 						>
 							<img src={ iconEdit } alt="" width="35" height="35" />
 						</Link>
-						{ ! isPrimary && (
-							<button
-								type="button"
-								className="ps-v2-conn-row__icon-btn ps-v2-conn-row__icon-btn--danger"
-								aria-label="Delete connection"
-								onClick={ () => onDelete( index ) }
-							>
-								<img src={ iconDelete } alt="" width="13" height="15" />
-							</button>
-						) }
+						<button
+							type="button"
+							className="ps-v2-conn-row__icon-btn ps-v2-conn-row__icon-btn--danger"
+							aria-label="Delete connection"
+							disabled={ isPrimary }
+							title={
+								isPrimary
+									? 'The primary connection cannot be deleted. Drag another connection to the top to change primary.'
+									: undefined
+							}
+							onClick={ () => onDelete( index ) }
+						>
+							<img
+								src={ isPrimary ? iconDeleteDisabled : iconDelete }
+								alt=""
+								width="13"
+								height="15"
+							/>
+						</button>
 					</>
 				) }
 			</div>

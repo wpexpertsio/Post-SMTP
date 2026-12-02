@@ -12,11 +12,17 @@ const ConnectionStatusToggle = ( {
 	title,
 } ) => {
 	const badge = ROLE_BADGE[ role ] || role?.toUpperCase() || '';
-	const isOn = Boolean( checked );
-	const interactive = role !== 'primary' && ! disabled;
+	const isPrimaryRole = role === 'primary';
+	const isOn = Boolean( checked ) && ! isPrimaryRole;
+	const interactive = ! isPrimaryRole && ! disabled;
 
 	return (
-		<div className={ `ps-v2-conn-status ${ isOn ? 'is-on' : 'is-off' }` } title={ title }>
+		<div
+			className={ `ps-v2-conn-status ${ isOn ? 'is-on' : 'is-off' }${
+				isPrimaryRole ? ' is-primary-locked' : ''
+			}` }
+			title={ title }
+		>
 			<span className={ `ps-v2-conn-status__badge ps-v2-conn-status__badge--${ role }` }>
 				{ badge }
 			</span>
