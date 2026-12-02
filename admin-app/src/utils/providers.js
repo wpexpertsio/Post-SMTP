@@ -26,9 +26,28 @@ export function connectionLabel( connection, fallbackTransport ) {
 	return title.trim() || formatTransportLabel( connection.provider );
 }
 
+export function resolveConnectionFromEmail( connection ) {
+	if ( ! connection ) {
+		return '';
+	}
+	return (
+		connection.from_email ||
+		connection.sender_email ||
+		connection.gmail_oauth_user_email ||
+		connection.office365_oauth_user_email ||
+		''
+	)
+		.toString()
+		.trim();
+}
+
 export function connectionEmail( connection, fallbackEmail ) {
+	const resolved = resolveConnectionFromEmail( connection );
+	if ( resolved ) {
+		return resolved;
+	}
 	if ( ! connection ) {
 		return fallbackEmail || '';
 	}
-	return connection.sender_email || connection.from_email || fallbackEmail || '';
+	return fallbackEmail || '';
 }

@@ -577,8 +577,68 @@
 	cursor: not-allowed;
 }
 
-/* Empty */
-.ps-el-empty {
+/* Empty — Figma 1055:28895 (no logs), filtered variant in-panel */
+.ps-el-empty-card {
+	display: flex;
+	align-items: center;
+	gap: 30px;
+	width: 100%;
+	min-height: 270px;
+	box-sizing: border-box;
+}
+
+.ps-el-empty-card__visual {
+	flex: 0 0 271px;
+	width: 271px;
+	align-self: stretch;
+	min-height: 270px;
+	background: #e5f3fe;
+	border-radius: 10px;
+}
+
+.ps-el-empty-card__body {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	justify-content: center;
+	min-width: 0;
+	color: #2d3340;
+}
+
+.ps-el-empty-card__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ps-el-empty-card__title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	line-height: normal;
+	color: #2d3340;
+}
+
+.ps-el-empty-card__lead {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #2d3340;
+}
+
+.ps-el-empty-card__list {
+	margin: 0;
+	padding-left: 21px;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #2d3340;
+	list-style: disc;
+}
+
+.ps-el-empty--filtered {
 	text-align: center;
 	padding: 48px 24px;
 	border: 1px dashed #e5e5e5;
@@ -586,10 +646,31 @@
 	color: #6c6c6c;
 }
 
-.ps-el-empty h3 {
+.ps-el-empty__title {
 	margin: 0 0 8px;
 	color: #2d3340;
 	font-size: 16px;
+	font-weight: 700;
+}
+
+.ps-el-empty__lead {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+@media ( max-width: 720px ) {
+	.ps-el-empty-card {
+		flex-direction: column;
+		align-items: stretch;
+		min-height: 0;
+	}
+
+	.ps-el-empty-card__visual {
+		flex: none;
+		width: 100%;
+		min-height: 180px;
+	}
 }
 
 /* Drawer / dialog (unchanged structure, Figma-aligned tokens) */

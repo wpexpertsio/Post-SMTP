@@ -1,4 +1,4 @@
-const FieldInput = ( { field, fieldKey, values, onChange } ) => {
+const FieldInput = ( { field, fieldKey, values, onChange, invalid } ) => {
 	const type = field.input_type || 'text';
 	const value = values[ fieldKey ] ?? '';
 
@@ -12,6 +12,7 @@ const FieldInput = ( { field, fieldKey, values, onChange } ) => {
 				id={ `field-${ fieldKey }` }
 				className="ps-v2-field-input"
 				value={ value }
+				aria-invalid={ invalid ? 'true' : undefined }
 				onChange={ ( e ) => onChange( { ...values, [ fieldKey ]: e.target.value } ) }
 			>
 				{ selectOptions.map( ( [ optValue, optLabel ] ) => (
@@ -46,12 +47,13 @@ const FieldInput = ( { field, fieldKey, values, onChange } ) => {
 			value={ value }
 			placeholder={ field.placeholder ?? '' }
 			autoComplete={ field.encrypt ? 'off' : undefined }
+			aria-invalid={ invalid ? 'true' : undefined }
 			onChange={ ( e ) => onChange( { ...values, [ fieldKey ]: e.target.value } ) }
 		/>
 	);
 };
 
-const FormFieldBlock = ( { fieldKey, field, values, onChange } ) => {
+const FormFieldBlock = ( { fieldKey, field, values, onChange, fieldError } ) => {
 	if ( ! field || field.input_type === 'oauth_button' ) {
 		return null;
 	}
@@ -67,8 +69,14 @@ const FormFieldBlock = ( { fieldKey, field, values, onChange } ) => {
 		);
 	}
 
+	const invalid = Boolean( fieldError );
+
 	return (
-		<div className="ps-v2-form-field" key={ fieldKey }>
+		<div
+			className={ `ps-v2-form-field${ invalid ? ' ps-v2-form-field--error' : '' }` }
+			key={ fieldKey }
+			data-field-key={ fieldKey }
+		>
 			<div className="ps-v2-form-field__head">
 				<label htmlFor={ `field-${ fieldKey }` } className="ps-v2-form-field__label">
 					{ field.label || fieldKey }
@@ -78,12 +86,19 @@ const FormFieldBlock = ( { fieldKey, field, values, onChange } ) => {
 					<p className="ps-v2-form-field__hint">{ field.description }</p>
 				) }
 			</div>
-			<FieldInput field={ field } fieldKey={ fieldKey } values={ values } onChange={ onChange } />
+			<FieldInput
+				field={ field }
+				fieldKey={ fieldKey }
+				values={ values }
+				onChange={ onChange }
+				invalid={ invalid }
+			/>
+			{ fieldError && <p className="ps-v2-form-field__error">{ fieldError }</p> }
 		</div>
 	);
 };
 
-const FormGenerator = ( { schema, values, onChange } ) => {
+const FormGenerator = ( { schema, values, onChange, fieldErrors = {} } ) => {
 	if ( ! schema?.fields ) {
 		return null;
 	}
@@ -101,6 +116,7 @@ const FormGenerator = ( { schema, values, onChange } ) => {
 						field={ field }
 						values={ values }
 						onChange={ onChange }
+						fieldError={ fieldErrors[ key ] }
 					/>
 				);
 			} ) }

@@ -154,27 +154,31 @@ const EmailLogsScreen = () => {
 								Clear filters
 							</button>
 						) }
-						<span className="ps-el-panel__count">{ showingLabel }</span>
+						{ total > 0 && (
+							<span className="ps-el-panel__count">{ showingLabel }</span>
+						) }
 					</div>
 				</div>
 
-				<EmailLogsToolbar
-					filters={ filters }
-					onChange={ patchFilters }
-					onExport={ handleExport }
-					onDelete={ () =>
-						setConfirm( {
-							title: 'Delete selected logs?',
-							message: `This will permanently delete ${ selectedIds.length } log(s).`,
-							ids: selectedIds,
-						} )
-					}
-					settings={ toolbarSettings }
-					exportBusy={ exportLogs.isPending }
-					deleteDisabled={ selectedIds.length === 0 || remove.isPending }
-					showMainwpSiteFilter={ showMainwpSite }
-					mainwpSiteOptions={ mainwpSiteOptions }
-				/>
+				{ ! emptyAll && (
+					<EmailLogsToolbar
+						filters={ filters }
+						onChange={ patchFilters }
+						onExport={ handleExport }
+						onDelete={ () =>
+							setConfirm( {
+								title: 'Delete selected logs?',
+								message: `This will permanently delete ${ selectedIds.length } log(s).`,
+								ids: selectedIds,
+							} )
+						}
+						settings={ toolbarSettings }
+						exportBusy={ exportLogs.isPending }
+						deleteDisabled={ selectedIds.length === 0 || remove.isPending }
+						showMainwpSiteFilter={ showMainwpSite }
+						mainwpSiteOptions={ mainwpSiteOptions }
+					/>
+				) }
 
 				<QueryState isLoading={ logsQuery.isLoading } isError={ logsQuery.isError } error={ logsQuery.error }>
 					{ emptyAll || emptyFiltered ? (

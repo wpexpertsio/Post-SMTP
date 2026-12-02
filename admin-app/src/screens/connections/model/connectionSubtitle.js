@@ -1,4 +1,5 @@
 import { formatTransportLabel } from '../../../utils/format';
+import { resolveConnectionFromEmail } from '../../../utils/providers';
 
 /**
  * Secondary line under connection title (Figma 672:5182 rows).
@@ -8,7 +9,7 @@ export function connectionSubtitle( connection ) {
 		return '';
 	}
 
-	const email = ( connection.from_email || connection.sender_email || '' ).trim();
+	const email = resolveConnectionFromEmail( connection );
 	const host = connection.hostname || connection.host || '';
 	const port = connection.port || '';
 	const provider = connection.provider || '';

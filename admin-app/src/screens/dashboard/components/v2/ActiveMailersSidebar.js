@@ -3,29 +3,33 @@ import QueryState from '../../../../components/ui/QueryState';
 import MailerAvatar from '../MailerAvatar';
 import { getAdminConfig } from '../../../../config/admin';
 import { formatTransportLabel } from '../../../../utils/format';
-import { connectionEmail, connectionLabel } from '../../../../utils/providers';
+import { connectionEmail, connectionLabel, resolveConnectionFromEmail } from '../../../../utils/providers';
 
 /**
  * Figma: Post-SMTP-Dashboard-Revamp — node 672-5114
  */
 const ActiveMailersSidebar = ( { connections, connectionsQuery, hideCta = false, compactBadges = false } ) => {
 	const config = getAdminConfig();
+	const isLegacyStorage = Boolean( config.isLegacy );
+	const hasConnections = connections.length > 0;
 	const primary = connections[ 0 ];
 	const fallback =
 		connections.find( ( row, index ) => index > 0 && row.fallback_enabled ) ||
 		connections.find( ( row, index ) => index > 0 && row.role === 'fallback' ) ||
-		connections[ 1 ];
+		null;
 	const fallbackTransport = config.transport || 'smtp';
 
-	const legacyPrimary = ! primary && config.senderEmail
-		? {
-			provider: fallbackTransport,
-			title: formatTransportLabel( fallbackTransport ),
-			sender_email: config.senderEmail,
-		}
-		: null;
+	const legacyPrimary =
+		! primary && isLegacyStorage && config.senderEmail
+			? {
+				provider: fallbackTransport,
+				title: formatTransportLabel( fallbackTransport ),
+				sender_email: config.senderEmail,
+			}
+			: null;
 
 	const displayPrimary = primary || legacyPrimary;
+	const fallbackEmail = resolveConnectionFromEmail( fallback );
 
 	return (
 		<section
@@ -72,12 +76,18 @@ const ActiveMailersSidebar = ( { connections, connectionsQuery, hideCta = false,
 									<strong>{ connectionLabel( fallback, fallbackTransport ) }</strong>
 									<span className="ps-v2-mailer-badge ps-v2-mailer-badge--fallback">FALLBACK</span>
 								</div>
-								<span className="ps-v2-mailer-tile__sub">Takes over if primary fails</span>
+								{ fallbackEmail ? (
+									<span className="ps-v2-mailer-tile__sub">{ fallbackEmail }</span>
+								) : null }
 							</div>
 						</div>
 					) : (
 						! displayPrimary && (
-							<p className="ps-v2-mailers-card__hint">Add a fallback mailer for automatic retry.</p>
+							<p className="ps-v2-mailers-card__hint">
+								{ hasConnections
+									? 'Add a fallback mailer for automatic retry.'
+									: 'No active mailers configured yet.' }
+							</p>
 						)
 					) }
 

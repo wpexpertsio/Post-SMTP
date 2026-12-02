@@ -484,20 +484,111 @@
 	color: #6c6c6c;
 }
 
-.ps-v2-conn-empty {
-	text-align: center;
-	padding: 40px 20px;
+/* Empty connections — Figma 1055:27776 */
+.ps-v2-conn-layout--empty {
+	flex-wrap: nowrap;
+	align-items: stretch;
 }
 
-.ps-v2-conn-empty__title {
-	font-size: 16px;
+.ps-v2-conn-layout--empty > .ps-v2-form-notice,
+.ps-v2-conn-layout--empty > .ps-query-state {
+	flex: 0 0 100%;
+	width: 100%;
+}
+
+.ps-v2-conn-empty-card {
+	flex: 1 1 520px;
+	min-width: 0;
+	max-width: 100%;
+	background: #fff;
+	border-radius: 6px;
+	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+	padding: 15px;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 30px;
+	min-height: 270px;
+}
+
+.ps-v2-conn-empty-card__visual {
+	flex: 0 0 271px;
+	width: 271px;
+	align-self: stretch;
+	min-height: 240px;
+	background: #e5f3fe;
+	border-radius: 10px;
+}
+
+.ps-v2-conn-empty-card__body {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	justify-content: center;
+	min-width: 0;
+	color: #2d3340;
+}
+
+.ps-v2-conn-empty-card__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ps-v2-conn-empty-card__title {
+	margin: 0;
+	font-size: 22px;
 	font-weight: 700;
-	margin: 0 0 8px;
+	line-height: normal;
+	color: #2d3340;
 }
 
-.ps-v2-conn-empty__text {
-	color: #5d646f;
-	margin: 0 0 20px;
+.ps-v2-conn-empty-card__lead {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #2d3340;
+}
+
+.ps-v2-conn-empty-card__list {
+	margin: 0;
+	padding-left: 21px;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #2d3340;
+	list-style: disc;
+}
+
+.ps-v2-conn-empty-aside {
+	flex: 1 1 0;
+	min-width: 240px;
+	max-width: 340px;
+	display: flex;
+	flex-direction: column;
+}
+
+.ps-v2-conn-empty-aside .ps-v2-conn-promo {
+	flex: 1 1 auto;
+	max-width: none;
+	width: 100%;
+	margin: 0;
+}
+
+.ps-v2-conn-add-btn--inline {
+	width: auto;
+	padding: 10px 20px;
+	gap: 10px;
+	align-self: flex-start;
+}
+
+.ps-v2-conn-add-btn__icon {
+	display: inline-flex;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1;
 }
 
 /* Gmail promo sidebar (672:5312) */
@@ -643,6 +734,7 @@
 	max-width: 100%;
 	min-width: 0;
 	box-sizing: border-box;
+	scroll-margin-top: 96px;
 }
 
 .ps-v2-conn-choose__head {
@@ -1074,6 +1166,20 @@
 	font-size: 12px;
 	line-height: 1.35;
 	color: #5d646f;
+}
+
+.ps-v2-form-field__error {
+	margin: 6px 0 0;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #dc2626;
+}
+
+.ps-v2-form-field--error .ps-v2-field-input,
+.ps-v2-form-field--error input:not([type='checkbox']),
+.ps-v2-form-field--error select {
+	border-color: #dc2626;
+	box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.12);
 }
 
 .ps-v2-form-field--inline-check {
@@ -1986,6 +2092,15 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 		flex-direction: column;
 	}
 
+	.ps-v2-conn-layout--empty {
+		flex-wrap: wrap;
+	}
+
+	.ps-v2-conn-empty-aside {
+		max-width: 100%;
+		width: 100%;
+	}
+
 	.ps-v2-conn-layout--aligned-sidebar {
 		display: flex;
 		flex-direction: column;
@@ -2027,6 +2142,18 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 }
 
 @media (max-width: 768px) {
+	.ps-v2-conn-empty-card {
+		flex-direction: column;
+		align-items: stretch;
+		min-height: 0;
+	}
+
+	.ps-v2-conn-empty-card__visual {
+		flex: none;
+		width: 100%;
+		min-height: 180px;
+	}
+
 	.ps-v2-conn-panel__head {
 		flex-direction: column;
 		align-items: stretch;

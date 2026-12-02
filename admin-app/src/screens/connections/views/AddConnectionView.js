@@ -1,4 +1,4 @@
-import { useState, useEffect } from '@wordpress/element';
+import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import apiFetch from '../../../api/client';
@@ -13,6 +13,11 @@ import useMailerCatalog from '../hooks/useMailerCatalog';
 import ConnectionsChooseSidebar from '../components/ConnectionsChooseSidebar';
 import iconChevronBack from '../../../assets/dashboard/connections/icon-chevron-back.svg';
 import { normalizeConnectionSaveRow } from '../model/normalizeConnectionSaveRow';
+import {
+	mapConnectionSaveMessageToFieldErrors,
+	scrollConnectionFormToTop,
+	validateConnectionForm,
+} from '../model/validateConnectionForm';
 
 const urls = getAdminUrls();
 
@@ -22,6 +27,8 @@ const AddConnectionView = () => {
 	const [ selectedProvider, setSelectedProvider ] = useState( null );
 	const [ formValues, setFormValues ] = useState( {} );
 	const [ notice, setNotice ] = useState( null );
+	const [ fieldErrors, setFieldErrors ] = useState( {} );
+	const configurePanelRef = useRef( null );
 
 	const catalogQuery = useMailerCatalog();
 	const { create } = useConnectionMutations();
@@ -46,11 +53,47 @@ const AddConnectionView = () => {
 	useEffect( () => {
 		if ( selectedProvider ) {
 			setFormValues( { provider: selectedProvider } );
+			setFieldErrors( {} );
 		}
 	}, [ selectedProvider ] );
 
+	useEffect( () => {
+		if ( ! selectedProvider || ! schema ) {
+			return undefined;
+		}
+
+		const frame = window.requestAnimationFrame( () => {
+			configurePanelRef.current?.scrollIntoView( {
+				behavior: 'smooth',
+				block: 'start',
+			} );
+		} );
+
+		return () => window.cancelAnimationFrame( frame );
+	}, [ selectedProvider, schema ] );
+
+	const handleSelectMailer = useCallback( ( slug ) => {
+		setSelectedProvider( slug );
+	}, [] );
+
+	const handleFormChange = ( next ) => {
+		setFormValues( next );
+		setFieldErrors( {} );
+		setNotice( null );
+	};
+
 	const handleSave = async () => {
 		setNotice( null );
+
+		const validation = validateConnectionForm( schema, formValues, { mode: 'create' } );
+		if ( ! validation.valid ) {
+			setFieldErrors( validation.errors );
+			setNotice( { type: 'error', message: validation.summary } );
+			scrollConnectionFormToTop();
+			return;
+		}
+
+		setFieldErrors( {} );
 		try {
 			let payload = { ...formValues, provider: selectedProvider };
 			if ( selectedProvider === 'gmail_api' ) {
@@ -59,16 +102,19 @@ const AddConnectionView = () => {
 				payload = buildOffice365OAuthSaveRow( payload, selectedProvider );
 			}
 			payload = normalizeConnectionSaveRow( payload );
-			const result = await create.mutateAsync( payload );
-			setNotice( { type: 'success', message: result?.message || 'Connection saved.' } );
-			const newId = typeof result?.id === 'number' ? result.id : parseInt( result?.id, 10 );
-			const dest =
-				! Number.isNaN( newId ) && newId >= 0
-					? `/connections/${ newId }/edit`
-					: '/connections';
-			setTimeout( () => navigate( dest ), 600 );
+			await create.mutateAsync( payload );
+			navigate( '/connections', {
+				replace: true,
+				state: { connectionNotice: { type: 'success', message: 'Connection saved.' } },
+			} );
 		} catch ( err ) {
-			setNotice( { type: 'error', message: err?.message || 'Could not save connection.' } );
+			const message = err?.message || 'Could not save connection.';
+			const mapped = mapConnectionSaveMessageToFieldErrors( message );
+			if ( Object.keys( mapped ).length > 0 ) {
+				setFieldErrors( mapped );
+			}
+			setNotice( { type: 'error', message } );
+			scrollConnectionFormToTop();
 		}
 	};
 
@@ -100,7 +146,7 @@ const AddConnectionView = () => {
 					<MailerGrid
 						items={ items }
 						selectedSlug={ selectedProvider }
-						onSelect={ setSelectedProvider }
+						onSelect={ handleSelectMailer }
 					/>
 				</section>
 
@@ -111,18 +157,22 @@ const AddConnectionView = () => {
 					<ConnectionsChooseSidebar
 						selectedProvider={ selectedProvider }
 						part="upper"
-						showActiveMailers={ false }
+						showActiveMailers
 					/>
 				</div>
 
 				{ selectedProvider && schema && (
-					<section className="ps-v2-conn-panel ps-v2-conn-panel--configure">
+					<section
+						ref={ configurePanelRef }
+						className="ps-v2-conn-panel ps-v2-conn-panel--configure"
+					>
 						<div className="ps-v2-conn-choose__configure ps-v2-conn-choose__configure--figma">
 							<ConfigureMailerForm
 								schema={ schema }
 								values={ formValues }
-								onChange={ setFormValues }
+								onChange={ handleFormChange }
 								provider={ selectedProvider }
+								fieldErrors={ fieldErrors }
 								onGrantError={ ( message ) =>
 									setNotice( { type: 'error', message } )
 								}

@@ -8,9 +8,15 @@ import ConnectionsSubnav from '../components/ConnectionsSubnav';
 import ConnectionsChooseSidebar from '../components/ConnectionsChooseSidebar';
 import ConfigureMailerForm from '../components/ConfigureMailerForm';
 import { buildGmailOAuthSaveRow } from '../components/GmailConfigurePanel';
+import { buildOffice365OAuthSaveRow } from '../components/Office365ConfigurePanel';
 import FormNotice from '../components/FormNotice';
 import QueryState from '../../../components/ui/QueryState';
 import { normalizeConnectionSaveRow } from '../model/normalizeConnectionSaveRow';
+import {
+	mapConnectionSaveMessageToFieldErrors,
+	scrollConnectionFormToTop,
+	validateConnectionForm,
+} from '../model/validateConnectionForm';
 
 const EditConnectionView = () => {
 	const { id } = useParams();
@@ -18,6 +24,7 @@ const EditConnectionView = () => {
 	const navigate = useNavigate();
 	const [ formValues, setFormValues ] = useState( {} );
 	const [ notice, setNotice ] = useState( null );
+	const [ fieldErrors, setFieldErrors ] = useState( {} );
 
 	const queryClient = useQueryClient();
 	const connectionsQuery = useConnections();
@@ -101,36 +108,50 @@ const EditConnectionView = () => {
 		} ) );
 	}, [ connection ] );
 
+	const handleFormChange = ( next ) => {
+		setFormValues( next );
+		setFieldErrors( {} );
+		setNotice( null );
+	};
+
 	const handleSave = async () => {
 		setNotice( null );
+
+		const validation = validateConnectionForm( schema, formValues, { mode: 'edit' } );
+		if ( ! validation.valid ) {
+			setFieldErrors( validation.errors );
+			setNotice( { type: 'error', message: validation.summary } );
+			scrollConnectionFormToTop();
+			return;
+		}
+
+		setFieldErrors( {} );
 		try {
-			let row =
-				connection.provider === 'gmail_api'
-					? buildGmailOAuthSaveRow( formValues, connection.provider )
-					: formValues;
+			let row = { ...formValues };
+			if ( connection.provider === 'gmail_api' ) {
+				row = buildGmailOAuthSaveRow( row, connection.provider );
+			} else if ( connection.provider === 'office365_api' ) {
+				row = buildOffice365OAuthSaveRow( row, connection.provider );
+			}
 			row = normalizeConnectionSaveRow( row );
 			const result = await update.mutateAsync( { index, row } );
-			setNotice( { type: 'success', message: result?.message || 'Connection saved.' } );
-			const savedRow = result?.connections?.find( ( c ) => c.id === index );
-			if ( savedRow ) {
-				setFormValues( ( prev ) => ( {
-					...prev,
-					...savedRow,
-					gmail_connect_tab:
-						savedRow.gmail_connect_tab === 'one_click' ||
-						savedRow.gmail_connect_tab === 'manual'
-							? savedRow.gmail_connect_tab
-							: prev?.gmail_connect_tab,
-					office365_connect_tab:
-						savedRow.office365_connect_tab === 'one_click' ||
-						savedRow.office365_connect_tab === 'manual'
-							? savedRow.office365_connect_tab
-							: prev?.office365_connect_tab,
-				} ) );
-			}
-			setTimeout( () => navigate( '/connections' ), 600 );
+			navigate( '/connections', {
+				replace: true,
+				state: {
+					connectionNotice: {
+						type: 'success',
+						message: result?.message || 'Connection saved.',
+					},
+				},
+			} );
 		} catch ( err ) {
-			setNotice( { type: 'error', message: err?.message || 'Could not save connection.' } );
+			const message = err?.message || 'Could not save connection.';
+			const mapped = mapConnectionSaveMessageToFieldErrors( message );
+			if ( Object.keys( mapped ).length > 0 ) {
+				setFieldErrors( mapped );
+			}
+			setNotice( { type: 'error', message } );
+			scrollConnectionFormToTop();
 		}
 	};
 
@@ -155,9 +176,10 @@ const EditConnectionView = () => {
 								<ConfigureMailerForm
 									schema={ schema }
 									values={ formValues }
-									onChange={ setFormValues }
+									onChange={ handleFormChange }
 									provider={ connection.provider }
 									connectionId={ index }
+									fieldErrors={ fieldErrors }
 									onGrantError={ ( message ) =>
 										setNotice( { type: 'error', message } )
 									}

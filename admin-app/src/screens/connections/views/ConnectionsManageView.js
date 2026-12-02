@@ -1,5 +1,5 @@
-import { useState } from '@wordpress/element';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from '@wordpress/element';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import QueryState from '../../../components/ui/QueryState';
 import useConnections from '../hooks/useConnections';
 import useConnectionMutations from '../hooks/useConnectionMutations';
@@ -10,13 +10,25 @@ import FormNotice from '../components/FormNotice';
 import { getAdminConfig } from '../../../config/admin';
 
 const ConnectionsManageView = () => {
+	const location = useLocation();
+	const navigate = useNavigate();
 	const mailerLocked = Boolean( getAdminConfig().mailerConfigLocked );
 	const [ notice, setNotice ] = useState( null );
 	const connectionsQuery = useConnections();
+
+	useEffect( () => {
+		const flash = location.state?.connectionNotice;
+		if ( ! flash?.message ) {
+			return;
+		}
+		setNotice( { type: flash.type || 'success', message: flash.message } );
+		navigate( location.pathname, { replace: true, state: {} } );
+	}, [ location.pathname, location.state, navigate ] );
 	const { reorder, toggleFallback, remove } = useConnectionMutations();
 
 	const connections = connectionsQuery.data?.connections || [];
 	const isLegacy = connectionsQuery.data?.is_legacy;
+	const isEmpty = connections.length === 0;
 
 	const handleReorder = async ( order ) => {
 		setNotice( null );
@@ -63,39 +75,49 @@ const ConnectionsManageView = () => {
 				onDismiss={ () => setNotice( null ) }
 			/>
 
-			<div className="ps-v2-conn-layout">
-				<section className="ps-v2-conn-panel ps-v2-conn-panel--main">
-					<header className="ps-v2-conn-panel__head">
-						<div className="ps-v2-conn-panel__intro">
-							<h2 className="ps-v2-conn-panel__title">Your Connections</h2>
-							<p className="ps-v2-conn-panel__helper">
-								Primary sends mail. Fallback is backup. Inactive stays ready to switch.
-							</p>
-						</div>
-						<div className="ps-v2-conn-panel__actions">
-							{ ! mailerLocked && (
-								<Link to="/connections/add" className="ps-v2-conn-add-btn">
-									Add connection
-								</Link>
-							) }
-						</div>
-					</header>
+			<div
+				className={
+					isEmpty ? 'ps-v2-conn-layout ps-v2-conn-layout--empty' : 'ps-v2-conn-layout'
+				}
+				data-figma-node={ isEmpty ? '1055:27776' : '672:5182' }
+			>
+				<QueryState
+					isLoading={ connectionsQuery.isLoading }
+					isError={ connectionsQuery.isError }
+					error={ connectionsQuery.error }
+				>
+					{ isLegacy && (
+						<FormNotice
+							type="error"
+							message="Legacy storage active — complete migration to manage connections here."
+						/>
+					) }
+					{ isEmpty ? (
+						<>
+							<ConnectionEmptyState mailerLocked={ mailerLocked } />
+							<div className="ps-v2-conn-empty-aside" data-figma-node="1971:24386">
+								<ConnectionsChooseSidebar showActiveMailers={ false } part="upper" />
+							</div>
+						</>
+					) : (
+						<>
+							<section className="ps-v2-conn-panel ps-v2-conn-panel--main">
+								<header className="ps-v2-conn-panel__head">
+									<div className="ps-v2-conn-panel__intro">
+										<h2 className="ps-v2-conn-panel__title">Your Connections</h2>
+										<p className="ps-v2-conn-panel__helper">
+											Primary sends mail. Fallback is backup. Inactive stays ready to switch.
+										</p>
+									</div>
+									<div className="ps-v2-conn-panel__actions">
+										{ ! mailerLocked && (
+											<Link to="/connections/add" className="ps-v2-conn-add-btn">
+												Add connection
+											</Link>
+										) }
+									</div>
+								</header>
 
-					<QueryState
-						isLoading={ connectionsQuery.isLoading }
-						isError={ connectionsQuery.isError }
-						error={ connectionsQuery.error }
-					>
-						{ isLegacy && (
-							<FormNotice
-								type="error"
-								message="Legacy storage active — complete migration to manage connections here."
-							/>
-						) }
-						{ connections.length === 0 ? (
-							<ConnectionEmptyState />
-						) : (
-							<>
 								<SortableConnectionList
 									connections={ connections }
 									onReorder={ handleReorder }
@@ -108,12 +130,12 @@ const ConnectionsManageView = () => {
 									<strong>Primary</strong> sends every email · <strong>Fallback</strong> takes over if
 									it fails · <strong>Inactive</strong> is saved for later.
 								</p>
-							</>
-						) }
-					</QueryState>
-				</section>
+							</section>
 
-				<ConnectionsChooseSidebar />
+							<ConnectionsChooseSidebar showActiveMailers={ false } />
+						</>
+					) }
+				</QueryState>
 			</div>
 		</div>
 	);

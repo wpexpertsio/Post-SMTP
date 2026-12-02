@@ -1488,6 +1488,11 @@
 	text-overflow: ellipsis;
 }
 
+.ps-v2-mailer-tile__sub--hint {
+	font-size: 12px;
+	color: #8b8f97;
+}
+
 .ps-v2-mailer-badge {
 	display: inline-flex;
 	flex-shrink: 0;

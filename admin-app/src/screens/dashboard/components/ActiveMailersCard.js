@@ -10,13 +10,15 @@ const ActiveMailersCard = ( { connections, connectionsQuery } ) => {
 	const config = getAdminConfig();
 	const primary = connections[ 0 ];
 	const fallbackTransport = config.transport || 'smtp';
-	const legacyMailer = ! primary && config.senderEmail
-		? {
-			provider: fallbackTransport,
-			title: formatTransportLabel( fallbackTransport ),
-			sender_email: config.senderEmail,
-		}
-		: null;
+	const isLegacyStorage = Boolean( config.isLegacy );
+	const legacyMailer =
+		! primary && isLegacyStorage && config.senderEmail
+			? {
+				provider: fallbackTransport,
+				title: formatTransportLabel( fallbackTransport ),
+				sender_email: config.senderEmail,
+			}
+			: null;
 	const displayMailer = primary || legacyMailer;
 
 	return (

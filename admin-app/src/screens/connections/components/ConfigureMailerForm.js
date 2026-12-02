@@ -148,6 +148,7 @@ const ConfigureMailerForm = ( {
 	layoutVariant,
 	oauthReturnRoute,
 	onBeforeOAuthSave,
+	fieldErrors = {},
 } ) => {
 	const isWizardLayout = layoutVariant === 'wizard';
 	const effectiveOauthReturnRoute =
@@ -184,6 +185,7 @@ const ConfigureMailerForm = ( {
 				schema={ { fields: { [ key ]: field }, field_sequence: [ key ] } }
 				values={ values }
 				onChange={ onChange }
+				fieldErrors={ fieldErrors }
 			/>
 		);
 	};
@@ -321,7 +323,12 @@ const ConfigureMailerForm = ( {
 					} ) }
 				</div>
 			) : (
-				<FormGenerator schema={ schema } values={ values } onChange={ onChange } />
+				<FormGenerator
+					schema={ schema }
+					values={ values }
+					onChange={ onChange }
+					fieldErrors={ fieldErrors }
+				/>
 			) }
 		</div>
 	);
