@@ -72,7 +72,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 
 		$preview['connections'][] = ConnectionSchema::maskSecrets( $primary );
 
-		if ( ( $options['fallback_smtp_enabled'] ?? 'no' ) === 'yes' && ! empty( $options['fallback_smtp_hostname'] ) ) {
+		if ( $this->should_migrate_fallback_smtp_connection( $options ) ) {
 			$preview['connections'][] = array(
 				'provider' => 'smtp',
 				'title'    => 'Fallback SMTP',

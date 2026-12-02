@@ -341,12 +341,8 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 			);
 
 			$connection_index = 1;
-				// Optional fallback SMTP
-			$fallback_enabled = $postman_options['fallback_smtp_enabled'] ?? 'no';
-			$fallback_hostname = $postman_options['fallback_smtp_hostname'] ?? '';
-			
-			// Check if fallback SMTP is enabled.
-			if ( $fallback_enabled === 'yes' && ! empty( $fallback_hostname ) ) {
+			// Optional fallback SMTP (only when fallback is enabled or has credentials).
+			if ( $this->should_migrate_fallback_smtp_connection( $postman_options ) ) {
 				/*
 				 * Fallback SMTP credentials live single-base64-encoded in
 				 * `postman_options` (some historical installs are even double-
@@ -385,6 +381,10 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				) {
 					continue;
 				}
+				// Leftover flat `hostname` / SMTP fields are not a second mailer when primary is an API provider.
+				if ( 'smtp' === $provider_key && ! $this->transport_uses_primary_smtp( $current_transport_type ) ) {
+					continue;
+				}
 				$credential_row = array_merge( $connection_data, array( 'provider' => $provider_key ) );
 				if ( ! $this->saved_connection_row_has_credentials( $credential_row ) ) {
 					continue;
@@ -396,7 +396,13 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				$connection_index++;
 			}
 
-			$this->append_additional_saved_connections( $mail_connections, $legacy_connections_snapshot, $sender_details );
+			$this->append_additional_saved_connections(
+				$mail_connections,
+				$legacy_connections_snapshot,
+				$sender_details,
+				$current_transport_type,
+				$postman_options
+			);
 
 			$this->ensure_connection_zero_is_primary( $mail_connections, $current_transport_type );
 
@@ -415,11 +421,19 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 * Appends wizard-saved rows from the legacy `postman_connections` snapshot that are
 		 * not already represented (same provider + same identity / token fingerprint).
 		 *
-		 * @param array $mail_connections          Built connections (modified by reference).
-		 * @param array $legacy_connections_snapshot Option value read at migration start.
-		 * @param array $sender_details             Default sender fields for empty cells only.
+		 * @param array  $mail_connections           Built connections (modified by reference).
+		 * @param array  $legacy_connections_snapshot Option value read at migration start.
+		 * @param array  $sender_details              Default sender fields for empty cells only.
+		 * @param string $current_transport_type    Active transport slug.
+		 * @param array  $postman_options             Legacy options snapshot.
 		 */
-		private function append_additional_saved_connections( array &$mail_connections, array $legacy_connections_snapshot, array $sender_details ) {
+		private function append_additional_saved_connections(
+			array &$mail_connections,
+			array $legacy_connections_snapshot,
+			array $sender_details,
+			$current_transport_type = '',
+			array $postman_options = array()
+		) {
 			$signatures = array();
 			foreach ( $mail_connections as $row ) {
 				if ( is_array( $row ) ) {
@@ -432,6 +446,13 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 
 			foreach ( $legacy_connections_snapshot as $row ) {
 				if ( ! is_array( $row ) || empty( $row['provider'] ) ) {
+					continue;
+				}
+				if (
+					'smtp' === (string) $row['provider']
+					&& ! $this->transport_uses_primary_smtp( $current_transport_type )
+					&& ! $this->should_migrate_fallback_smtp_connection( $postman_options )
+				) {
 					continue;
 				}
 				if ( ! $this->saved_connection_row_has_credentials( $row ) ) {
@@ -503,6 +524,45 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				default:
 					return false;
 			}
+		}
+
+		/**
+		 * Whether the active transport is legacy Other SMTP (not an HTTP API mailer).
+		 *
+		 * @param string $transport_type Active transport slug.
+		 * @return bool
+		 */
+		protected function transport_uses_primary_smtp( $transport_type ) {
+			$transport_type = (string) $transport_type;
+
+			return '' === $transport_type || 'default' === $transport_type || 'smtp' === $transport_type;
+		}
+
+		/**
+		 * Whether a fallback SMTP row should be added beside the primary mailer.
+		 *
+		 * @param array $postman_options Legacy `postman_options` snapshot.
+		 * @return bool
+		 */
+		protected function should_migrate_fallback_smtp_connection( array $postman_options ) {
+			$hostname = trim( (string) ( $postman_options['fallback_smtp_hostname'] ?? '' ) );
+			if ( '' === $hostname ) {
+				return false;
+			}
+
+			if ( 'yes' === ( $postman_options['fallback_smtp_enabled'] ?? 'no' ) ) {
+				return true;
+			}
+
+			if ( ! class_exists( 'PostmanOptions', false ) ) {
+				return false;
+			}
+
+			$legacy   = PostmanOptions::getInstance();
+			$username = trim( (string) $legacy->getFallbackUsername() );
+			$password = trim( (string) $legacy->getFallbackPassword() );
+
+			return '' !== $username || '' !== $password;
 		}
 
 		private function saved_connection_row_has_credentials( array $row ) {
@@ -731,8 +791,15 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				$values = array_map( $get_value, $fields );
 
 				// Special check: Ensure 'hostname' is not empty for SMTP.
-				if ( $key === 'smtp' && empty( $values[ array_search( 'hostname', $fields ) ] ) ) {
+				if ( 'smtp' === $key && empty( $values[ array_search( 'hostname', $fields, true ) ] ) ) {
 					continue; // Skip this entry if hostname is empty.
+				}
+				// Do not gather primary SMTP flat fields when the active mailer is an API provider.
+				if ( 'smtp' === $key ) {
+					$transport = isset( $postman_options['transport_type'] ) ? (string) $postman_options['transport_type'] : 'default';
+					if ( ! $this->transport_uses_primary_smtp( $transport ) ) {
+						continue;
+					}
 				}
 
 				// Skip SES when access key is empty (region alone is not a usable connection).
