@@ -119,6 +119,131 @@
 	max-width: 640px;
 }
 
+/* —— Send test email success + transcript (1621:19845) —— */
+.ps-v2-tools-send-success {
+	box-sizing: border-box;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	width: 100%;
+	padding: 16px;
+	border-radius: 8px;
+	border: 1px solid #abefc6;
+	background: #ecfdf3;
+}
+
+.ps-v2-tools-send-success__icon {
+	flex: 0 0 20px;
+	width: 20px;
+	height: 20px;
+	display: block;
+}
+
+.ps-v2-tools-send-success__body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.ps-v2-tools-send-success__copy {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.ps-v2-tools-send-success__title {
+	margin: 0;
+	font-family: Inter, Satoshi, sans-serif;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: normal;
+	color: #067647;
+}
+
+.ps-v2-tools-send-success__detail {
+	margin: 0;
+	font-family: Inter, Satoshi, sans-serif;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: normal;
+	color: #6c6c6c;
+}
+
+.ps-v2-tools-send-success__links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+	font-size: 12px;
+}
+
+.ps-v2-tools-send-success__link {
+	padding: 0;
+	border: none;
+	background: none;
+	font-family: Inter, Satoshi, sans-serif;
+	font-size: 12px;
+	line-height: normal;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.ps-v2-tools-send-success__link--log {
+	font-weight: 600;
+	color: #000;
+	text-decoration: underline;
+	text-underline-position: from-font;
+}
+
+.ps-v2-tools-send-success__link--transcript {
+	font-weight: 500;
+	color: #3e3e3e;
+}
+
+.ps-v2-tools-send-transcript {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+	width: 100%;
+}
+
+.ps-v2-tools-send-transcript__title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: normal;
+	color: #2d3340;
+}
+
+.ps-v2-tools-send-transcript__scroll {
+	width: 100%;
+	max-height: 235px;
+	overflow: auto;
+	border-radius: 8px;
+}
+
+.ps-v2-tools-send-transcript__code {
+	margin: 0;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 120px;
+	max-height: 235px;
+	padding: 10px;
+	border: none;
+	border-radius: 8px;
+	background: #2d3340;
+	color: #fff;
+	font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
+	overflow: auto;
+}
+
 /* —— Revert to Legacy (672:8724) —— */
 .ps-v2-tools-revert-legacy__card {
 	gap: 15px;
@@ -858,7 +983,7 @@
 	max-width: 920px;
 }
 
-/* —— Diagnostic Report (547:7309) —— */
+/* —— Diagnostic Report (672:8779) —— */
 .ps-v2-tools-diagnostic {
 	display: flex;
 	flex-direction: column;
@@ -868,11 +993,19 @@
 	box-sizing: border-box;
 }
 
+.ps-v2-tools-diagnostic .ps-v2-tools-panel__hero {
+	margin-bottom: 0;
+}
+
+.ps-v2-tools-diagnostic .ps-v2-tools-panel__hero-icon {
+	border-radius: 6.667px;
+}
+
 .ps-v2-tools-diagnostic__help,
 .ps-v2-tools-diagnostic__report {
 	display: flex;
 	flex-direction: column;
-	gap: 15px;
+	gap: 20px;
 	width: 100%;
 	max-width: none;
 }
@@ -892,6 +1025,10 @@
 }
 
 .ps-v2-tools-diagnostic__send-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
 	width: 100%;
 	margin-top: 4px;
 	background: #efefef;
@@ -914,6 +1051,38 @@
 	flex-wrap: wrap;
 	gap: 15px;
 	align-items: center;
+}
+
+.ps-v2-tools-diagnostic__primary-btn,
+.ps-v2-tools-diagnostic__outline-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+
+.ps-v2-tools-diagnostic__primary-btn {
+	background: #5279cc !important;
+	border: 1px solid #5279cc;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 500;
+	padding: 8px 16px;
+	min-height: 39px;
+	border-radius: 5px;
+	box-shadow: none;
+}
+
+.ps-v2-tools-diagnostic__primary-btn:hover:not(:disabled) {
+	background: #4569b8 !important;
+	border-color: #4569b8;
+	color: #fff;
+}
+
+.ps-v2-tools-diagnostic__btn-icon {
+	display: block;
+	flex-shrink: 0;
+	object-fit: contain;
 }
 
 .ps-v2-tools-diagnostic__outline-btn {

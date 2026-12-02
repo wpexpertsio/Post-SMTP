@@ -1,7 +1,97 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import FormNotice from '../../connections/components/FormNotice';
+import iconCopy from '../../../assets/tools/diagnostic-report/icon-copy.svg';
+import iconDownload from '../../../assets/tools/diagnostic-report/icon-download.svg';
+import iconNeedHelp from '../../../assets/tools/diagnostic-report/icon-need-help.svg';
+import iconReport from '../../../assets/tools/diagnostic-report/icon-report.svg';
+import iconRunAgain from '../../../assets/tools/diagnostic-report/icon-run-again.svg';
+import iconSend from '../../../assets/tools/diagnostic-report/icon-send.svg';
 import useDiagnosticReport from '../hooks/useDiagnosticReport';
-import { TOOLS_NAV_ICONS } from '../toolsNavAssets';
+
+const DiagnosticHeroIcon = ( { src, width, height } ) => (
+	<div className="ps-v2-tools-panel__hero-icon" aria-hidden="true">
+		<img src={ src } alt="" width={ width } height={ height } />
+	</div>
+);
+
+const DiagnosticBtnIcon = ( { src, width, height, className } ) => (
+	<img
+		className={ className || 'ps-v2-tools-diagnostic__btn-icon' }
+		src={ src }
+		alt=""
+		width={ width }
+		height={ height }
+		aria-hidden="true"
+	/>
+);
+
+const buildPlainTextFromRows = ( reportRows ) =>
+	reportRows.map( ( row ) => `${ row.label }: ${ row.value }` ).join( '\n' );
+
+const resolveReportPlainText = ( text, reportRows ) => {
+	const fromRows = buildPlainTextFromRows( reportRows );
+	if ( text && String( text ).trim() ) {
+		return String( text );
+	}
+	return fromRows;
+};
+
+const copyWithExecCommand = ( text ) => {
+	const textarea = document.createElement( 'textarea' );
+	textarea.value = text;
+	textarea.setAttribute( 'readonly', '' );
+	textarea.style.position = 'fixed';
+	textarea.style.top = '0';
+	textarea.style.left = '0';
+	textarea.style.width = '2em';
+	textarea.style.height = '2em';
+	textarea.style.padding = '0';
+	textarea.style.border = 'none';
+	textarea.style.outline = 'none';
+	textarea.style.boxShadow = 'none';
+	textarea.style.background = 'transparent';
+	textarea.style.opacity = '0';
+	document.body.appendChild( textarea );
+	textarea.focus();
+	textarea.select();
+	textarea.setSelectionRange( 0, text.length );
+	const copied = document.execCommand( 'copy' );
+	document.body.removeChild( textarea );
+	return copied;
+};
+
+/**
+ * On HTTP/local sites, clipboard API is unavailable or fails async and breaks the user-gesture chain for execCommand.
+ */
+const copyTextToClipboard = async ( text ) => {
+	if ( ! text ) {
+		return false;
+	}
+
+	const secure = typeof window !== 'undefined' && window.isSecureContext === true;
+	if ( ! secure ) {
+		try {
+			return copyWithExecCommand( text );
+		} catch {
+			return false;
+		}
+	}
+
+	if ( navigator.clipboard?.writeText ) {
+		try {
+			await navigator.clipboard.writeText( text );
+			return true;
+		} catch {
+			// fall through (sync fallback while click gesture may still be valid)
+		}
+	}
+
+	try {
+		return copyWithExecCommand( text );
+	} catch {
+		return false;
+	}
+};
 
 const DiagnosticReportPanel = () => {
 	const { bootstrapQuery, runMutation, sendMutation } = useDiagnosticReport();
@@ -55,24 +145,26 @@ const DiagnosticReportPanel = () => {
 	};
 
 	const handleCopy = async () => {
-		if ( ! plainText ) {
+		const text = resolveReportPlainText( plainText, rows );
+		if ( ! text ) {
 			setNotice( { type: 'error', message: 'Run the report before copying.' } );
 			return;
 		}
-		try {
-			await navigator.clipboard.writeText( plainText );
+		const copied = await copyTextToClipboard( text );
+		if ( copied ) {
 			setNotice( { type: 'success', message: 'Report copied to clipboard.' } );
-		} catch ( err ) {
+		} else {
 			setNotice( { type: 'error', message: 'Could not copy the report.' } );
 		}
 	};
 
 	const handleDownload = () => {
-		if ( ! plainText ) {
+		const text = resolveReportPlainText( plainText, rows );
+		if ( ! text ) {
 			setNotice( { type: 'error', message: 'Run the report before downloading.' } );
 			return;
 		}
-		const blob = new Blob( [ plainText ], { type: 'text/plain;charset=utf-8' } );
+		const blob = new Blob( [ text ], { type: 'text/plain;charset=utf-8' } );
 		const url = URL.createObjectURL( blob );
 		const link = document.createElement( 'a' );
 		link.href = url;
@@ -131,22 +223,19 @@ const DiagnosticReportPanel = () => {
 	}
 
 	return (
-		<div className="ps-v2-tools-diagnostic" data-figma-node="547:7309">
-			<section className="ps-v2-tools-diagnostic__help" data-figma-node="547:7310">
-				<header className="ps-v2-tools-panel__hero">
-					<div className="ps-v2-tools-panel__hero-icon" aria-hidden="true">
-						<img src={ TOOLS_NAV_ICONS[ 'diagnostic-report' ] } alt="" width="24" height="24" />
-					</div>
+		<div className="ps-v2-tools-diagnostic" data-figma-node="672:8779">
+			<section className="ps-v2-tools-diagnostic__help" data-figma-node="672:8780">
+				<header className="ps-v2-tools-panel__hero" data-figma-node="672:8781">
+					<DiagnosticHeroIcon src={ iconNeedHelp } width={ 21 } height={ 21 } />
 					<div>
 						<h2 className="ps-v2-tools-panel__title">Need help?</h2>
 						<p className="ps-v2-tools-panel__lead">
-							{ data?.copy?.need_help_lead ||
-								'Email this report to support instead of posting it publicly.' }
+							Email this report to support instead of posting it publicly.
 						</p>
 					</div>
 				</header>
 
-				<div className="ps-v2-tools-form-card ps-v2-tools-diagnostic__send-card" data-figma-node="547:7321">
+				<div className="ps-v2-tools-form-card ps-v2-tools-diagnostic__send-card" data-figma-node="672:8791">
 					<div className="ps-v2-form-field">
 						<div className="ps-v2-form-field__head">
 							<span className="ps-v2-form-field__label">Ticket number / Forum username</span>
@@ -157,7 +246,7 @@ const DiagnosticReportPanel = () => {
 							className="ps-v2-field-input"
 							value={ ticket }
 							onChange={ ( e ) => setTicket( e.target.value ) }
-							placeholder="Your ticket or forum username"
+							placeholder="Placeholder"
 							aria-invalid={ fieldErrors.ticket ? 'true' : undefined }
 						/>
 						{ fieldErrors.ticket && (
@@ -175,6 +264,7 @@ const DiagnosticReportPanel = () => {
 							className="ps-v2-field-input"
 							value={ email }
 							onChange={ ( e ) => setEmail( e.target.value ) }
+							placeholder="Placeholder"
 							aria-invalid={ fieldErrors.email ? 'true' : undefined }
 						/>
 						{ fieldErrors.email && (
@@ -191,17 +281,17 @@ const DiagnosticReportPanel = () => {
 						className="ps-v2-btn ps-v2-tools-diagnostic__send-btn"
 						onClick={ handleSend }
 						disabled={ sendMutation.isPending }
+						data-figma-node="672:8804"
 					>
+						<DiagnosticBtnIcon src={ iconSend } width={ 13 } height={ 12 } />
 						{ sendMutation.isPending ? 'Sending…' : 'Send Diagnostic Report' }
 					</button>
 				</div>
 			</section>
 
-			<section className="ps-v2-tools-diagnostic__report" data-figma-node="547:7442">
-				<header className="ps-v2-tools-panel__hero">
-					<div className="ps-v2-tools-panel__hero-icon" aria-hidden="true">
-						<img src={ TOOLS_NAV_ICONS[ 'diagnostic-report' ] } alt="" width="24" height="24" />
-					</div>
+			<section className="ps-v2-tools-diagnostic__report" data-figma-node="672:8807">
+				<header className="ps-v2-tools-panel__hero" data-figma-node="672:8808">
+					<DiagnosticHeroIcon src={ iconReport } width={ 19 } height={ 19 } />
 					<div>
 						<h2 className="ps-v2-tools-panel__title">Diagnostic report</h2>
 						<p className="ps-v2-tools-panel__lead">Details about your site for support.</p>
@@ -216,31 +306,37 @@ const DiagnosticReportPanel = () => {
 
 				<div
 					className="ps-v2-tools-form-card ps-v2-tools-diagnostic__report-card"
-					data-figma-node="547:7453"
+					data-figma-node="672:8818"
 				>
-					<div className="ps-v2-tools-diagnostic__actions" data-figma-node="547:7499">
+					<div className="ps-v2-tools-diagnostic__actions" data-figma-node="672:8819">
 						<button
 							type="button"
-							className="ps-v2-btn ps-v2-btn--primary"
+							className="ps-v2-btn ps-v2-btn--primary ps-v2-tools-diagnostic__primary-btn"
 							onClick={ handleRun }
 							disabled={ runMutation.isPending }
+							data-figma-node="672:8820"
 						>
+							<DiagnosticBtnIcon src={ iconRunAgain } width={ 15 } height={ 13 } />
 							{ runMutation.isPending ? 'Running…' : 'Run again' }
 						</button>
 						<button
 							type="button"
 							className="ps-v2-btn ps-v2-tools-diagnostic__outline-btn"
 							onClick={ handleCopy }
-							disabled={ ! plainText }
+							disabled={ ! resolveReportPlainText( plainText, rows ) }
+							data-figma-node="672:8823"
 						>
+							<DiagnosticBtnIcon src={ iconCopy } width={ 14 } height={ 14 } />
 							Copy report
 						</button>
 						<button
 							type="button"
 							className="ps-v2-btn ps-v2-tools-diagnostic__outline-btn"
 							onClick={ handleDownload }
-							disabled={ ! plainText }
+							disabled={ ! resolveReportPlainText( plainText, rows ) }
+							data-figma-node="672:8826"
 						>
+							<DiagnosticBtnIcon src={ iconDownload } width={ 14 } height={ 14 } />
 							Download
 						</button>
 					</div>
@@ -257,12 +353,12 @@ const DiagnosticReportPanel = () => {
 					) }
 
 					{ rows.length > 0 && (
-						<div className="ps-v2-tools-diagnostic__table-wrap" data-figma-node="547:7508">
+						<div className="ps-v2-tools-diagnostic__table-wrap" data-figma-node="672:8831">
 							<table className="ps-v2-tools-diagnostic__table">
 								<thead>
 									<tr>
 										<th scope="col">Property</th>
-										<th scope="col">Value</th>
+										<th scope="col">VALUE</th>
 									</tr>
 								</thead>
 								<tbody>

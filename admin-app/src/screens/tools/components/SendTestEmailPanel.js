@@ -1,9 +1,25 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import { Link } from 'react-router-dom';
+import iconSendTestSuccess from '../../../assets/tools/send-test-email/icon-success.svg';
 import FormNotice from '../../connections/components/FormNotice';
+import { fetchEmailLogDetail } from '../../email-logs/api/emailLogs';
 import useSendTestEmail from '../hooks/useSendTestEmail';
+import { connectionDisplayLabel } from '../connectionDisplayLabel';
 import { TOOLS_NAV_ICONS } from '../toolsNavAssets';
 import ToolsConnectionSelect from './ToolsConnectionSelect';
+
+const connectionRolePhrase = ( connection ) => {
+	if ( ! connection ) {
+		return 'Connection';
+	}
+	if ( connection.is_primary ) {
+		return 'Primary Connection';
+	}
+	if ( connection.role === 'fallback' ) {
+		return 'Fallback Connection';
+	}
+	return connection.role_label || 'Connection';
+};
 
 const SendTestEmailPanel = () => {
 	const { bootstrapQuery, sendMutation, previewMutation } = useSendTestEmail();
@@ -20,6 +36,8 @@ const SendTestEmailPanel = () => {
 	const [ notice, setNotice ] = useState( null );
 	const [ fieldErrors, setFieldErrors ] = useState( {} );
 	const [ previewHtml, setPreviewHtml ] = useState( null );
+	const [ sendSuccess, setSendSuccess ] = useState( null );
+	const [ showTranscript, setShowTranscript ] = useState( false );
 
 	useEffect( () => {
 		if ( data?.defaults?.subject && ! subject ) {
@@ -64,6 +82,8 @@ const SendTestEmailPanel = () => {
 
 	const handleSend = async () => {
 		setNotice( null );
+		setSendSuccess( null );
+		setShowTranscript( false );
 		if ( ! validate() ) {
 			setNotice( { type: 'error', message: 'Fix the highlighted fields before sending.' } );
 			return;
@@ -76,10 +96,48 @@ const SendTestEmailPanel = () => {
 				subject: subject.trim(),
 				message,
 			} );
-			setNotice( {
-				type: result?.success ? 'success' : 'error',
-				message: result?.message || ( result?.success ? data?.copy?.success : 'Test failed.' ),
-			} );
+			if ( result?.success ) {
+				const label = connectionDisplayLabel( selectedConnection );
+				const role = connectionRolePhrase( selectedConnection );
+				let transcript = result.transcript || '';
+				const emailLogId = result.email_log_id || 0;
+
+				if ( ! transcript.trim() && emailLogId > 0 ) {
+					try {
+						const detail = await fetchEmailLogDetail( emailLogId );
+						transcript = detail?.transcript || '';
+					} catch {
+						// Use API transcript only; banner still shows without transcript block.
+					}
+				}
+
+				const serverResponse =
+					result.server_response ||
+					( transcript ? transcript.split( '\n' ).filter( Boolean ).pop() : '' );
+
+				setSendSuccess( {
+					headline: `Test email sent via ${ label } (${ role }).`,
+					serverResponse,
+					transcript,
+					emailLogId,
+				} );
+				setShowTranscript( Boolean( transcript.trim() ) );
+			} else {
+				setNotice( {
+					type: 'error',
+					message: result?.message || 'Test failed.',
+				} );
+				if ( result?.transcript ) {
+					setSendSuccess( {
+						headline: '',
+						serverResponse: result.server_response || '',
+						transcript: result.transcript,
+						emailLogId: 0,
+						isError: true,
+					} );
+					setShowTranscript( true );
+				}
+			}
 		} catch ( err ) {
 			setNotice( {
 				type: 'error',
@@ -143,13 +201,15 @@ const SendTestEmailPanel = () => {
 				</div>
 			</header>
 
-			<FormNotice
-				type={ notice?.type }
-				message={ notice?.message }
-				onDismiss={ () => setNotice( null ) }
-			/>
+			{ notice?.type === 'error' && (
+				<FormNotice
+					type="error"
+					message={ notice.message }
+					onDismiss={ () => setNotice( null ) }
+				/>
+			) }
 
-			<div className="ps-v2-tools-form-card">
+			<div className="ps-v2-tools-form-card" data-figma-node="1621:19845">
 				<div className="ps-v2-form-field">
 					<div className="ps-v2-form-field__head">
 						<span className="ps-v2-form-field__label">Connection</span>
@@ -215,6 +275,64 @@ const SendTestEmailPanel = () => {
 						placeholder="Optional custom message"
 					/>
 				</div>
+
+				{ sendSuccess && ! sendSuccess.isError && (
+					<div className="ps-v2-tools-send-success" data-figma-node="1621:20097">
+						<img
+							className="ps-v2-tools-send-success__icon"
+							src={ iconSendTestSuccess }
+							alt=""
+							width="20"
+							height="20"
+						/>
+						<div className="ps-v2-tools-send-success__body">
+							<div className="ps-v2-tools-send-success__copy">
+								<p className="ps-v2-tools-send-success__title">{ sendSuccess.headline }</p>
+								{ sendSuccess.serverResponse && (
+									<p className="ps-v2-tools-send-success__detail">
+										Server response: { sendSuccess.serverResponse }
+									</p>
+								) }
+							</div>
+							<div className="ps-v2-tools-send-success__links" data-figma-node="1621:20117">
+								{ sendSuccess.emailLogId > 0 ? (
+									<Link
+										to={ `/email-logs?logId=${ sendSuccess.emailLogId }` }
+										className="ps-v2-tools-send-success__link ps-v2-tools-send-success__link--log"
+									>
+										View in Email Log
+									</Link>
+								) : (
+									<Link to="/email-logs" className="ps-v2-tools-send-success__link ps-v2-tools-send-success__link--log">
+										View in Email Log
+									</Link>
+								) }
+								{ sendSuccess.transcript && (
+									<button
+										type="button"
+										className="ps-v2-tools-send-success__link ps-v2-tools-send-success__link--transcript"
+										onClick={ () => setShowTranscript( ( open ) => ! open ) }
+									>
+										View Transcript
+									</button>
+								) }
+							</div>
+						</div>
+					</div>
+				) }
+
+				{ sendSuccess?.transcript && showTranscript && (
+					<div className="ps-v2-tools-send-transcript" data-figma-node="1621:20077">
+						<p className="ps-v2-tools-send-transcript__title" data-figma-node="1621:20080">
+							Transcript View
+						</p>
+						<div className="ps-v2-tools-send-transcript__scroll" data-figma-node="1621:20128">
+							<pre className="ps-v2-tools-send-transcript__code" data-figma-node="1621:20085">
+								{ sendSuccess.transcript }
+							</pre>
+						</div>
+					</div>
+				) }
 			</div>
 
 			<div className="ps-v2-tools-actions">

@@ -167,6 +167,15 @@ final class TestEmailService {
 		};
 		add_action( 'wp_mail_failed', $capture_wp_mail_failed, 10, 1 );
 
+		$captured_log_id = 0;
+		$on_log_saved    = static function ( $log_id ) use ( &$captured_log_id ) {
+			$log_id = (int) $log_id;
+			if ( $log_id > 0 ) {
+				$captured_log_id = $log_id;
+			}
+		};
+		add_action( 'post_smtp_after_email_log_saved', $on_log_saved, 10, 1 );
+
 		$success = wp_mail(
 			(string) ( $email_args['email'] ?? $recipient ),
 			(string) ( $email_args['subject'] ?? $subject ),
@@ -174,6 +183,7 @@ final class TestEmailService {
 			$mail_headers
 		);
 
+		remove_action( 'post_smtp_after_email_log_saved', $on_log_saved, 10 );
 		remove_action( 'wp_mail_failed', $capture_wp_mail_failed, 10 );
 		remove_filter( 'post_smtp_test_email_skip_fallback', $skip_fallback );
 		remove_filter( 'postman_test_email', $test_mode );
@@ -187,13 +197,12 @@ final class TestEmailService {
 		if ( ! is_array( $result ) ) {
 			$result = array();
 		}
+		if ( $captured_log_id > 0 ) {
+			$result['email_log_id'] = $captured_log_id;
+		}
 
 		if ( $success ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Test email sent successfully. Check your recipient inbox.', 'post-smtp' ),
-				'time_ms' => isset( $result['time'] ) ? (int) $result['time'] : 0,
-			);
+			return $this->formatSuccessfulSend( $result );
 		}
 
 		$error_message = __( 'The test email could not be sent. Check your connection settings and try again.', 'post-smtp' );
@@ -365,11 +374,15 @@ final class TestEmailService {
 		}
 
 		if ( ! empty( $send_result['success'] ) ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Test email sent successfully. Check your recipient inbox.', 'post-smtp' ),
-				'time_ms' => isset( $send_result['time'] ) ? (int) $send_result['time'] : 0,
-			);
+			$postman = apply_filters( 'postman_wp_mail_result', null );
+			if ( is_array( $postman ) && empty( $send_result['transcript'] ) && ! empty( $postman['transcript'] ) ) {
+				$send_result['transcript'] = (string) $postman['transcript'];
+			}
+			if ( is_array( $postman ) && ! isset( $send_result['time'] ) && isset( $postman['time'] ) ) {
+				$send_result['time'] = (int) $postman['time'];
+			}
+
+			return $this->formatSuccessfulSend( is_array( $send_result ) ? $send_result : array() );
 		}
 
 		return array(
@@ -571,5 +584,119 @@ final class TestEmailService {
 		}
 
 		return array( 'success' => true, 'message' => '' );
+	}
+
+	/**
+	 * @param array<string,mixed> $result postman_wp_mail_result or send payload.
+	 * @return array{success:bool,message:string,transcript?:string,server_response?:string,time_ms?:int,email_log_id?:int}
+	 */
+	private function formatSuccessfulSend( array $result ): array {
+		$transcript = isset( $result['transcript'] ) ? (string) $result['transcript'] : '';
+		$log_id     = isset( $result['email_log_id'] ) ? (int) $result['email_log_id'] : 0;
+		if ( $log_id <= 0 ) {
+			$log_id = $this->getLastEmailLogId();
+		}
+
+		if ( '' === trim( $transcript ) && $log_id > 0 ) {
+			$transcript = $this->getTranscriptForLogId( $log_id );
+		}
+
+		return array(
+			'success'          => true,
+			'message'          => __( 'Test email sent successfully. Check your recipient inbox.', 'post-smtp' ),
+			'transcript'       => $transcript,
+			'server_response'  => $this->extractServerResponse( $transcript ),
+			'time_ms'          => isset( $result['time'] ) ? (int) $result['time'] : 0,
+			'email_log_id'     => $log_id,
+		);
+	}
+
+	private function ensureEmailLogQueryClass(): void {
+		if ( class_exists( '\PostmanEmailQueryLog', false ) ) {
+			return;
+		}
+
+		if ( ! defined( 'POST_SMTP_PATH' ) ) {
+			return;
+		}
+
+		$path = POST_SMTP_PATH . '/Postman/Postman-Email-Log/PostmanEmailQueryLog.php';
+		if ( is_readable( $path ) ) {
+			require_once $path;
+		}
+	}
+
+	private function getTranscriptForLogId( int $log_id ): string {
+		if ( $log_id <= 0 ) {
+			return '';
+		}
+
+		$this->ensureEmailLogQueryClass();
+
+		if ( class_exists( '\PostmanEmailQueryLog', false ) ) {
+			$query = new \PostmanEmailQueryLog();
+			$row   = $query->get_log( $log_id, array( 'session_transcript' ) );
+			if ( is_array( $row ) && ! empty( $row['session_transcript'] ) ) {
+				return (string) $row['session_transcript'];
+			}
+		}
+
+		if ( ! function_exists( 'postman_get_log_meta' ) && defined( 'POST_SMTP_PATH' ) ) {
+			$functions = POST_SMTP_PATH . '/includes/postman-functions.php';
+			if ( is_readable( $functions ) ) {
+				require_once $functions;
+			}
+		}
+
+		if ( function_exists( 'postman_get_log_meta' ) ) {
+			$meta = postman_get_log_meta( $log_id, 'session_transcript' );
+			if ( is_string( $meta ) && '' !== trim( $meta ) ) {
+				return $meta;
+			}
+		}
+
+		return '';
+	}
+
+	private function extractServerResponse( string $transcript ): string {
+		$transcript = trim( $transcript );
+		if ( '' === $transcript ) {
+			return '';
+		}
+
+		$lines = preg_split( '/\r\n|\r|\n/', $transcript );
+		if ( ! is_array( $lines ) ) {
+			return '';
+		}
+
+		$candidate = '';
+		foreach ( array_reverse( $lines ) as $line ) {
+			$line = trim( (string) $line );
+			if ( '' === $line ) {
+				continue;
+			}
+			if ( preg_match( '/\b2\d{2}\b/', $line ) || stripos( $line, ' OK' ) !== false ) {
+				$candidate = $line;
+				break;
+			}
+			if ( '' === $candidate ) {
+				$candidate = $line;
+			}
+		}
+
+		return sanitize_text_field( $candidate );
+	}
+
+	private function getLastEmailLogId(): int {
+		$this->ensureEmailLogQueryClass();
+
+		if ( ! class_exists( '\PostmanEmailQueryLog', false ) ) {
+			return 0;
+		}
+
+		$log = new \PostmanEmailQueryLog();
+		$id  = $log->get_last_log_id();
+
+		return $id ? (int) $id : 0;
 	}
 }
