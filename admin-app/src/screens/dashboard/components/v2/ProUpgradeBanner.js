@@ -66,13 +66,14 @@ const FeatureItem = ( { label, icons } ) => (
 );
 
 /**
- * Figma: Post-SMTP-Dashboard-Revamp — node 932:12637 (900×400)
+ * Figma: Post-SMTP-Dashboard-Revamp — 932:12636 (white shell) + 932:12637 (blue inner)
  */
 const ProUpgradeBanner = () => {
 	const urls = getAdminUrls();
 
 	return (
-		<section className="ps-v2-pro-banner" data-figma-node="932:12637">
+		<section className="ps-v2-pro-banner-shell" data-figma-node="932:12636">
+		<div className="ps-v2-pro-banner" data-figma-node="932:12637">
 			<img
 				className="ps-v2-pro-banner__plane"
 				src={ planeIllustration }
@@ -129,6 +130,7 @@ const ProUpgradeBanner = () => {
 					</div>
 				</div>
 			</div>
+		</div>
 		</section>
 	);
 };

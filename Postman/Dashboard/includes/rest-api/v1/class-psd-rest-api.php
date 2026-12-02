@@ -23,9 +23,15 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 				$this->namespace,
 				'/get-logs',
 				array(
-					'methods' => WP_REST_Server::READABLE,
-					'callback' => array( $this, 'get_logs' ),
-					'permission_callback' => array( $this, 'get_logs_permission' )
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_logs' ),
+					'permission_callback' => array( $this, 'get_logs_permission' ),
+					'args'                => array(
+						'limit' => array(
+							'default'           => 6,
+							'sanitize_callback' => 'absint',
+						),
+					),
 				)
 			);
 
@@ -107,6 +113,12 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 		 */
 		public function get_logs( $request ) {
 
+			$limit = absint( $request->get_param( 'limit' ) );
+			if ( $limit < 1 ) {
+				$limit = 6;
+			}
+			$limit = min( $limit, 20 );
+
 			$logs_query = new PostmanEmailQueryLog;
 
 			$data = $logs_query->get_logs(
@@ -115,7 +127,7 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 					'order_by' => 'id',
 				)
 			);
-			$data = array_slice( $data, 0, 4 );
+			$data = array_slice( $data, 0, $limit );
 			$data = array_map(
 				function( $log ) {
 					$data = array(

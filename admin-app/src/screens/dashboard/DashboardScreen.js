@@ -20,7 +20,7 @@ const hasPrimaryConnection = ( list ) =>
 	);
 
 /**
- * Figma: Post-SMTP-Dashboard-Revamp — node 672-4911
+ * Figma: Post-SMTP-Dashboard-Revamp — node 672-4922 (Main)
  */
 const DashboardScreen = () => {
 	const config = getAdminConfig();
@@ -38,15 +38,22 @@ const DashboardScreen = () => {
 		<div className="ps-dashboard-v2">
 			{ showWizardBanner && <SetupWizardBanner /> }
 
-			<div className="ps-dashboard-v2__grid">
+			<div
+				className="ps-dashboard-v2__row ps-dashboard-v2__row--metrics"
+				data-figma-node="672:4935"
+			>
+				<OverviewSection
+					period={ period }
+					onPeriodChange={ setPeriod }
+					stats={ stats }
+					statsQuery={ queries.stats }
+					isPro={ Boolean( config.isPro ) }
+				/>
+				<DomainAuthSidebar />
+			</div>
+
+			<div className="ps-dashboard-v2__grid" data-figma-node="672:4987">
 				<div className="ps-dashboard-v2__main">
-					<OverviewSection
-						period={ period }
-						onPeriodChange={ setPeriod }
-						stats={ stats }
-						statsQuery={ queries.stats }
-						isPro={ Boolean( config.isPro ) }
-					/>
 					<GmailPromoBar />
 					<RecentEmailsTable logs={ logs } logsQuery={ queries.logs } />
 					<DashboardReportsTrackingSlot />
@@ -54,7 +61,6 @@ const DashboardScreen = () => {
 				</div>
 
 				<aside className="ps-dashboard-v2__sidebar">
-					<DomainAuthSidebar />
 					<ActiveMailersSidebar connections={ connections } connectionsQuery={ queries.connections } />
 				</aside>
 			</div>

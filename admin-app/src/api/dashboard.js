@@ -28,8 +28,11 @@ export function fetchEmailStats( period = 'day' ) {
 	return dashboardFetch( `email-count?period=${ period }` );
 }
 
+/** Matches RecentEmailsTable RECENT_LIMIT and dashboard “Last 6 emails”. */
+export const DASHBOARD_RECENT_LOGS_LIMIT = 6;
+
 export function fetchRecentLogs() {
-	return dashboardFetch( 'get-logs' );
+	return dashboardFetch( `get-logs?limit=${ DASHBOARD_RECENT_LOGS_LIMIT }` );
 }
 
 export function fetchFailedNotificationLogs() {

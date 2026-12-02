@@ -24,6 +24,9 @@
 	--ps-v2-radius-md: 8px;
 	--ps-v2-radius-sm: 6px;
 	--ps-v2-sidebar: 300px;
+	/* Figma 672:4922 — stack + column gaps between dashboard modules */
+	--ps-v2-dashboard-module-gap: 20px;
+	--ps-v2-dashboard-sidebar-gap: 35px;
 }
 
 #post-smtp-admin-root {
@@ -36,6 +39,12 @@
 .ps-app__main--flush {
 	padding: 20px 24px 40px;
 	max-width: 1280px;
+}
+
+/* Figma 672:4922 — Main content inset (+ extra top space below nav) */
+.ps-app__main--dashboard.ps-app__main--flush {
+	padding: 32px 20px 20px;
+	box-sizing: border-box;
 }
 
 /* —— Top navigation (Figma 672:4921 — 1280×79) —— */
@@ -225,24 +234,32 @@
 	border-width: 1.5px;
 }
 
-/* —— Dashboard grid —— */
+/* —— Dashboard grid (Figma 672:4922 — gap 20 between modules/rows) —— */
 .ps-dashboard-v2 {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: var(--ps-v2-dashboard-module-gap);
+}
+
+/* Figma 672:4935 — Overview + domain auth (matched height) */
+.ps-dashboard-v2__row--metrics {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--ps-v2-sidebar);
+	gap: var(--ps-v2-dashboard-module-gap);
+	align-items: stretch;
 }
 
 .ps-dashboard-v2__grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) var(--ps-v2-sidebar);
-	gap: 16px;
+	gap: var(--ps-v2-dashboard-module-gap);
 	align-items: start;
 }
 
 .ps-dashboard-v2__main {
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
+	gap: var(--ps-v2-dashboard-module-gap);
 	min-width: 0;
 }
 
@@ -258,7 +275,7 @@
 .ps-dashboard-v2__sidebar {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: var(--ps-v2-dashboard-sidebar-gap);
 }
 
 /* —— Setup wizard banner (Figma 672:4924 — 1240×80) —— */
@@ -475,6 +492,8 @@
 	display: flex;
 	flex-direction: column;
 	gap: 15px;
+	height: 100%;
+	box-sizing: border-box;
 	padding: 15px;
 	border: none;
 	border-radius: 6px;
@@ -510,9 +529,11 @@
 
 .ps-v2-overview-grid {
 	display: flex;
+	flex: 1 1 auto;
 	gap: 15px;
 	align-items: stretch;
 	width: 100%;
+	min-height: 0;
 }
 
 .ps-v2-metric--link {
@@ -945,7 +966,20 @@
 	color: #b06224;
 }
 
-/* —— Pro banner (Figma 932:12637 — 900×400) —— */
+/* —— Pro banner shell (Figma 932:12636 — white card) —— */
+.ps-v2-pro-banner-shell {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	padding: 10px;
+	background: #fff;
+	border-radius: 6px;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	overflow: hidden;
+}
+
+/* —— Pro banner inner (Figma 932:12637 — 900×420 blue) —— */
 .ps-v2-pro-banner {
 	position: relative;
 	overflow: hidden;
@@ -953,6 +987,7 @@
 	background: #e5f3fe;
 	aspect-ratio: 900 / 400;
 	width: 100%;
+	min-height: 200px;
 	container-type: size;
 	font-family: 'Satoshi', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
@@ -1247,7 +1282,8 @@
 	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
-	gap: 25px;
+	gap: var(--ps-v2-dashboard-sidebar-gap);
+	height: 100%;
 	padding: 15px;
 	background: #fff;
 	border-radius: 6px;
@@ -1319,6 +1355,7 @@
 	flex-direction: column;
 	gap: 10px;
 	width: 100%;
+	margin-top: auto;
 }
 
 .ps-v2-domain-score__head {
@@ -1626,6 +1663,7 @@
 }
 
 @media (max-width: 1140px) {
+	.ps-dashboard-v2__row--metrics,
 	.ps-dashboard-v2__grid {
 		grid-template-columns: 1fr;
 	}

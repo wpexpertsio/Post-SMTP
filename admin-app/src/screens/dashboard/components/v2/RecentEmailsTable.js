@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { DASHBOARD_RECENT_LOGS_LIMIT } from '../../../../api/dashboard';
 import QueryState from '../../../../components/ui/QueryState';
 import { formatEmailLogDate } from '../../../../utils/format';
 import { statusCheck, statusFail, statusQueued } from './recentEmailsAssets';
@@ -38,7 +39,7 @@ const StatusBadge = ( { status } ) => {
 	);
 };
 
-const RECENT_LIMIT = 6;
+const RECENT_LIMIT = DASHBOARD_RECENT_LOGS_LIMIT;
 
 /**
  * Figma: Post-SMTP-Dashboard-Revamp — node 672-5018

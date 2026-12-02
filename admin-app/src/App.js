@@ -27,7 +27,12 @@ const FullApp = () => (
 		<Route
 			path="/"
 			element={
-				<AppShell title="Dashboard" showEyebrow={ false } hideTitle>
+				<AppShell
+					title="Dashboard"
+					showEyebrow={ false }
+					hideTitle
+					mainClassName="ps-app__main--dashboard"
+				>
 					<DashboardScreen />
 				</AppShell>
 			}
