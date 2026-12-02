@@ -31,12 +31,27 @@ const EmailLogsToolbar = ( {
 		? STATUS_OPTIONS
 		: STATUS_OPTIONS.filter( ( o ) => o.value !== 'queued' );
 
+	const normalizeMailerFacet = ( item ) => {
+		if ( item && typeof item === 'object' ) {
+			const value = item.value != null ? String( item.value ) : '';
+			if ( ! value ) {
+				return null;
+			}
+			return {
+				value,
+				label: item.label ? String( item.label ) : value,
+			};
+		}
+		const value = String( item || '' );
+		if ( ! value ) {
+			return null;
+		}
+		return { value, label: value };
+	};
+
 	const mailerOptions = [
 		{ value: 'all', label: 'All' },
-		...( settings?.facetsMailers || [] ).map( ( uri ) => ( {
-			value: uri,
-			label: uri.length > 24 ? `${ uri.slice( 0, 24 ) }…` : uri,
-		} ) ),
+		...( settings?.facetsMailers || [] ).map( normalizeMailerFacet ).filter( Boolean ),
 	];
 
 	const formOptions = [

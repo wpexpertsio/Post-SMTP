@@ -510,9 +510,8 @@ final class EmailLogNormalizer {
 		if ( $timestamp <= 0 ) {
 			return '';
 		}
-		$date_format = get_option( 'date_format' );
-		$time_format = get_option( 'time_format' );
-		return date_i18n( "{$date_format} {$time_format}", $timestamp );
+		// Short month (Dec, Nov) keeps the email log date column on one line (revamp table).
+		return date_i18n( 'M j, Y g:i a', $timestamp );
 	}
 
 	/**

@@ -337,7 +337,7 @@ final class EmailLogService {
 	}
 
 	/**
-	 * @return array{mailers:list<string>,forms:list<string>,sources:list<array{source:string,count:int}>}
+	 * @return array{mailers:list<array{value:string,label:string}>,forms:list<string>,sources:list<array{source:string,count:int}>}
 	 */
 	private function get_facets(): array {
 		global $wpdb;
@@ -345,7 +345,14 @@ final class EmailLogService {
 		$uris  = $wpdb->get_col( "SELECT DISTINCT transport_uri FROM {$table} WHERE transport_uri != '' LIMIT 50" );
 		$mailers = array();
 		foreach ( $uris as $uri ) {
-			$mailers[] = sanitize_text_field( (string) $uri );
+			$value = sanitize_text_field( (string) $uri );
+			if ( '' === $value ) {
+				continue;
+			}
+			$mailers[] = array(
+				'value' => $value,
+				'label' => EmailLogNormalizer::parse_mailer_label( array( 'transport_uri' => $value ) ),
+			);
 		}
 
 		$forms = array();
