@@ -2,11 +2,20 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
+
+$ps_gmail_oneclick_guard = __DIR__ . '/includes/gmail-oneclick-request-guard.php';
+if ( is_readable( $ps_gmail_oneclick_guard ) ) {
+	require_once $ps_gmail_oneclick_guard;
+	if ( function_exists( 'post_smtp_gmail_oneclick_guard_strip_request' ) ) {
+		post_smtp_gmail_oneclick_guard_strip_request();
+	}
+}
+
 /*
  * Plugin Name: Post SMTP
  * Plugin URI: https://postmansmtp.com/
- * Description: Email delivery issues? Post SMTP is a powerful WordPress SMTP plugin for reliable email delivery with Gmail, Outlook, Microsoft 365, Brevo, and more. Set up easily with the Configuration Wizard, Email Logs, test emails, and delivery troubleshooting. Enjoy secure, reliable WordPress email delivery even when passwords change!
- * Version: 4.0.4
+ * Description: Email not reliable? Post SMTP is the first and only WordPress SMTP plugin to implement OAuth 2.0 for Gmail, Hotmail and Yahoo Mail. Setup is a breeze with the Configuration Wizard and integrated Port Tester. Enjoy worry-free delivery even if your password changes!
+ * Version: 5.0.0
  * Author: Post SMTP
  * Text Domain: post-smtp
  * Author URI: https://profiles.wordpress.org/saadiqbal/
@@ -103,9 +112,62 @@ ps_fs()->add_filter( 'plugin_icon' , 'ps_fs_custom_icon' );
 define( 'POST_SMTP_BASE', __FILE__ );
 define( 'POST_SMTP_PATH', __DIR__ );
 define( 'POST_SMTP_URL', plugins_url('', POST_SMTP_BASE ) );
-define( 'POST_SMTP_VER', '4.0.4' );
-define( 'POST_SMTP_DB_VERSION', '1.0.1' );
+define( 'POST_SMTP_VER', '5.0.0' );
+define( 'POST_SMTP_DB_VERSION', '1.0.2' );
 define( 'POST_SMTP_ASSETS', plugin_dir_url( __FILE__ ) . 'assets/' );
+
+$composer_autoload = __DIR__ . '/vendor/autoload.php';
+if ( file_exists( $composer_autoload ) ) {
+	require_once $composer_autoload;
+} else {
+	spl_autoload_register(
+		static function ( $class ) {
+			$prefixes = array(
+				'PostSMTP\\Kernel\\' => __DIR__ . '/kernel/',
+				'PostSMTP\\'         => __DIR__ . '/src/',
+			);
+			foreach ( $prefixes as $prefix => $base_dir ) {
+				$len = strlen( $prefix );
+				if ( strncmp( $prefix, $class, $len ) !== 0 ) {
+					continue;
+				}
+				$relative = substr( $class, $len );
+				$file     = $base_dir . str_replace( '\\', '/', $relative ) . '.php';
+				if ( is_readable( $file ) ) {
+					require $file;
+					return;
+				}
+			}
+		}
+	);
+}
+
+if ( function_exists( 'post_smtp_gmail_oneclick_guard_strip_request' ) ) {
+	post_smtp_gmail_oneclick_guard_strip_request();
+}
+
+if ( ! function_exists( 'post_smtp_capture_gmail_oneclick_request_early' ) ) {
+	/**
+	 * Copy stripped one-click params into GmailRevampOAuth once autoload is available.
+	 */
+	function post_smtp_capture_gmail_oneclick_request_early() {
+		$has_incoming = ! empty( $GLOBALS['post_smtp_gmail_oneclick_incoming'] );
+		$is_callback  = function_exists( 'post_smtp_gmail_oneclick_guard_is_callback' )
+			&& post_smtp_gmail_oneclick_guard_is_callback();
+
+		if ( ! $has_incoming && ! $is_callback ) {
+			return;
+		}
+
+		if ( class_exists( '\PostSMTP\Connections\GmailRevampOAuth' ) ) {
+			\PostSMTP\Connections\GmailRevampOAuth::captureOneClickMiddlewarePayloadEarly();
+		}
+	}
+}
+
+post_smtp_capture_gmail_oneclick_request_early();
+
+\PostSMTP\Bootstrap\Plugin::init( __FILE__ );
 
 $postman_smtp_exist = in_array( 'postman-smtp/postman-smtp.php', (array) get_option( 'active_plugins', array() ) );
 $required_php_version = version_compare( PHP_VERSION, '7.1.0', '<' );
@@ -231,7 +293,7 @@ function post_setupPostman() {
 }
 
 /**
- * Hide the "Addons" submenu in the Freemius-powered menu.
+ * Hide Freemius submenus under Post SMTP (addons on all cohorts; others revamp-only).
  *
  * @param bool   $is_visible Current visibility state.
  * @param string $id         Submenu ID.
@@ -239,10 +301,32 @@ function post_setupPostman() {
  * @return bool Updated visibility state.
  */
 function ps_fs_submenu_addon_visibility_handler( $is_visible, $id ) {
-    if ( 'addons' === $id ) {
-        $is_visible = false;
-    }
-    return $is_visible;
+	if ( 'addons' === $id ) {
+		return false;
+	}
+
+	if (
+		class_exists( '\PostSMTP\Rollout\CohortResolver' )
+		&& \PostSMTP\Rollout\CohortResolver::usesReactAdmin()
+		&& in_array(
+			$id,
+			array(
+				'contact',
+				'support',
+				'pricing',
+				'account',
+				'addons',
+				'affiliation',
+				'contact_us',
+				'support_forum',
+			),
+			true
+		)
+	) {
+		return false;
+	}
+
+	return $is_visible;
 }
 ps_fs()->add_filter( 'is_submenu_visible', 'ps_fs_submenu_addon_visibility_handler', 10, 2 );
 
@@ -257,7 +341,6 @@ function ps_fs_redirect_on_activation_if_capable( $do_redirect ) {
 		return $do_redirect;
 	}
 
-	return current_user_can( Postman::MANAGE_POSTMAN_CAPABILITY_NAME )
-		|| current_user_can( 'manage_options' );
+	return current_user_can( Postman::MANAGE_POSTMAN_CAPABILITY_NAME );
 }
 ps_fs()->add_filter( 'redirect_on_activation', 'ps_fs_redirect_on_activation_if_capable', 10, 1 );

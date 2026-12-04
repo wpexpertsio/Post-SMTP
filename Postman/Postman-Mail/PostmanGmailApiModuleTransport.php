@@ -57,6 +57,42 @@ class PostmanGmailApiModuleTransport extends PostmanAbstractZendModuleTransport 
 
 	
 	/**
+	 * Middleware send when one-click is on or the active connection has no local Google OAuth app.
+	 *
+	 * @param mixed $fakeConfig Fallback transport flag.
+	 */
+	private function shouldDeliverViaOneClickMiddleware( $fakeConfig ) {
+		if ( $this->gmail_oneclick_enabled ) {
+			return true;
+		}
+
+		if ( class_exists( 'Postman_Connection_Resolver', false ) ) {
+			$is_fallback = (bool) $fakeConfig;
+			$conn_id     = (int) Postman_Connection_Resolver::get_active_connection_id( $is_fallback );
+			$row         = Postman_Connection_Resolver::get_connection( $conn_id );
+			if ( is_array( $row ) && class_exists( '\PostSMTP\Connections\GmailConnectionTokens', false ) ) {
+				if ( class_exists( '\PostSMTP\Kernel\Data\SecretCodec', false ) ) {
+					$row = \PostSMTP\Kernel\Data\SecretCodec::decodeConnectionRow( $row );
+				}
+				return \PostSMTP\Connections\GmailConnectionTokens::shouldSkipLegacyOAuthTokenRefreshForConnection( $row );
+			}
+		}
+
+		$client_id     = trim( (string) $this->options->getClientId() );
+		$client_secret = trim( (string) $this->options->getClientSecret() );
+		if ( '' === $client_id && '' === $client_secret ) {
+			if ( class_exists( 'Postman_Connection_Resolver', false )
+				&& Postman_Connection_Resolver::is_gmail_oneclick_enabled() ) {
+				return true;
+			}
+			$auth_token = PostmanOAuthToken::getInstance();
+			return '' !== trim( (string) $auth_token->getRefreshToken() );
+		}
+
+		return false;
+	}
+
+	/**
 	 * (non-PHPdoc)
 	 *
 	 * @see PostmanZendModuleTransport::createZendMailTransport()
@@ -71,8 +107,21 @@ class PostmanGmailApiModuleTransport extends PostmanAbstractZendModuleTransport 
 		// Google's autoloader will try and load this so we list it first
 		require_once 'PostmanGmailApiModuleZendMailTransport.php';
 
-		//Load Google Client API
-        require_once 'libs/vendor/autoload.php';
+		// Google API client: LibraryLoader registers Composer; autoload must be allowed (not class_exists ... false).
+		if ( ! class_exists( Google_Client::class ) ) {
+			if ( class_exists( '\PostSMTP\Kernel\Libraries\LibraryLoader' ) ) {
+				\PostSMTP\Kernel\Libraries\LibraryLoader::init();
+			}
+			if (
+				! class_exists( Google_Client::class )
+				&& ! (
+					class_exists( '\PostSMTP\Kernel\Libraries\LibraryLoader' )
+					&& \PostSMTP\Kernel\Libraries\LibraryLoader::isVendorLoaded()
+				)
+			) {
+				require_once __DIR__ . '/libs/vendor/autoload.php';
+			}
+		}
 		
 		// build the Gmail Client
 		$authToken = PostmanOAuthToken::getInstance ();
@@ -95,8 +144,31 @@ class PostmanGmailApiModuleTransport extends PostmanAbstractZendModuleTransport 
         $client->setScopes( array( Gmail::MAIL_GOOGLE_COM ) );
         $client->setRedirectUri( $this->getScribe()->getCallbackUrl() );
         
-        if ( $this->gmail_oneclick_enabled ) {
-			$config = [];
+        if ( $this->shouldDeliverViaOneClickMiddleware( $fakeConfig ) ) {
+			$config = array(
+				'use_middleware' => true,
+			);
+			if ( class_exists( 'Postman_Connection_Resolver', false ) ) {
+				$is_fallback = (bool) $fakeConfig;
+				$conn_id     = (int) Postman_Connection_Resolver::get_active_connection_id( $is_fallback );
+				$config['connection_id'] = $conn_id;
+				$config['revamp']        = true;
+
+				$conn_row = Postman_Connection_Resolver::get_connection( $conn_id );
+				$gmail_email = '';
+				if ( is_array( $conn_row ) ) {
+					if ( ! empty( $conn_row['user_email'] ) ) {
+						$gmail_email = sanitize_email( (string) $conn_row['user_email'] );
+					} elseif ( ! empty( $conn_row['sender_email'] ) ) {
+						$gmail_email = sanitize_email( (string) $conn_row['sender_email'] );
+					} elseif ( ! empty( $conn_row['from_email'] ) ) {
+						$gmail_email = sanitize_email( (string) $conn_row['from_email'] );
+					}
+				}
+				if ( is_email( $gmail_email ) ) {
+					$config['gmail_email'] = $gmail_email;
+				}
+			}
 			return new PostmanGmailApiModuleZendMailTransport ( self::HOST, $config );
 		}
 		try {

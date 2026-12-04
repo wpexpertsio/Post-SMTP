@@ -596,7 +596,13 @@ class Postman_Zend_Mail extends Postman_Zend_Mime_Message
      */
     public function addTo($email, $name='')
     {
-        $email = $this->_normalizeRecipientList($email, $name);
+        if (!is_array($email)) {
+            if ( null === $name || '' === $name ) {
+                $email = array( $email );
+            } else {
+                $email = array( $name => $email );
+            }
+        }
 
         foreach ($email as $n => $recipient) {
             $this->_addRecipientAndHeader('To', $recipient, ( is_int( $n ) || null === $n ) ? '' : (string) $n);
@@ -615,7 +621,13 @@ class Postman_Zend_Mail extends Postman_Zend_Mime_Message
      */
     public function addCc($email, $name='')
     {
-        $email = $this->_normalizeRecipientList($email, $name);
+        if (!is_array($email)) {
+            if ( null === $name || '' === $name ) {
+                $email = array( $email );
+            } else {
+                $email = array( $name => $email );
+            }
+        }
 
         foreach ($email as $n => $recipient) {
             $this->_addRecipientAndHeader('Cc', $recipient, ( is_int( $n ) || null === $n ) ? '' : (string) $n);

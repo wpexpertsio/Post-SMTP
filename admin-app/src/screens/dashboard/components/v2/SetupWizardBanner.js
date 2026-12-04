@@ -1,0 +1,26 @@
+import wizardWandIcon from '../../../../assets/dashboard/wizard-wand.svg';
+import { Link } from 'react-router-dom';
+
+/**
+ * Figma: Post-SMTP-Dashboard-Revamp — node 672-4924
+ */
+const SetupWizardBanner = () => {
+	return (
+		<section className="ps-v2-wizard-banner" data-figma-node="672:4924">
+			<div className="ps-v2-wizard-banner__left">
+				<div className="ps-v2-wizard-banner__icon" aria-hidden="true">
+					<img src={ wizardWandIcon } alt="" width="24" height="24" />
+				</div>
+				<div className="ps-v2-wizard-banner__text">
+					<strong>Set Up WordPress Email Delivery in 3 Simple Steps</strong>
+					<p>Choose your mailer, connect it, and send a test email.</p>
+				</div>
+			</div>
+			<Link to="/setup-wizard" className="ps-v2-wizard-banner__cta">
+				Start Setup Wizard
+			</Link>
+		</section>
+	);
+};
+
+export default SetupWizardBanner;

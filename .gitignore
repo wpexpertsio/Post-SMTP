@@ -3,3 +3,6 @@
 .build-tmp/
 /scripts/
 /security/
+admin-app/node_modules/
+*.log
+.DS_Store

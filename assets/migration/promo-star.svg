@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="yes-alt" clip-path="url(#clip0_0_5)">
+<g id="Vector">
+</g>
+<g id="Group">
+<g id="Vector_2">
+<use xlink:href="#stroke0_0_5" fill="#FBB21F"/>
+<use xlink:href="#stroke0_0_5" fill="url(#paint0_radial_0_5)"/>
+</g>
+</g>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_5" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(20.9298 5.24973) rotate(90) scale(31.47 31.2965)">
+<stop stop-color="#FFDAA5"/>
+<stop offset="1" stop-color="#FBB41F"/>
+</radialGradient>
+<clipPath id="clip0_0_5">
+<rect width="42" height="42" fill="white"/>
+</clipPath>
+<path id="stroke0_0_5" d="M23.7181 6.96738C22.6261 4.67719 19.3716 4.67719 18.2795 6.96738L14.9286 13.9874L7.2167 15.0023C4.70471 15.335 3.69703 18.4304 5.53642 20.1758L11.1775 25.5324L9.76243 33.1792C9.29957 35.6719 11.9345 37.5861 14.162 36.3783L20.9988 32.6658L27.8357 36.3783C30.0632 37.5861 32.6981 35.6719 32.2353 33.1792L30.8202 25.5324L36.4613 20.1758C38.2982 18.4304 37.293 15.335 34.781 15.0023L27.0666 13.9874L23.7181 6.96738Z"/>
+</defs>
+</svg>
