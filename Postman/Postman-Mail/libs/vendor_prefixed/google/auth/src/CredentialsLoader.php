@@ -142,7 +142,7 @@ abstract class CredentialsLoader implements \PostSMTP\Vendor\Google\Auth\FetchAu
      * @param callable $tokenCallback (optional) function to be called when a new token is fetched.
      * @return \GuzzleHttp\Client
      */
-    public static function makeHttpClient(\PostSMTP\Vendor\Google\Auth\FetchAuthTokenInterface $fetcher, array $httpClientOptions = [], callable $httpHandler = null, callable $tokenCallback = null)
+    public static function makeHttpClient(\PostSMTP\Vendor\Google\Auth\FetchAuthTokenInterface $fetcher, array $httpClientOptions = [], ?callable $httpHandler = null, ?callable $tokenCallback = null)
     {
         $middleware = new \PostSMTP\Vendor\Google\Auth\Middleware\AuthTokenMiddleware($fetcher, $httpHandler, $tokenCallback);
         $stack = \PostSMTP\Vendor\GuzzleHttp\HandlerStack::create();
@@ -176,7 +176,7 @@ abstract class CredentialsLoader implements \PostSMTP\Vendor\Google\Auth\FetchAu
      * @param callable $httpHandler callback which delivers psr7 request
      * @return array<mixed> updated metadata hashmap
      */
-    public function updateMetadata($metadata, $authUri = null, callable $httpHandler = null)
+    public function updateMetadata($metadata, $authUri = null, ?callable $httpHandler = null)
     {
         if (isset($metadata[self::AUTH_METADATA_KEY])) {
             // Auth metadata has already been set

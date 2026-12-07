@@ -18,12 +18,12 @@ class Guzzle5AuthHandler
 {
     protected $cache;
     protected $cacheConfig;
-    public function __construct(\PostSMTP\Vendor\Psr\Cache\CacheItemPoolInterface $cache = null, array $cacheConfig = [])
+    public function __construct(?\PostSMTP\Vendor\Psr\Cache\CacheItemPoolInterface $cache = null, array $cacheConfig = [])
     {
         $this->cache = $cache;
         $this->cacheConfig = $cacheConfig;
     }
-    public function attachCredentials(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http, \PostSMTP\Vendor\Google\Auth\CredentialsLoader $credentials, callable $tokenCallback = null)
+    public function attachCredentials(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http, \PostSMTP\Vendor\Google\Auth\CredentialsLoader $credentials, ?callable $tokenCallback = null)
     {
         // use the provided cache
         if ($this->cache) {
@@ -31,7 +31,7 @@ class Guzzle5AuthHandler
         }
         return $this->attachCredentialsCache($http, $credentials, $tokenCallback);
     }
-    public function attachCredentialsCache(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http, \PostSMTP\Vendor\Google\Auth\FetchAuthTokenCache $credentials, callable $tokenCallback = null)
+    public function attachCredentialsCache(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $http, \PostSMTP\Vendor\Google\Auth\FetchAuthTokenCache $credentials, ?callable $tokenCallback = null)
     {
         // if we end up needing to make an HTTP request to retrieve credentials, we
         // can use our existing one, but we need to throw exceptions so the error

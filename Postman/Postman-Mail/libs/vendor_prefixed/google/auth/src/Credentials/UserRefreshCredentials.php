@@ -91,7 +91,7 @@ class UserRefreshCredentials extends \PostSMTP\Vendor\Google\Auth\CredentialsLoa
      *     @type string $id_token
      * }
      */
-    public function fetchAuthToken(callable $httpHandler = null)
+    public function fetchAuthToken(?callable $httpHandler = null)
     {
         return $this->auth->fetchAuthToken($httpHandler);
     }

@@ -31,7 +31,7 @@ class HttpHandlerFactory
      * @return Guzzle5HttpHandler|Guzzle6HttpHandler|Guzzle7HttpHandler
      * @throws \Exception
      */
-    public static function build(\PostSMTP\Vendor\GuzzleHttp\ClientInterface $client = null)
+    public static function build(?\PostSMTP\Vendor\GuzzleHttp\ClientInterface $client = null)
     {
         if (\is_null($client)) {
             $stack = null;

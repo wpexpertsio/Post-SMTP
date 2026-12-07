@@ -449,7 +449,7 @@ class OAuth2 implements \PostSMTP\Vendor\Google\Auth\FetchAuthTokenInterface
      * @param callable $httpHandler callback which delivers psr7 request
      * @return array<mixed> the response
      */
-    public function fetchAuthToken(callable $httpHandler = null)
+    public function fetchAuthToken(?callable $httpHandler = null)
     {
         if (\is_null($httpHandler)) {
             $httpHandler = \PostSMTP\Vendor\Google\Auth\HttpHandler\HttpHandlerFactory::build(\PostSMTP\Vendor\Google\Auth\HttpHandler\HttpClientCache::getHttpClient());
@@ -1231,7 +1231,7 @@ class OAuth2 implements \PostSMTP\Vendor\Google\Auth\FetchAuthTokenInterface
      * @return string
      * @access private
      */
-    public function getClientName(callable $httpHandler = null)
+    public function getClientName(?callable $httpHandler = null)
     {
         return $this->getClientId();
     }

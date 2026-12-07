@@ -152,7 +152,7 @@ class GCECredentials extends \PostSMTP\Vendor\Google\Auth\CredentialsLoader impl
      * @param string $serviceAccountIdentity [optional] Specify a service
      *   account identity name to use instead of "default".
      */
-    public function __construct(\PostSMTP\Vendor\Google\Auth\Iam $iam = null, $scope = null, $targetAudience = null, $quotaProject = null, $serviceAccountIdentity = null)
+    public function __construct(?\PostSMTP\Vendor\Google\Auth\Iam $iam = null, $scope = null, $targetAudience = null, $quotaProject = null, $serviceAccountIdentity = null)
     {
         $this->iam = $iam;
         if ($scope && $targetAudience) {
@@ -250,7 +250,7 @@ class GCECredentials extends \PostSMTP\Vendor\Google\Auth\CredentialsLoader impl
      * @param callable $httpHandler callback which delivers psr7 request
      * @return bool True if this a GCEInstance, false otherwise
      */
-    public static function onGce(callable $httpHandler = null)
+    public static function onGce(?callable $httpHandler = null)
     {
         $httpHandler = $httpHandler ?: \PostSMTP\Vendor\Google\Auth\HttpHandler\HttpHandlerFactory::build(\PostSMTP\Vendor\Google\Auth\HttpHandler\HttpClientCache::getHttpClient());
         $checkUri = 'http://' . self::METADATA_IP;
@@ -292,7 +292,7 @@ class GCECredentials extends \PostSMTP\Vendor\Google\Auth\CredentialsLoader impl
      * }
      * @throws \Exception
      */
-    public function fetchAuthToken(callable $httpHandler = null)
+    public function fetchAuthToken(?callable $httpHandler = null)
     {
         $httpHandler = $httpHandler ?: \PostSMTP\Vendor\Google\Auth\HttpHandler\HttpHandlerFactory::build(\PostSMTP\Vendor\Google\Auth\HttpHandler\HttpClientCache::getHttpClient());
         if (!$this->hasCheckedOnGce) {
@@ -340,7 +340,7 @@ class GCECredentials extends \PostSMTP\Vendor\Google\Auth\CredentialsLoader impl
      * @param callable $httpHandler callback which delivers psr7 request
      * @return string
      */
-    public function getClientName(callable $httpHandler = null)
+    public function getClientName(?callable $httpHandler = null)
     {
         if ($this->clientName) {
             return $this->clientName;
@@ -364,7 +364,7 @@ class GCECredentials extends \PostSMTP\Vendor\Google\Auth\CredentialsLoader impl
      * @param callable $httpHandler Callback which delivers psr7 request
      * @return string|null
      */
-    public function getProjectId(callable $httpHandler = null)
+    public function getProjectId(?callable $httpHandler = null)
     {
         if ($this->projectId) {
             return $this->projectId;

@@ -92,7 +92,7 @@ class REST
      * @return mixed|T|null
      * @throws \Google\Service\Exception
      */
-    public static function decodeHttpResponse(\PostSMTP\Vendor\Psr\Http\Message\ResponseInterface $response, \PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null, $expectedClass = null)
+    public static function decodeHttpResponse(\PostSMTP\Vendor\Psr\Http\Message\ResponseInterface $response, ?\PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null, $expectedClass = null)
     {
         $code = $response->getStatusCode();
         // retry strategy
@@ -111,7 +111,7 @@ class REST
         }
         return $response;
     }
-    private static function decodeBody(\PostSMTP\Vendor\Psr\Http\Message\ResponseInterface $response, \PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null)
+    private static function decodeBody(\PostSMTP\Vendor\Psr\Http\Message\ResponseInterface $response, ?\PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null)
     {
         if (self::isAltMedia($request)) {
             // don't decode the body, it's probably a really long string
@@ -119,7 +119,7 @@ class REST
         }
         return (string) $response->getBody();
     }
-    private static function determineExpectedClass($expectedClass, \PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null)
+    private static function determineExpectedClass($expectedClass, ?\PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null)
     {
         // "false" is used to explicitly prevent an expected class from being returned
         if (\false === $expectedClass) {
@@ -140,7 +140,7 @@ class REST
         }
         return null;
     }
-    private static function isAltMedia(\PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null)
+    private static function isAltMedia(?\PostSMTP\Vendor\Psr\Http\Message\RequestInterface $request = null)
     {
         if ($request && ($qs = $request->getUri()->getQuery())) {
             \parse_str($qs, $query);

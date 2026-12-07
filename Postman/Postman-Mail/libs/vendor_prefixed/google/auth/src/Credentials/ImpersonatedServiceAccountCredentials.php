@@ -80,7 +80,7 @@ class ImpersonatedServiceAccountCredentials extends \PostSMTP\Vendor\Google\Auth
      * @param callable|null $unusedHttpHandler not used by this credentials type.
      * @return string Token issuer email
      */
-    public function getClientName(callable $unusedHttpHandler = null)
+    public function getClientName(?callable $unusedHttpHandler = null)
     {
         return $this->impersonatedServiceAccountName;
     }
@@ -97,7 +97,7 @@ class ImpersonatedServiceAccountCredentials extends \PostSMTP\Vendor\Google\Auth
      *     @type string $id_token
      * }
      */
-    public function fetchAuthToken(callable $httpHandler = null)
+    public function fetchAuthToken(?callable $httpHandler = null)
     {
         return $this->sourceCredentials->fetchAuthToken($httpHandler);
     }
