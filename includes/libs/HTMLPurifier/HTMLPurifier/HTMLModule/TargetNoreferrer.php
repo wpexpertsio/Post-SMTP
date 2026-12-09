@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Module adds the target-based noreferrer attribute transformation to a tags.  It
  * is enabled by HTML.TargetNoreferrer

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 if( !class_exists( 'Post_SMTP_MainWP_Child' ) ):
 
 class Post_SMTP_MainWP_Child {

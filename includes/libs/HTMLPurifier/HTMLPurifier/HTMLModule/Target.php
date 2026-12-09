@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * XHTML 1.1 Target Module, defines target attribute in link elements.
  */

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Validates a MultiLength as defined by the HTML spec.
  *

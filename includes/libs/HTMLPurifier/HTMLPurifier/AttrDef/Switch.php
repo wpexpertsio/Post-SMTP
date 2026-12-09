@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Decorator that, depending on a token, switches between two definitions.
  */

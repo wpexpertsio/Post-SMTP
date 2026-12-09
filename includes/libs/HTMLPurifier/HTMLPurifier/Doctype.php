@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Represents a document type, contains information on which modules
  * need to be loaded.

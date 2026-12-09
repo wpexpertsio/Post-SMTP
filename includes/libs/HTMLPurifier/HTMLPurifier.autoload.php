@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * @file
  * Convenience file that registers autoload handler for HTML Purifier.

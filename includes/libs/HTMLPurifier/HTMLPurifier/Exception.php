@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Global exception class for HTML Purifier; any exceptions we throw
  * are from here.

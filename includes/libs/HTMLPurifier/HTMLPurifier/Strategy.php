@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Supertype for classes that define a strategy for modifying/purifying tokens.
  *

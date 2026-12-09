@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Injector that converts configuration directive syntax %Namespace.Directive
  * to links

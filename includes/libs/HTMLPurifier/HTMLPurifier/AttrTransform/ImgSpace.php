@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Pre-transform that changes deprecated hspace and vspace attributes to CSS
  */

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 // Enum = Enumerated
 /**
  * Validates a keyword against a list of valid values.

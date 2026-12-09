@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * This is in almost every respect equivalent to an array except
  * that it keeps track of which keys were accessed.

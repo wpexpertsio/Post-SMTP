@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Validates the HTML type length (not to be confused with CSS's length).
  *

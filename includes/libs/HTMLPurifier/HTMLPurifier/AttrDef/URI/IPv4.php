@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Validates an IPv4 address
  * @author Feyd @ forums.devnetwork.net (public domain)

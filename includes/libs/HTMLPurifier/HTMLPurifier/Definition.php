@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Super-class for definition datatype objects, implements serialization
  * functions for the class.

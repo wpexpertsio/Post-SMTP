@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Decorator which enables CSS properties to be disabled for specific elements.
  */

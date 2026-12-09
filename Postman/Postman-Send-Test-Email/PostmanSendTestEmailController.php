@@ -378,7 +378,11 @@ class PostmanSendTestEmailAjaxController extends PostmanAbstractAjaxHandler {
 		if ( $success ) {
 			$this->logger->debug( 'Test Email delivered to server' );
 			// the message was sent successfully, generate an appropriate message for the user
-			$statusMessage = sprintf( __( 'Your message was delivered (%d ms) to the SMTP server! Congratulations :)', 'post-smtp' ), $time );
+			$statusMessage = sprintf(
+				/* translators: %d: delivery time in milliseconds. */
+				__( 'Your message was delivered (%d ms) to the SMTP server! Congratulations :)', 'post-smtp' ),
+				$time
+			);
 			
 			$this->logger->debug( 'statusmessage: ' . $statusMessage );
 			

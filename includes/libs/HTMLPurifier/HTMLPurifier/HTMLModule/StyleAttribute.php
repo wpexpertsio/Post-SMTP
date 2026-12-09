@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * XHTML 1.1 Edit Module, defines editing-related elements. Text Extension
  * Module.

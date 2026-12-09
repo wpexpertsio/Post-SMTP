@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 // this MUST be placed in post, as it assumes that any value in dir is valid
 
 /**

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * XHTML 1.1 Hypertext Module, defines hypertext links. Core Module.
  */

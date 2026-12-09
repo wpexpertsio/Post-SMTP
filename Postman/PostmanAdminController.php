@@ -583,9 +583,12 @@ if ( ! class_exists( 'PostmanAdminController' ) ) {
 			} catch ( Exception $e ) {
 				$logger->error( 'Error: ' . get_class( $e ) . ' code=' . $e->getCode() . ' message=' . $e->getMessage() );
 
-				$message = sprintf( __( 'Error authenticating with this Client ID. [%s]', 'post-smtp' ), '<em>' . $e->getMessage() . '</em>' );
+				$message = sprintf(
+					/* translators: %s: OAuth error message. */
+					__( 'Error authenticating with this Client ID. [%s]', 'post-smtp' ),
+					'<em>' . $e->getMessage() . '</em>'
+				);
 
-				/* translators: %s is the error message */
 				$this->messageHandler->addError( $message );
 
 				if ( self::maybe_redirect_gmail_revamp_oauth( false, $message ) ) {

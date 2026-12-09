@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Processes an entire attribute array for corrections needing multiple values.
  *

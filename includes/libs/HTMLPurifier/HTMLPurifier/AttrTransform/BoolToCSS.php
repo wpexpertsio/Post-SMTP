@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Pre-transform that changes converts a boolean attribute to fixed CSS
  */

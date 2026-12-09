@@ -87,7 +87,7 @@ if( !class_exists( 'PostmanPostmarkTransport' ) ):
             if ($hostData->hostname == self::HOST && $hostData->port == self::PORT) {
                 $recommendation ['priority'] = self::PRIORITY;
                 /* translators: where variables are (1) transport name (2) host and (3) port */
-                $recommendation ['message'] = sprintf ( __ ( ('Postman recommends the %1$s to host %2$s on port %3$d.') ), $this->getName(), self::HOST, self::PORT );
+                $recommendation ['message'] = sprintf ( __ ( 'Postman recommends the %1$s to host %2$s on port %3$d.', 'post-smtp' ), $this->getName(), self::HOST, self::PORT );
             }
 
             return $recommendation;
@@ -195,9 +195,15 @@ if( !class_exists( 'PostmanPostmarkTransport' ) ):
          */
         public function printPostmarkAuthSectionInfo() {
 
-            printf (
-                '<p id="wizard_postmark_auth_help">%s</p>', sprintf ( __ ( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API Token</a> below.', 'post-smtp' ),
-                    'https://postmarkapp.com/', 'postmarkapp.com', 'https://account.postmarkapp.com/sign_up' )
+            printf(
+                '<p id="wizard_postmark_auth_help">%s</p>',
+                sprintf(
+                    /* translators: 1: signup URL, 2: vendor name, 3: API token URL. */
+                    __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API Token</a> below.', 'post-smtp' ),
+                    'https://postmarkapp.com/',
+                    'postmarkapp.com',
+                    'https://account.postmarkapp.com/sign_up'
+                )
             );
 
         }

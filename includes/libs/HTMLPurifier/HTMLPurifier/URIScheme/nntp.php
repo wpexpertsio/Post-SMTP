@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Validates nntp (Network News Transfer Protocol) as defined by generic RFC 1738
  */

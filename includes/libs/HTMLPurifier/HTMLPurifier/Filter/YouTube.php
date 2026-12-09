@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 class HTMLPurifier_Filter_YouTube extends HTMLPurifier_Filter
 {
 

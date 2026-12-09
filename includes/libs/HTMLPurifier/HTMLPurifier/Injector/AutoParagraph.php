@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Injector that auto paragraphs text in the root node based on
  * double-spacing.

@@ -192,7 +192,7 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 					$date_format = get_option( 'date_format' );
 					$time_format = get_option( 'time_format' );
 
-					$response['time'] = date( "{$date_format} {$time_format}", $response['time'] );
+					$response['time'] = wp_date( "{$date_format} {$time_format}", $response['time'] );
 
 				}
 
@@ -255,7 +255,11 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 
 				if ( $success ) {
 					$logger->debug( 'Email was successfully re-sent' );
-					$statusMessage = sprintf( __( 'Your message was delivered (%d ms) to the SMTP server! Congratulations :)', 'post-smtp' ), $result ['time'] );
+					$statusMessage = sprintf(
+						/* translators: %d: delivery time in milliseconds. */
+						__( 'Your message was delivered (%d ms) to the SMTP server! Congratulations :)', 'post-smtp' ),
+						$result ['time']
+					);
 
 					$response = array(
 						'success'       => true,

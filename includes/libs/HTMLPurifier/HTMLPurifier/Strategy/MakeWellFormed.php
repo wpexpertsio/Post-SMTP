@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Takes tokens makes them well-formed (balance end tags, etc.)
  *

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * A "safe" embed module. See SafeObject. This is a proprietary element.
  */

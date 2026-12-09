@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Forgivingly lexes HTML (SGML-style) markup into tokens.
  *

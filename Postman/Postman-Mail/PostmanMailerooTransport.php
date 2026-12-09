@@ -76,7 +76,7 @@ class PostmanMailerooTransport extends PostmanAbstractModuleTransport implements
             $recommendation['logo_url'] = $this->getLogoURL();
             if ($hostData->hostname == self::HOST && $hostData->port == self::PORT) {
                 $recommendation['priority'] = self::PRIORITY;
-                $recommendation['message'] = sprintf(__('Postman recommends the %1$s to host %2$s on port %3$d.'), $this->getName(), self::HOST, self::PORT);
+                $recommendation['message'] = sprintf(__( 'Postman recommends the %1$s to host %2$s on port %3$d.', 'post-smtp' ), $this->getName(), self::HOST, self::PORT);
             }
             return $recommendation;
         }

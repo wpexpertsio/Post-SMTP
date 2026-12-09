@@ -277,6 +277,7 @@ class PostmanSendinblueMailEngine implements PostmanMailEngine {
      * @version 1.0
      */
     private function errorCodesMap( $error_code ) {
+        // phpcs:disable WordPress.WP.I18n.MissingTranslatorsComment -- %1$s is the HTTP status code.
         switch ( $error_code ) {
             case 400:
                 $message = sprintf( __( 'ERROR: Request is invalid. Check the error code in JSON. Status code is %1$s', 'post-smtp' ), $error_code );
@@ -305,6 +306,7 @@ class PostmanSendinblueMailEngine implements PostmanMailEngine {
             default:
                 $message = sprintf( __( 'ERROR: Status code is %1$s', 'post-smtp' ), $error_code );
         }
+        // phpcs:enable WordPress.WP.I18n.MissingTranslatorsComment
 
         return $message;
     }

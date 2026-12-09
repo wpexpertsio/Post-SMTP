@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 // OUT OF DATE, NEEDS UPDATING!
 // USE XMLWRITER!
 

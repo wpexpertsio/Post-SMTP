@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Validates a host according to the IPv4, IPv6 and DNS (future) specifications.
  */

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 class HTMLPurifier_URIDefinition extends HTMLPurifier_Definition
 {
 

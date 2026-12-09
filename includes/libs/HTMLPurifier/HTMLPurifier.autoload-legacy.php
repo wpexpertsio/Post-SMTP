@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * @file
  * Legacy autoloader for systems lacking spl_autoload_register

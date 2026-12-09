@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * @file
  * Convenience stub file that adds HTML Purifier's library file to the path

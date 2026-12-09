@@ -21,7 +21,7 @@ return array(
 		),
 		'mainWP'     => array(
 			'title'    => __( 'Easily Manage SMTP Configurations Across All Sites From', 'post-smtp' ),
-			'subTitle' => __( 'MainWP Dashboard' ),
+			'subTitle' => __( 'MainWP Dashboard', 'post-smtp' ),
 			'link'     => __( 'Get The Extension', 'post-smtp' ),
 			'list'     => array(
 				__( 'One-stop SMTP Configuration', 'post-smtp' ),

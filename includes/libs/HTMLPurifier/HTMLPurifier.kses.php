@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * @file
  * Emulation layer for code that used kses(), substituting in HTML Purifier.

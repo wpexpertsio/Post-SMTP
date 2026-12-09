@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Composite strategy that runs multiple strategies on tokens.
  */

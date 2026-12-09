@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Error collection class that enables HTML Purifier to report HTML
  * problems back to the user

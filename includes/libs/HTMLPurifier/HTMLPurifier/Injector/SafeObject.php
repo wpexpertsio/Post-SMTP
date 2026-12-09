@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Adds important param elements to inside of object in order to make
  * things safe.

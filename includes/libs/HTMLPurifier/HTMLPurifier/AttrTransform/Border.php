@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Pre-transform that changes deprecated border attribute to CSS.
  */

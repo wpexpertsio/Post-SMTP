@@ -572,7 +572,7 @@ class Post_SMTP_New_Wizard {
                                         __( 'Visit settings to setup', 'post-smtp' ),
                                         __( 'Notifications', 'post-smtp' ),
                                         __( 'and', 'post-smtp' ),
-                                        __( 'Fallback SMTP'),
+                                        __( 'Fallback SMTP', 'post-smtp' ),
                                         __( 'options.', 'post-smtp' )
                                     );
                                     ?>
@@ -1068,7 +1068,10 @@ class Post_SMTP_New_Wizard {
                     admin_url( 'admin-post.php' )
                 ) );
                 if ( isset( $postman_auth_token['user_email'] ) ) {
-                    $html .= ' <span class="icon-circle"><span class="icon-check"></span> </span> <b class= "ps-wizard-success">' . sprintf( esc_html__('Connected with: %s', 'post-smtp'), esc_html( $postman_auth_token['user_email'] ) ) . '</b>';
+                    $html .= ' <span class="icon-circle"><span class="icon-check"></span> </span> <b class= "ps-wizard-success">';
+                    /* translators: %s: Google account email address. */
+                    $html .= sprintf( esc_html__( 'Connected with: %s', 'post-smtp' ), esc_html( $postman_auth_token['user_email'] ) );
+                    $html .= '</b>';
                 }
                 $html .= '<a href="' . $action_url . '" class="ps-remove-gmail-btn ps-disable-gmail-setup wizard-btn-css">';
                 $html .= esc_html__( 'Remove Authorization', 'post-smtp' );
@@ -1799,7 +1802,10 @@ class Post_SMTP_New_Wizard {
                     admin_url( 'admin-post.php' )
                 ) );
                 if ( isset( $postman_office365_auth_token['user_email'] ) ) {
-                $html .= '<span class="icon-circle"><span class="icon-check"></span> </span> <b>' . sprintf( esc_html__('Connected with: %s', 'post-smtp'), esc_html( $postman_office365_auth_token['user_email'] ) ) . '</b>';
+                    $html .= '<span class="icon-circle"><span class="icon-check"></span> </span> <b>';
+                    /* translators: %s: Microsoft 365 account email address. */
+                    $html .= sprintf( esc_html__( 'Connected with: %s', 'post-smtp' ), esc_html( $postman_office365_auth_token['user_email'] ) );
+                    $html .= '</b>';
                 }
                 $html .= '<a href="' . $action_url . '" class="button button-secondary ps-remove-office365-btn">';
                 $html .= esc_html__( 'Remove Authorization', 'post-smtp' );
@@ -1830,12 +1836,12 @@ class Post_SMTP_New_Wizard {
     public function render_zoho_settings() {
 
         $regions = array(
-            'com'       => __( 'United States (US)', 'postsmtp-zoho' ),
-            'eu'        => __( 'Europe (EU)', 'postsmtp-zoho' ),
-            'in'        => __( 'India (IN)', 'postsmtp-zoho' ),
-            'com.cn'    => __( 'China (CN)', 'postsmtp-zoho' ),
-            'com.au'    => __( 'Australia (AU)', 'postsmtp-zoho' ),
-            'jp'        => __( 'Japan (JP)', 'postsmtp-zoho' ),
+            'com'       => __( 'United States (US)', 'post-smtp' ),
+            'eu'        => __( 'Europe (EU)', 'post-smtp' ),
+            'in'        => __( 'India (IN)', 'post-smtp' ),
+            'com.cn'    => __( 'China (CN)', 'post-smtp' ),
+            'com.au'    => __( 'Australia (AU)', 'post-smtp' ),
+            'jp'        => __( 'Japan (JP)', 'post-smtp' ),
         );
         $selected_region = isset( $this->options_array[ ZohoMailPostSMTP\ZohoMailTransport::OPTION_REGION ] ) ? $this->options_array[ ZohoMailPostSMTP\ZohoMailTransport::OPTION_REGION ]: '';
         
@@ -1882,7 +1888,12 @@ class Post_SMTP_New_Wizard {
             <div><label>Redirect URI</label></div>
             <input type="text" class="ps-zoho-redirect-uri" value="'.admin_url( 'admin.php?page=postman/' ).'" readonly>
             <span class="ps-form-control-info">
-            '.sprintf( __( 'Please copy this URL into the %1$s"Redirect URI"%2$s field of your Zoho account settings.', 'post-smtp' ), '<b>', '</b>' ).'
+            '.sprintf(
+                /* translators: 1: opening emphasis tag, 2: closing emphasis tag. */
+                __( 'Please copy this URL into the %1$s"Redirect URI"%2$s field of your Zoho account settings.', 'post-smtp' ),
+                '<b>',
+                '</b>'
+            ).'
             </span>
         </div>
         ';
@@ -2231,12 +2242,13 @@ class Post_SMTP_New_Wizard {
             if ( defined( 'POST_SMTP_PRO_VERSION' ) ) {
                 $current_pro_version = POST_SMTP_PRO_VERSION;
                 if ( version_compare( $current_pro_version, $required_pro_version, '<' ) ) {
-                    wp_send_json_error( array( 
-                        'message' => sprintf( 
-                            __( 'Post SMTP Pro version %1$s or higher is required for Office 365 One-Click Setup. Current version: %2$s', 'post-smtp' ), 
-                            $required_pro_version, 
-                            $current_pro_version 
-                        )
+                    wp_send_json_error( array(
+                        'message' => sprintf(
+                            /* translators: 1: minimum required Pro version, 2: currently installed Pro version. */
+                            __( 'Post SMTP Pro version %1$s or higher is required for Office 365 One-Click Setup. Current version: %2$s', 'post-smtp' ),
+                            $required_pro_version,
+                            $current_pro_version
+                        ),
                     ) );
                     return;
                 }

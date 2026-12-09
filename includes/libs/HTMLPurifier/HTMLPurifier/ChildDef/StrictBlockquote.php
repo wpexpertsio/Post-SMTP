@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Takes the contents of blockquote when in strict and reformats for validation.
  */

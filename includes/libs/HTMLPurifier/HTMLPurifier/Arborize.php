@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Converts a stream of HTMLPurifier_Token into an HTMLPurifier_Node,
  * and back again.

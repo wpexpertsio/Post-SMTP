@@ -1,3 +1,4 @@
+<?php defined( 'ABSPATH' ) || exit; ?>
 <div class="ps-pro-popup-overlay">
     <div class="ps-pro-popup-container">
         <div class="ps-pro-popup-outer">

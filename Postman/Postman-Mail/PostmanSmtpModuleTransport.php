@@ -378,9 +378,13 @@ class PostmanSmtpModuleTransport extends PostmanAbstractZendModuleTransport impl
 				'printOAuthSectionInfo',
 		), PostmanAdminController::OAUTH_AUTH_OPTIONS );
 
+		$gmail_one_click_field_title = __( 'Enable One-Click Setup', 'post-smtp' );
+		if ( ! post_smtp_has_pro() ) {
+			$gmail_one_click_field_title .= ' <span class="ps-wizard-pro-tag">PRO</span>';
+		}
 		add_settings_field(
 			'enable_gmail_oneclick',
-			__( 'Enable One-Click Setup '.(post_smtp_has_pro() ? '': '<span class="ps-wizard-pro-tag">PRO</span>').'', 'post-smtp' ),
+			$gmail_one_click_field_title,
 			array( $this, 'renderGmailOneClickSwitch' ),
 			PostmanAdminController::OAUTH_AUTH_OPTIONS,
 			PostmanAdminController::OAUTH_SECTION
@@ -593,9 +597,10 @@ class PostmanSmtpModuleTransport extends PostmanAbstractZendModuleTransport impl
 
 			// Show connected email
 			if ( isset( $postman_auth_token['user_email'] ) ) {
-				echo '<b class="ps-connect-with ps-disable-gmail-setup" style="position: relative; top: 10px;">' .
-					 sprintf( esc_html__( 'Connected with: %s', 'post-smtp' ), esc_html( $postman_auth_token['user_email'] ) ) .
-					 '</b>';
+				echo '<b class="ps-connect-with ps-disable-gmail-setup" style="position: relative; top: 10px;">';
+				/* translators: %s: Google account email address. */
+				echo sprintf( esc_html__( 'Connected with: %s', 'post-smtp' ), esc_html( $postman_auth_token['user_email'] ) );
+				echo '</b>';
 			}
 		} else {
 			// Show the "Sign in with Google" button
@@ -658,7 +663,11 @@ class PostmanSmtpModuleTransport extends PostmanAbstractZendModuleTransport impl
 		$inputValue = (null !== $this->options->getEnvelopeSender() ? esc_attr( $this->options->getEnvelopeSender() ) : '');
 		$requiredLabel = __( 'Required', 'post-smtp' );
 		$envelopeFromMessage = __( 'This address, like the <b>return address</b> printed on an envelope, identifies the account owner to the SMTP server.', 'post-smtp' );
-		$spfMessage = sprintf( __( 'For reliable delivery, this domain must specify an <a target="_blank" href="%s">SPF record</a> permitting the use of the SMTP server named above.', 'post-smtp' ), 'https://www.mail-tester.com/spf/' );
+		$spfMessage = sprintf(
+			/* translators: %s: SPF documentation URL. */
+			__( 'For reliable delivery, this domain must specify an <a target="_blank" href="%s">SPF record</a> permitting the use of the SMTP server named above.', 'post-smtp' ),
+			'https://www.mail-tester.com/spf/'
+		);
 		printf( '<input type="email" id="input_envelope_sender_email" name="postman_options[envelope_sender]" value="%s" size="40" class="required" placeholder="%s"/> <br/><span class="postman_input_description">%s %s</span>', $inputValue, $requiredLabel, $envelopeFromMessage, $spfMessage );
 	}
 

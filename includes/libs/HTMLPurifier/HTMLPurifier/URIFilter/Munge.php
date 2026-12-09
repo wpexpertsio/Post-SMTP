@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 class HTMLPurifier_URIFilter_Munge extends HTMLPurifier_URIFilter
 {
     /**

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 class HTMLPurifier_URIFilter_DisableResources extends HTMLPurifier_URIFilter
 {
     /**

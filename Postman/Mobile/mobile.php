@@ -201,7 +201,7 @@ class Post_SMTP_Mobile {
         try {
             return bin2hex( random_bytes( 16 ) );
         } catch ( Exception $e ) {
-            return md5( uniqid( (string) mt_rand(), true ) );
+            return md5( uniqid( (string) wp_rand(), true ) );
         }
 
     }
@@ -284,7 +284,7 @@ class Post_SMTP_Mobile {
 							echo '<br />';
 							echo sprintf(
 								'<label for="enable-app-notice">%s <input type="checkbox" id="enable-app-notice" name="postman_app_connection[%s]" %s /></label>',
-								__( 'Send failed email notification' ),
+								esc_html__( 'Send failed email notification', 'post-smtp' ),
 								esc_attr( $device['fcm_token'] ),
 								$checked
 							);

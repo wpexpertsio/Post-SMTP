@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Implements special behavior for class attribute (normally NMTOKENS)
  */

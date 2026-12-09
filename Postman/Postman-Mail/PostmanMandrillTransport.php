@@ -184,7 +184,7 @@ class PostmanMandrillTransport extends PostmanAbstractModuleTransport implements
 		if ($hostData->hostname == self::HOST && $hostData->port == self::PORT) {
 			$recommendation ['priority'] = self::PRIORITY;
 			/* translators: where variables are (1) transport name (2) host and (3) port */
-			$recommendation ['message'] = sprintf ( __ ( ('Postman recommends the %1$s to host %2$s on port %3$d.') ), $this->getName (), self::HOST, self::PORT );
+			$recommendation ['message'] = sprintf ( __ ( 'Postman recommends the %1$s to host %2$s on port %3$d.', 'post-smtp' ), $this->getName (), self::HOST, self::PORT );
 		}
 		return $recommendation;
 	}
@@ -240,8 +240,16 @@ class PostmanMandrillTransport extends PostmanAbstractModuleTransport implements
 	/**
 	 */
 	public function printMandrillAuthSectionInfo() {
-		/* Translators: Where (1) is the service URL and (2) is the service name and (3) is a api key URL */
-		printf ( '<p id="wizard_mandrill_auth_help">%s</p>', sprintf ( __ ( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API key</a> below.', 'post-smtp' ), 'https://mandrillapp.com', 'Mandrillapp.com', 'https://mandrillapp.com/settings' ) );
+		printf(
+			'<p id="wizard_mandrill_auth_help">%s</p>',
+			sprintf(
+				/* translators: 1: signup URL, 2: vendor name, 3: API key URL. */
+				__( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API key</a> below.', 'post-smtp' ),
+				'https://mandrillapp.com',
+				'Mandrillapp.com',
+				'https://mandrillapp.com/settings'
+			)
+		);
 	}
 	
 	/**

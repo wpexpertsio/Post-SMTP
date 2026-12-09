@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 if( !class_exists( 'PostmanEmailLogs' ) ) {
 
     require_once POST_SMTP_PATH . '/Postman/PostmanEmailLogs.php';
@@ -17,10 +19,11 @@ if( !function_exists( 'postman_add_log_meta' ) ):
 function postman_add_log_meta( $log_id, $meta_key, $meta_value ) {
 
     global $wpdb;
-    $email_logs =  new PostmanEmailLogs();
+    $email_logs  = new PostmanEmailLogs();
+    $meta_table  = esc_sql( $wpdb->prefix . $email_logs->meta_table );
 
     return $wpdb->insert(
-        $wpdb->prefix . $email_logs->meta_table,
+        $meta_table,
         array(
             'log_id'        =>  $log_id,
             'meta_key'      =>  $meta_key,
@@ -47,10 +50,11 @@ if ( ! function_exists( 'postman_update_log_meta' ) ) {
     function postman_update_log_meta( $log_id, $meta_key, $meta_value ) {
         global $wpdb;
         $email_logs = new PostmanEmailLogs();
+        $meta_table = esc_sql( $wpdb->prefix . $email_logs->meta_table );
 
         $existing_meta = $wpdb->get_row(
             $wpdb->prepare(
-                "SELECT * FROM {$wpdb->prefix}{$email_logs->meta_table} WHERE log_id = %d AND meta_key = %s",
+                "SELECT * FROM {$meta_table} WHERE log_id = %d AND meta_key = %s",
                 $log_id,
                 $meta_key
             )
@@ -58,7 +62,7 @@ if ( ! function_exists( 'postman_update_log_meta' ) ) {
 
         if ( $existing_meta ) {
             return $wpdb->update(
-                $wpdb->prefix . $email_logs->meta_table,
+                $meta_table,
                 array(
                     'meta_value' => $meta_value
                 ),
@@ -76,7 +80,7 @@ if ( ! function_exists( 'postman_update_log_meta' ) ) {
             );
         } else {
             return $wpdb->insert(
-                $wpdb->prefix . $email_logs->meta_table,
+                $meta_table,
                 array(
                     'log_id' => $log_id,
                     'meta_key' => $meta_key,
@@ -105,12 +109,13 @@ function postman_get_log_meta( $log_id, $key = '' ) {
 
     global $wpdb;
     $email_logs = new PostmanEmailLogs();
+    $meta_table = esc_sql( $wpdb->prefix . $email_logs->meta_table );
 
     if( empty( $key ) ) {
 
         return $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT `meta_key`, `meta_value` FROM {$wpdb->prefix}{$email_logs->meta_table}
+                "SELECT `meta_key`, `meta_value` FROM {$meta_table}
                 WHERE `log_id` = %d",
                 $log_id
             )
@@ -120,7 +125,7 @@ function postman_get_log_meta( $log_id, $key = '' ) {
 
     $result = $wpdb->get_row(
         $wpdb->prepare(
-            "SELECT `meta_value` FROM {$wpdb->prefix}{$email_logs->meta_table}
+            "SELECT `meta_value` FROM {$meta_table}
             WHERE `log_id` = %d && `meta_key` = %s",
             $log_id,
             $key
@@ -144,6 +149,7 @@ function postman_delete_log_meta( $log_id, $meta_key, $meta_value = '' ) {
 
     global $wpdb;
     $email_logs = new PostmanEmailLogs();
+    $meta_table = esc_sql( $wpdb->prefix . $email_logs->meta_table );
 
     $where = array(
         'log_id'    =>  $log_id,
@@ -163,7 +169,7 @@ function postman_delete_log_meta( $log_id, $meta_key, $meta_value = '' ) {
     }
 
     return $wpdb->delete(
-        $wpdb->prefix . $email_logs->meta_table,
+        $meta_table,
         $where,
         $where_format
     );

@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Injector that converts http, https and ftp text URLs to actual links.
  */

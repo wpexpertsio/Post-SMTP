@@ -180,7 +180,7 @@ class PostmanEmailLogController {
                 foreach ( $meta as $header => $line ) {
                     $data[] = is_array( $line[0] ) ? implode( PostmanMessage::EOL, $line[0] ) : $line[0];
                 }
-                $data[] = date( "$date_format $time_format", strtotime( $log->post_date ) );
+                $data[] = wp_date( "$date_format $time_format", strtotime( $log->post_date ) );
                 fputcsv($fp, $data);
             }
 

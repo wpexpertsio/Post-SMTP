@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Provides lookup array of attribute types to HTMLPurifier_AttrDef objects
  */

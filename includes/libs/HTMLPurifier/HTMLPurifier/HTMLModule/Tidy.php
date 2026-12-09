@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Abstract class for a set of proprietary modules that clean up (tidy)
  * poorly written HTML.

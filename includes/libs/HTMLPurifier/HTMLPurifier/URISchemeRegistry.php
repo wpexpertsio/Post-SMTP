@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Registry for retrieving specific URI scheme validator objects.
  */

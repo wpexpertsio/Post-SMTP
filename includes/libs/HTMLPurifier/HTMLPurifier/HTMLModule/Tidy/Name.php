@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Name is deprecated, but allowed in strict doctypes, so only
  */

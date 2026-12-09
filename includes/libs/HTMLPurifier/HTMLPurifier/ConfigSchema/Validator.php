@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Performs validations on HTMLPurifier_ConfigSchema_Interchange
  *

@@ -391,13 +391,13 @@ class PostmanSuggestProSocket {
 		    ),
             array(
                 'logo'        => $images_url . 'logos/wizard-google.png',
-                'title'       => __( 'Google One-Click SMTP', 'post-smtp-pro' ),
-                'description' => __( 'Instantly connect with Google Workspace (Gmail) SMTP by authorizing your Google account.', 'post-smtp-pro' ),
+                'title'       => __( 'Google One-Click SMTP', 'post-smtp' ),
+                'description' => __( 'Instantly connect with Google Workspace (Gmail) SMTP by authorizing your Google account.', 'post-smtp' ),
             ),
             array(
                 'logo'        => $images_url . 'logos/office365.png',
-                'title'       => __( 'Microsoft 365 One-Click SMTP', 'post-smtp-pro' ),
-                'description' => __( 'Instantly connect with your Microsoft 365/ Office 365 account without manually configuring your own app.', 'post-smtp-pro' ),
+                'title'       => __( 'Microsoft 365 One-Click SMTP', 'post-smtp' ),
+                'description' => __( 'Instantly connect with your Microsoft 365/ Office 365 account without manually configuring your own app.', 'post-smtp' ),
             ),
 	    );
         
@@ -406,12 +406,12 @@ class PostmanSuggestProSocket {
             'email-logs-attachment' =>
             array(
                 'logo'          => $images_url . 'logos/email-delivery-log.png',
-                'title'         => __( 'Email Log Attachment', 'post-smtp-pro' ),
-                'description'   => __( 'View and resend any email attachment right from you email log screen to streamline email communication.', 'post-smtp-pro' )
+                'title'         => __( 'Email Log Attachment', 'post-smtp' ),
+                'description'   => __( 'View and resend any email attachment right from you email log screen to streamline email communication.', 'post-smtp' )
             ),
             array(
                 'logo' => $images_url . 'logos/advance-logs-filter.svg',
-                'title' => esc_html__( 'Advance Logs\' Filter', 'post-smtp-pro' ),
+                'title' => esc_html__( 'Advance Logs\' Filter', 'post-smtp' ),
                 'description' => esc_html__( 'Get more advance logs filter with all technical details', 'post-smtp' ),
             ),
             array(
@@ -520,7 +520,7 @@ class PostmanSuggestProSocket {
                                 <div class="post-smtp-p-20 post-smtp-clearfix">
 
                                     <div class="post-smtp-fl post-smtp-deactivated">
-                                        <?php esc_html_e( 'Deactivated' ); ?>
+                                        <?php esc_html_e( 'Deactivated', 'post-smtp' ); ?>
                                     </div>
                                     <div class="post-smtp-fr">
                                     
@@ -571,7 +571,7 @@ class PostmanSuggestProSocket {
                                 <div class="post-smtp-p-20 post-smtp-clearfix">
 
                                     <div class="post-smtp-fl post-smtp-deactivated">
-                                        <?php esc_html_e( 'Deactivated' ); ?>
+                                        <?php esc_html_e( 'Deactivated', 'post-smtp' ); ?>
                                     </div>
                                     <div class="post-smtp-fr">
                                     

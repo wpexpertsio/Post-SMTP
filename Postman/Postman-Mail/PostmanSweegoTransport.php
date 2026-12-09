@@ -44,7 +44,12 @@ class PostmanSweegoTransport extends PostmanAbstractModuleTransport implements P
         return $engine;
     }
     public function getDeliveryDetails() {
-        return sprintf(__('Postman will send mail via the <b>%1$s %2$s</b>.', 'post-smtp'), '🔐', $this->getName());
+        return sprintf(
+            /* translators: 1: lock emoji, 2: mailer name. */
+            __( 'Postman will send mail via the <b>%1$s %2$s</b>.', 'post-smtp' ),
+            '🔐',
+            $this->getName()
+        );
     }
     protected function validateTransportConfiguration() {
         $messages = parent::validateTransportConfiguration();
@@ -68,7 +73,13 @@ class PostmanSweegoTransport extends PostmanAbstractModuleTransport implements P
         $recommendation['logo_url'] = $this->getLogoURL();
         if ($hostData->hostname == self::HOST && $hostData->port == self::PORT) {
             $recommendation['priority'] = self::PRIORITY;
-            $recommendation['message'] = sprintf(__('Postman recommends the %1$s to host %2$s on port %3$d.'), $this->getName(), self::HOST, self::PORT);
+            $recommendation['message'] = sprintf(
+                /* translators: 1: mailer name, 2: hostname, 3: port number. */
+                __( 'Postman recommends the %1$s to host %2$s on port %3$d.', 'post-smtp' ),
+                $this->getName(),
+                self::HOST,
+                self::PORT
+            );
         }
         return $recommendation;
     }

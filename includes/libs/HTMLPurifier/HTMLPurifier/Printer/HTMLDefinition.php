@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 class HTMLPurifier_Printer_HTMLDefinition extends HTMLPurifier_Printer
 {
 

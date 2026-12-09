@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Represents an XHTML 1.1 module, with information on elements, tags
  * and attributes.

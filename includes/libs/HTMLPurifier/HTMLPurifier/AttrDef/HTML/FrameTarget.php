@@ -1,5 +1,7 @@
 <?php
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Special-case enum attribute definition that lazy loads allowed frame targets
  */
