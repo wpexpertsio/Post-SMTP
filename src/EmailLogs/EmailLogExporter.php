@@ -17,6 +17,7 @@ final class EmailLogExporter {
 	 * @param list<object> $rows Raw DB rows.
 	 */
 	public static function to_csv( array $rows ): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory php://temp stream for CSV export.
 		$fp = fopen( 'php://temp', 'r+' );
 		if ( false === $fp ) {
 			return '';
@@ -68,6 +69,7 @@ final class EmailLogExporter {
 
 		rewind( $fp );
 		$csv = stream_get_contents( $fp );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes in-memory php://temp stream.
 		fclose( $fp );
 		return is_string( $csv ) ? $csv : '';
 	}

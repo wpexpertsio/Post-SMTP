@@ -87,7 +87,7 @@ final class NotificationDeliveryService {
 				$settings = new \PSP_MSTeams_Settings();
 				$url      = $settings->webhook_url();
 				if ( empty( $url ) || ! filter_var( $url, FILTER_VALIDATE_URL ) ) {
-					return array( 'valid' => false, 'message' => __( 'Please configure a valid Microsoft Teams Webhook URL.', 'post-smtp-pro' ) );
+					return array( 'valid' => false, 'message' => __( 'Please configure a valid Microsoft Teams Webhook URL.', 'post-smtp' ) );
 				}
 				return array( 'valid' => true, 'message' => '' );
 
@@ -314,7 +314,14 @@ final class NotificationDeliveryService {
 		$code = wp_remote_retrieve_response_code( $result );
 		return 200 === $code
 			? array( 'success' => true, 'message' => __( 'Test notification sent successfully!', 'post-smtp' ) )
-			: array( 'success' => false, 'message' => sprintf( __( 'Slack notification failed (HTTP %d).', 'post-smtp' ), $code ) );
+			: array(
+				'success' => false,
+				'message' => sprintf(
+					/* translators: %d: HTTP response status code. */
+					__( 'Slack notification failed (HTTP %d).', 'post-smtp' ),
+					$code
+				),
+			);
 	}
 
 	/**
@@ -396,7 +403,7 @@ final class NotificationDeliveryService {
 	 */
 	private function testTeams( string $message ): array {
 		if ( ! class_exists( 'PSP_MSTeams_Settings' ) ) {
-			return array( 'success' => false, 'message' => __( 'Microsoft Teams extension is not loaded.', 'post-smtp-pro' ) );
+			return array( 'success' => false, 'message' => __( 'Microsoft Teams extension is not loaded.', 'post-smtp' ) );
 		}
 		$settings = new \PSP_MSTeams_Settings();
 		$url      = $settings->webhook_url();
@@ -438,6 +445,6 @@ final class NotificationDeliveryService {
 		}
 		return 200 === wp_remote_retrieve_response_code( $response )
 			? array( 'success' => true, 'message' => __( 'Test notification sent successfully!', 'post-smtp' ) )
-			: array( 'success' => false, 'message' => __( 'Microsoft Teams notification failed.', 'post-smtp-pro' ) );
+			: array( 'success' => false, 'message' => __( 'Microsoft Teams notification failed.', 'post-smtp' ) );
 	}
 }

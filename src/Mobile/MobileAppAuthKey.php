@@ -39,7 +39,7 @@ final class MobileAppAuthKey {
 		}
 
 		if ( preg_match( '#^https?://#i', $raw ) ) {
-			$query = parse_url( $raw, PHP_URL_QUERY );
+			$query = wp_parse_url( $raw, PHP_URL_QUERY );
 			if ( is_string( $query ) && '' !== $query ) {
 				parse_str( $query, $params );
 				if ( ! empty( $params['authkey'] ) ) {

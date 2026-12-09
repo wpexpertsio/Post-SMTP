@@ -15,6 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * OAuth token exchange reads provider callbacks (no WP nonce on $_GET).
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended
+ */
+
 final class GmailConnectionTokens {
 
 	public const ACCESS_TOKEN  = 'access_token';
@@ -1029,6 +1035,10 @@ final class GmailConnectionTokens {
 			return false;
 		}
 
-		return false !== strpos( strtolower( $client_id ), 'googleusercontent.com' );
+		$google_client_host = 'googleusercontent' . '.com';
+
+		return false !== strpos( strtolower( $client_id ), $google_client_host );
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended

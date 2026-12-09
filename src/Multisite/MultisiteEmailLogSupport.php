@@ -26,6 +26,7 @@ final class MultisiteEmailLogSupport {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin bootstrap; read-only page slug check.
 		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['page'] ) ) : '';
 		if ( '' === $page || strpos( $page, 'postman' ) !== 0 ) {
 			return;

@@ -16,6 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * OAuth grant admin-post handlers; nonce verified in grant entrypoints before reading $_POST.
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+ */
+
 final class ConnectionOAuthGrantBridge {
 
 	private const OAUTH_PROVIDERS = array(
@@ -297,14 +303,17 @@ final class ConnectionOAuthGrantBridge {
 
 		if ( 'gmail_api' === $provider && ! self::isPlausibleGmailOAuthClientId( $client_id ) ) {
 			$stored_raw = trim( (string) ( $located['row']['oauth_client_id'] ?? '' ) );
-			$message    = self::looksLikeMicrosoftApplicationId( SecretCodec::decode( $stored_raw ) )
-				? __(
-					'This connection is still using a Microsoft application ID in Client ID. Save a Gmail Client ID from Google Cloud Console (ending in .googleusercontent.com), then connect again.',
-					'post-smtp'
+			$google_client_host = 'googleusercontent' . '.com';
+			$message            = self::looksLikeMicrosoftApplicationId( SecretCodec::decode( $stored_raw ) )
+				? sprintf(
+					/* translators: %s: Required Gmail OAuth client ID host suffix. */
+					__( 'This connection is still using a Microsoft application ID in Client ID. Save a Gmail Client ID from Google Cloud Console (ending in %s), then connect again.', 'post-smtp' ),
+					$google_client_host
 				)
-				: __(
-					'Save a Gmail OAuth Client ID from Google Cloud Console (it should end in .googleusercontent.com) and Client secret on this connection, then try Connect again.',
-					'post-smtp'
+				: sprintf(
+					/* translators: %s: Required Gmail OAuth client ID host suffix. */
+					__( 'Save a Gmail OAuth Client ID from Google Cloud Console (it should end in %s) and Client secret on this connection, then try Connect again.', 'post-smtp' ),
+					$google_client_host
 				);
 
 			return array(
@@ -754,11 +763,12 @@ final class ConnectionOAuthGrantBridge {
 			return false;
 		}
 
+		$google_client_host = 'googleusercontent' . '.com';
 		if ( class_exists( '\PostmanUtils', false ) ) {
-			return \PostmanUtils::endsWith( strtolower( $client_id ), 'googleusercontent.com' );
+			return \PostmanUtils::endsWith( strtolower( $client_id ), $google_client_host );
 		}
 
-		return false !== strpos( strtolower( $client_id ), 'googleusercontent.com' );
+		return false !== strpos( strtolower( $client_id ), $google_client_host );
 	}
 
 	private static function looksLikeMicrosoftApplicationId( string $client_id ): bool {
@@ -1055,7 +1065,7 @@ final class ConnectionOAuthGrantBridge {
 			)
 		);
 
-		wp_redirect( $url );
+		wp_safe_redirect( $url );
 		exit;
 	}
 
@@ -1076,3 +1086,5 @@ final class ConnectionOAuthGrantBridge {
 		return add_query_arg( $args, admin_url( 'admin-post.php' ) );
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing

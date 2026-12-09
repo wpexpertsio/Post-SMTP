@@ -303,7 +303,9 @@ final class ReactAdminSubmenu {
 			return $submenu_file;
 		}
 
-		if ( ! isset( $_GET['page'] ) || 'postman' !== $_GET['page'] ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Submenu highlight from sanitized query args.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : '';
+		if ( 'postman' !== $page ) {
 			return $submenu_file;
 		}
 
@@ -313,6 +315,8 @@ final class ReactAdminSubmenu {
 		}
 
 		$slug = self::pageSlugForRoute( $route );
+
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		return $slug ? $slug : $submenu_file;
 	}

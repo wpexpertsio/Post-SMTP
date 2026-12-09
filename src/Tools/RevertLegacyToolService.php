@@ -57,6 +57,7 @@ final class RevertLegacyToolService {
 				'acknowledging'          => __( 'Saving…', 'post-smtp' ),
 				'acknowledged_message' => __( 'Thanks — you can reopen this tool anytime from Tools.', 'post-smtp' ),
 				'confirm_ui_only'      => __( 'Switch to legacy admin without restoring credentials?', 'post-smtp' ),
+				/* translators: %s: Backup expiry datetime in UTC. */
 				'backup_until'         => __( 'A full settings backup is available until %s UTC.', 'post-smtp' ),
 			),
 		);

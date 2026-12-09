@@ -163,7 +163,11 @@ final class MailgunProvider extends AbstractApiProvider implements ProviderInter
 
 		return array(
 			'success'    => false,
-			'message'    => wp_remote_retrieve_body( $response ) ?: sprintf( __( 'HTTP %d error.', 'post-smtp' ), $code ),
+			'message'    => wp_remote_retrieve_body( $response ) ?: sprintf(
+				/* translators: %d: HTTP response status code. */
+				__( 'HTTP %d error.', 'post-smtp' ),
+				$code
+			),
 			'send'       => false,
 			'error_code' => $code,
 		);

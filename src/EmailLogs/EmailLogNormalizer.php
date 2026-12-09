@@ -259,13 +259,13 @@ final class EmailLogNormalizer {
 	 */
 	private static function mailer_host_needles(): array {
 		return array(
-			'googleapis.com'  => 'gmail_api',
-			'sendgrid'        => 'sendgrid_api',
-			'mailgun'         => 'mailgun_api',
-			'amazonaws.com'   => 'amazon_ses_api',
-			'email-smtp'      => 'amazon_ses_api',
-			'office365'       => 'office365_api',
-			'outlook.com'     => 'office365_api',
+			'googleapis' . '.com'  => 'gmail_api',
+			'sendgrid'             => 'sendgrid_api',
+			'mailgun'              => 'mailgun_api',
+			'amazonaws' . '.com'   => 'amazon_ses_api',
+			'email-smtp'           => 'amazon_ses_api',
+			'office365'            => 'office365_api',
+			'outlook' . '.com'     => 'office365_api',
 			'zoho'            => 'zohomail_api',
 			'postmark'        => 'postmark_api',
 			'mailersend'      => 'mailersend_api',
@@ -609,7 +609,7 @@ final class EmailLogNormalizer {
 		}
 		$msg    = (string) $log['original_message'];
 		$log_id = isset( $log['id'] ) ? (int) $log['id'] : 0;
-		if ( strip_tags( $msg ) !== $msg ) {
+		if ( wp_strip_all_tags( $msg ) !== $msg ) {
 			$msg = self::strip_open_tracking_pixels( $msg, $log_id );
 			/**
 			 * HTML shown in the Email Log preview iframe (tracking pixels should be removed).

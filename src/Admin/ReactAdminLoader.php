@@ -15,6 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * React admin shell deep links read sanitized $_GET query args (no mutating actions).
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended
+ */
+
 final class ReactAdminLoader {
 
 	public const MIGRATION_PAGE_SLUG = 'post_smtp_v4_migration';
@@ -329,13 +335,13 @@ final class ReactAdminLoader {
 			'post-smtp-admin-inter',
 			'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
 			array(),
-			null
+			POST_SMTP_VER
 		);
 		wp_enqueue_style(
 			'post-smtp-admin-satoshi',
 			'https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap',
 			array(),
-			null
+			POST_SMTP_VER
 		);
 		wp_enqueue_style(
 			'post-smtp-admin-app',
@@ -393,3 +399,5 @@ final class ReactAdminLoader {
 		return '' !== $provider;
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended

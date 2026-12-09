@@ -265,7 +265,7 @@ final class MobileAppService {
 		try {
 			return bin2hex( random_bytes( 16 ) );
 		} catch ( \Exception $e ) {
-			return md5( uniqid( (string) mt_rand(), true ) );
+			return md5( uniqid( (string) wp_rand(), true ) );
 		}
 	}
 

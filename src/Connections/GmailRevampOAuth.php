@@ -15,6 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * Google OAuth redirects use $_GET/$_REQUEST; admin-post grants verify nonces in ConnectionOAuthGrantBridge.
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+ */
+
 final class GmailRevampOAuth {
 
 	/** Connection index to use for post-grant redirect (avoids repeated option reads). */
@@ -88,9 +94,9 @@ final class GmailRevampOAuth {
 		if ( is_string( $pagenow ) && 'options-general.php' === $pagenow ) {
 			$on_options_general = true;
 		} elseif ( isset( $_SERVER['PHP_SELF'] ) ) {
-			$on_options_general = ( false !== strpos( wp_unslash( (string) $_SERVER['PHP_SELF'] ), 'options-general.php' ) );
+			$on_options_general = ( false !== strpos( sanitize_text_field( wp_unslash( (string) $_SERVER['PHP_SELF'] ) ), 'options-general.php' ) );
 		} elseif ( isset( $_SERVER['REQUEST_URI'] ) ) {
-			$on_options_general = ( false !== strpos( wp_unslash( (string) $_SERVER['REQUEST_URI'] ), 'options-general.php' ) );
+			$on_options_general = ( false !== strpos( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_URI'] ) ), 'options-general.php' ) );
 		}
 
 		if ( ! $on_options_general ) {
@@ -249,7 +255,8 @@ final class GmailRevampOAuth {
 			return false;
 		}
 
-		if ( ! isset( $_GET['code'] ) || '' === (string) $_GET['code'] ) {
+		$auth_code = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['code'] ) ) : '';
+		if ( '' === $auth_code ) {
 			return false;
 		}
 
@@ -423,7 +430,7 @@ final class GmailRevampOAuth {
 	}
 
 	private static function looksLikeGoogleOAuthScopeParam(): bool {
-		$scope = isset( $_GET['scope'] ) ? wp_unslash( (string) $_GET['scope'] ) : '';
+		$scope = isset( $_GET['scope'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['scope'] ) ) : '';
 		if ( '' === $scope ) {
 			return false;
 		}
@@ -642,6 +649,7 @@ final class GmailRevampOAuth {
 	 */
 	public static function redirectAfterManualGrant( bool $success, string $message ): void {
 		if ( ! defined( 'POST_SMTP_GMAIL_GRANT_HANDLED' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Grant idempotency flag.
 			define( 'POST_SMTP_GMAIL_GRANT_HANDLED', true );
 		}
 
@@ -707,10 +715,7 @@ final class GmailRevampOAuth {
 			OAuthAdminReturnContext::clearForCurrentUser( max( 0, (int) $connection_id ) );
 		}
 
-		$redirected = wp_safe_redirect( $redirect_target );
-		if ( ! $redirected ) {
-			wp_redirect( $redirect_target );
-		}
+		wp_safe_redirect( $redirect_target );
 		exit;
 	}
 
@@ -1001,10 +1006,6 @@ final class GmailRevampOAuth {
 		return false;
 	}
 
-	private static function oauthAdminMessage( string $text ): string {
-		return did_action( 'init' ) ? __( $text, 'post-smtp' ) : $text;
-	}
-
 	private static function verifyOneClickReturnNonce(): bool {
 		$nonce = self::oneClickRequestValue( '_wpnonce' );
 		if ( '' === $nonce ) {
@@ -1046,6 +1047,7 @@ final class GmailRevampOAuth {
 	 * @param 'legacy'|'revamp' $mode
 	 */
 	private static function abortOneClickReturnWithoutTokens( string $mode ): void {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- One-click idempotency flag.
 		define( 'POST_SMTP_GMAIL_ONECLICK_HANDLED', true );
 
 		$target = 'legacy' === $mode
@@ -1070,7 +1072,7 @@ final class GmailRevampOAuth {
 		}
 
 		if ( ! current_user_can( 'manage_options' ) && ! self::currentUserCanCompleteGmailOAuth() ) {
-			wp_die( esc_html( self::oauthAdminMessage( 'You do not have sufficient permissions to access this page.' ) ) );
+			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'post-smtp' ) );
 		}
 
 		$mode = self::resolveOneClickReturnMode();
@@ -1079,6 +1081,7 @@ final class GmailRevampOAuth {
 			self::abortOneClickReturnWithoutTokens( $mode );
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- One-click idempotency flag.
 		define( 'POST_SMTP_GMAIL_ONECLICK_HANDLED', true );
 		if ( 'revamp' === $mode ) {
 			self::prepareOneClickGrantContext();
@@ -1087,7 +1090,7 @@ final class GmailRevampOAuth {
 		if ( '' !== self::oneClickRequestValue( 'error' ) ) {
 			$msg = self::oneClickRequestValue( 'msg' );
 			if ( '' === $msg ) {
-				$msg = self::oauthAdminMessage( 'Gmail authorization failed.' );
+				$msg = __( 'Gmail authorization failed.', 'post-smtp' );
 			}
 			if ( 'legacy' === $mode ) {
 				self::redirectAfterLegacyOneClickGrant( false, $msg );
@@ -1329,6 +1332,7 @@ final class GmailRevampOAuth {
 
 	public static function redirectAfterOneClickGrant( bool $success, string $message ): void {
 		if ( ! defined( 'POST_SMTP_GMAIL_GRANT_HANDLED' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Grant idempotency flag.
 			define( 'POST_SMTP_GMAIL_GRANT_HANDLED', true );
 		}
 
@@ -1816,3 +1820,5 @@ final class GmailRevampOAuth {
 		do_action( 'post_smtp_gmail_configure_one_click_toggle_attempt', $payload );
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing

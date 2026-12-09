@@ -14,6 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * Debug trace reads admin $_GET after manage_options check.
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended
+ */
+
 final class OAuthAdminReturnTrace {
 
 	private const TRANSIENT_KEY = 'post_smtp_oauth_return_trace';
@@ -105,10 +111,10 @@ final class OAuthAdminReturnTrace {
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
 
-		$back = esc_url( remove_query_arg( 'ps-oauth-trace' ) );
+		$back = remove_query_arg( 'ps-oauth-trace' );
 		echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Post SMTP OAuth return trace</title>';
 		echo '<style>body{font-family:system-ui,sans-serif;margin:1.5rem;max-width:960px}pre{background:#f4f4f5;padding:1rem;overflow:auto;font-size:12px;line-height:1.45}a{color:#2271b1}</style></head><body>';
-		echo '<p><a href="' . $back . '">&larr; Back to Post SMTP</a></p>';
+		echo '<p><a href="' . esc_url( $back ) . '">&larr; Back to Post SMTP</a></p>';
 		echo '<h1>OAuth return trace</h1>';
 		echo '<p>Enable with <code>define( \'POST_SMTP_OAUTH_RETURN_DEBUG\', true );</code> in wp-config.php. Events expire after ' . (int) ( self::TTL / MINUTE_IN_SECONDS ) . ' minutes.</p>';
 		if ( empty( $bucket ) ) {
@@ -160,12 +166,12 @@ final class OAuthAdminReturnTrace {
 			return;
 		}
 
-		$trace_url = esc_url( add_query_arg( 'ps-oauth-trace', '1', admin_url( 'admin.php?page=postman' ) ) );
+		$trace_url = add_query_arg( 'ps-oauth-trace', '1', admin_url( 'admin.php?page=postman' ) );
 		echo '<div class="notice notice-info"><p><strong>Post SMTP OAuth trace</strong> ';
 		if ( '' !== $target ) {
 			echo 'Last redirect: <code>' . esc_html( $target ) . '</code>. ';
 		}
-		echo '<a href="' . $trace_url . '">View full trace</a></p></div>';
+		echo '<a href="' . esc_url( $trace_url ) . '">View full trace</a></p></div>';
 	}
 
 	/**
@@ -189,3 +195,5 @@ final class OAuthAdminReturnTrace {
 		return $out;
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended

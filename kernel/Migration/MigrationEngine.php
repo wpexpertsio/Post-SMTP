@@ -9,6 +9,10 @@
  * @version 1.0.0
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 	/**
 	 * Class PostmanFallbackMigration
@@ -107,25 +111,28 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 			$security               = wp_create_nonce( 'ps-migrate-fallback-db' );
 			$migration_url          = admin_url( 'admin.php?page=postman' ) . '&security=' . $security . '&action=ps-migrate-logs';
 			$this->migrating        = get_option( 'ps_migrate_fallback' );
-			$current_page           = isset( $_GET['page'] ) ? $_GET['page'] : '';
+			// Admin notice context only; forms below use nonces.
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended
+			$current_page           = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 			$new_logging            = get_option( 'postman_db_version' );
 			$dismissible            = ( ! $this->has_migrated() && ! $this->migrating ) ? 'is-dismissible' : '';
 			$revert_url             = admin_url( 'admin.php?page=postman_email_log' ) . '&security=' . $security . '&action=ps-revert-migration';
 			$deleted_email_settings = $this->get_expiring_option( 'deleted_email_settings' );
 
-			if ( isset( $_GET['fallback_update'] ) && $_GET['fallback_update'] == 'success' ) {
+			if ( isset( $_GET['fallback_update'] ) && 'success' === sanitize_text_field( wp_unslash( $_GET['fallback_update'] ) ) ) {
 				?>
 			<div class="notice notice-success is-dismissible">
-				<p><?php _e( 'Fallback support has been updated successfully!', 'post-smtp' ); ?></p>
+				<p><?php esc_html_e( 'Fallback support has been updated successfully!', 'post-smtp' ); ?></p>
 			</div>
 				<?php
 			}
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			?>
 		<div class="notice ps-db-update-notice <?php echo esc_attr( $dismissible ); ?>" style="border: 1px solid #2271b1; border-left-width: 4px;">
 			<input type="hidden" value="<?php echo esc_attr( $security ); ?>" class="ps-security">
-			<p><b><?php _e( 'Post SMTP database update required', 'post-smtp' ); ?></b></p>
+			<p><b><?php esc_html_e( 'Post SMTP database update required', 'post-smtp' ); ?></b></p>
 			<?php if ( Postman_Connection_Resolver::is_legacy_mode() && $deleted_email_settings === false ) : ?>
-				<p><?php echo _e( 'Additional Socket support will be now available in our fallback module.', 'post-smtp' ); ?></p>
+				<p><?php esc_html_e( 'Additional Socket support will be now available in our fallback module.', 'post-smtp' ); ?></p>
 				<?php 
 				// Check if Pro version meets requirements
 				$can_update_fallback = $this->can_update_fallback();
@@ -133,18 +140,18 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				?>
 				<?php if ( !$can_update_fallback && $pro_version_error ) : ?>
 					<div class="notice notice-error inline" style="margin: 10px 0; padding: 10px;">
-						<p><strong><?php _e( 'Fallback Update Blocked:', 'post-smtp' ); ?></strong> <?php echo esc_html( $pro_version_error ); ?></p>
+						<p><strong><?php esc_html_e( 'Fallback Update Blocked:', 'post-smtp' ); ?></strong> <?php echo esc_html( $pro_version_error ); ?></p>
 					</div>
 				<?php endif; ?>
 				<form method="post" class="fallback_migration_form" style="" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="ps_fallback_update_action">
 					<input type="hidden" name="security" value="<?php echo esc_attr( $security ); ?>">
 					<button type="submit" class="button button-primary" <?php echo $can_update_fallback ? '' : 'disabled'; ?>>
-						<?php _e( 'Update for Fallback Support', 'post-smtp' ); ?>
+						<?php esc_html_e( 'Update for Fallback Support', 'post-smtp' ); ?>
 					</button>
 					<?php if ( !$can_update_fallback ) : ?>
 						<p class="description" style="margin-top: 5px; color: #d63638;">
-							<?php _e( 'Please update Post SMTP Pro to version 1.6.0 or higher to enable fallback support.', 'post-smtp' ); ?>
+							<?php esc_html_e( 'Please update Post SMTP Pro to version 1.6.0 or higher to enable fallback support.', 'post-smtp' ); ?>
 						</p>
 					<?php endif; ?>
 				</form>
@@ -198,7 +205,11 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 */
 		public function dismiss_update_notice() {
 
-			if ( isset( $_POST['action'] ) && $_POST['action'] == 'ps-db-update-notice-dismiss' && wp_verify_nonce( $_POST['security'], 'ps-migrate-logs' ) ) {
+			if (
+				isset( $_POST['action'], $_POST['security'] )
+				&& 'ps-db-update-notice-dismiss' === sanitize_text_field( wp_unslash( $_POST['action'] ) )
+				&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['security'] ) ), 'ps-migrate-logs' )
+			) {
 
 				set_transient( 'ps_dismiss_update_notice', 1, WEEK_IN_SECONDS );
 
@@ -213,17 +224,23 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 */
 		public function handle_fallback_update() {
 			// Check security nonce
-			if ( ! isset( $_POST['security'] ) || ! wp_verify_nonce( $_POST['security'], 'ps-migrate-fallback-db' ) ) {
-				wp_die( 'Security check failed.' );
+			if (
+				! isset( $_POST['security'] )
+				|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['security'] ) ), 'ps-migrate-fallback-db' )
+			) {
+				wp_die( esc_html__( 'Security check failed.', 'post-smtp' ) );
 			}
 
 			// Check Pro version requirements before proceeding
 			if ( ! $this->can_update_fallback() ) {
 				$error_message = $this->get_pro_version_error();
-				wp_die( 
-					sprintf( 
-						__( 'Fallback update blocked: %s', 'post-smtp' ), 
-						$error_message ?: __( 'Pro version requirements not met.', 'post-smtp' )
+				wp_die(
+					esc_html(
+						sprintf(
+							/* translators: %s: Error detail from Pro version check. */
+							__( 'Fallback update blocked: %s', 'post-smtp' ),
+							$error_message ?: __( 'Pro version requirements not met.', 'post-smtp' )
+						)
 					)
 				);
 			}
@@ -242,7 +259,7 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				\PostSMTP\Rollout\CohortResolver::markMigrated();
 			}
 
-			wp_redirect( admin_url( 'admin.php?page=postman&fallback_update=success' ) );
+			wp_safe_redirect( admin_url( 'admin.php?page=postman&fallback_update=success' ) );
 
 			exit;
 		}
@@ -1671,8 +1688,11 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 */
 		public function restore_email_settings() {
 
-			if ( ! isset( $_POST['security'] ) || ! wp_verify_nonce( $_POST['security'], 'ps-migrate-fallback-db' ) ) {
-				wp_die( 'Security check failed.' );
+			if (
+				! isset( $_POST['security'] )
+				|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['security'] ) ), 'ps-migrate-fallback-db' )
+			) {
+				wp_die( esc_html__( 'Security check failed.', 'post-smtp' ) );
 			}
 
 			$deleted_email_settings = $this->get_expiring_option( 'deleted_email_settings' );
@@ -1783,7 +1803,8 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 
 			if ( version_compare( $current_version, $required_version, '<' ) ) {
 				return sprintf(
-					__( 'Post SMTP Pro version %s detected. Version %s or higher is required for fallback support.', 'post-smtp' ),
+					/* translators: 1: Detected Post SMTP Pro version. 2: Minimum required Pro version. */
+					__( 'Post SMTP Pro version %1$s detected. Version %2$s or higher is required for fallback support.', 'post-smtp' ),
 					$current_version,
 					$required_version
 				);

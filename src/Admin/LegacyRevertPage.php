@@ -50,9 +50,11 @@ final class LegacyRevertPage {
 			return;
 		}
 
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Redirect flash query args only.
+
 		$status = ( new ConnectionMigrator() )->rollbackStatus();
 
-		if ( isset( $_GET['reverted'] ) && '1' === $_GET['reverted'] ) {
+		if ( isset( $_GET['reverted'] ) && '1' === sanitize_text_field( wp_unslash( (string) $_GET['reverted'] ) ) ) {
 			$message = isset( $_GET['message'] ) ? sanitize_text_field( wp_unslash( $_GET['message'] ) ) : '';
 			printf(
 				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
@@ -63,8 +65,11 @@ final class LegacyRevertPage {
 				esc_url( admin_url( 'admin.php?page=postman' ) ),
 				esc_html__( 'Open Post SMTP dashboard', 'post-smtp' )
 			);
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			return;
 		}
+
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( CohortResolver::current() !== CohortResolver::COHORT_MIGRATED ) {
 			echo '<div class="wrap"><h1>' . esc_html__( 'Revert to Legacy', 'post-smtp' ) . '</h1>';

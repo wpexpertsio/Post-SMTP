@@ -341,8 +341,14 @@ final class EmailLogService {
 	 */
 	private function get_facets(): array {
 		global $wpdb;
-		$table = $wpdb->prefix . 'post_smtp_logs';
-		$uris  = $wpdb->get_col( "SELECT DISTINCT transport_uri FROM {$table} WHERE transport_uri != '' LIMIT 50" );
+		$table = esc_sql( $wpdb->prefix . 'post_smtp_logs' );
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
+		$uris  = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT transport_uri FROM `{$table}` WHERE transport_uri != %s LIMIT 50",
+				''
+			)
+		);
 		$mailers = array();
 		foreach ( $uris as $uri ) {
 			$value = sanitize_text_field( (string) $uri );
@@ -357,7 +363,13 @@ final class EmailLogService {
 
 		$forms = array();
 		if ( $this->has_event_type_column() ) {
-			$forms = $wpdb->get_col( "SELECT DISTINCT event_type FROM {$table} WHERE event_type != '' LIMIT 50" );
+			// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
+			$forms = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT DISTINCT event_type FROM `{$table}` WHERE event_type != %s LIMIT 50",
+					''
+				)
+			);
 		}
 
 		$sources = EmailLogAdvanceSourceQuery::isEnabled()
@@ -470,13 +482,15 @@ final class EmailLogService {
 		}
 
 		global $wpdb;
-		$table        = ( new \Post_SMTP_RAT_DB() )->get_table_name();
+		$table        = esc_sql( ( new \Post_SMTP_RAT_DB() )->get_table_name() );
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders only.
-		$query   = $wpdb->prepare(
-			"SELECT email_id, event_type FROM {$table} WHERE event_type = 'open-email' AND email_id IN ({$placeholders})",
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Dynamic IN list via spread.
+		$query = $wpdb->prepare(
+			"SELECT email_id, event_type FROM `{$table}` WHERE event_type = %s AND email_id IN ({$placeholders})",
+			'open-email',
 			...$ids
 		);
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Table from RAT DB class.
 		$matches = $wpdb->get_results( $query, OBJECT_K );
 		if ( empty( $matches ) ) {
 			return $rows;
@@ -512,8 +526,9 @@ final class EmailLogService {
 			return self::$has_event_type_column;
 		}
 		global $wpdb;
-		$table                         = $wpdb->prefix . 'post_smtp_logs';
-		$column                        = $wpdb->get_results( "SHOW COLUMNS FROM `{$table}` LIKE 'event_type'" );
+		$table = esc_sql( $wpdb->prefix . 'post_smtp_logs' );
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
+		$column = $wpdb->get_results( "SHOW COLUMNS FROM `{$table}` LIKE 'event_type'" );
 		self::$has_event_type_column = ! empty( $column );
 		return self::$has_event_type_column;
 	}

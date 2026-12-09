@@ -66,7 +66,8 @@ final class EmailLogAdvanceSourceQuery {
 		}
 
 		global $wpdb;
-		$meta_table = $wpdb->prefix . 'post_smtp_logmeta';
+		$meta_table = esc_sql( $wpdb->prefix . 'post_smtp_logmeta' );
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name from $wpdb->prefix.
 		$rows       = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT meta_value AS source, COUNT(*) AS count

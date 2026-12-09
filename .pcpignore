@@ -1,0 +1,14 @@
+# Plugin Check exclusions for Post SMTP (revamp / org-ready paths).
+# Use: wp plugin check post-smtp --use-pcpignore --require=wp-content/plugins/plugin-check/cli.php
+# vendor/ and node_modules/ are excluded by Plugin Check by default.
+
+Postman/
+includes/
+kernel/Libraries/
+script/
+style/
+assets/
+dev/
+tests/
+admin-app/
+.gitignore

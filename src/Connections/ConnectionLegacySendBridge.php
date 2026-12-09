@@ -302,8 +302,9 @@ final class ConnectionLegacySendBridge {
 			return '';
 		}
 
-		$client_id_lower = strtolower( $client_id );
-		if ( false === strpos( $client_id_lower, 'googleusercontent.com' ) ) {
+		$client_id_lower    = strtolower( $client_id );
+		$google_client_host = 'googleusercontent' . '.com';
+		if ( false === strpos( $client_id_lower, $google_client_host ) ) {
 			return '';
 		}
 

@@ -11,6 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * Provider OAuth return URLs use $_GET parameters without WordPress nonces.
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+ */
+
 final class ConnectionOAuthReturnBridge {
 
 	public static function init(): void {
@@ -203,7 +209,8 @@ final class ConnectionOAuthReturnBridge {
 			return;
 		}
 
-		if ( isset( $_GET['ps-route'] ) && '' !== (string) $_GET['ps-route'] ) {
+		$ps_route = isset( $_GET['ps-route'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['ps-route'] ) ) : '';
+		if ( '' !== $ps_route ) {
 			return;
 		}
 
@@ -261,7 +268,8 @@ final class ConnectionOAuthReturnBridge {
 	}
 
 	private static function shouldProcessGmailReturn(): bool {
-		if ( ! isset( $_GET['code'] ) || '' === (string) $_GET['code'] ) {
+		$auth_code = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['code'] ) ) : '';
+		if ( '' === $auth_code ) {
 			return false;
 		}
 
@@ -300,7 +308,7 @@ final class ConnectionOAuthReturnBridge {
 	}
 
 	private static function looksLikeGoogleOAuthScope(): bool {
-		$scope = isset( $_GET['scope'] ) ? wp_unslash( (string) $_GET['scope'] ) : '';
+		$scope = isset( $_GET['scope'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['scope'] ) ) : '';
 		if ( '' === $scope ) {
 			return false;
 		}
@@ -357,3 +365,5 @@ final class ConnectionOAuthReturnBridge {
 		\PostSMTP\Pro\Connections\Office365RevampOAuth::processEntraCallback();
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing

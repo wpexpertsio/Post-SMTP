@@ -11,6 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * Grant-start superglobals; OAuth admin handlers verify capability and nonce before acting.
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+ */
+
 final class OAuthAdminReturnContext {
 
 	public const ROUTE_SETUP_WIZARD = 'setup-wizard';
@@ -106,7 +112,9 @@ final class OAuthAdminReturnContext {
 	 * `ps_return_route` from the current grant-start request (admin-post / ajax).
 	 */
 	private static function isGrantRequestFromSetupWizardReferer(): bool {
-		$ref = isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( (string) $_SERVER['HTTP_REFERER'] ) : '';
+		$ref = isset( $_SERVER['HTTP_REFERER'] )
+			? sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_REFERER'] ) )
+			: '';
 		$ref = is_string( $ref ) ? $ref : '';
 		if ( '' === $ref ) {
 			return false;
@@ -361,3 +369,5 @@ final class OAuthAdminReturnContext {
 		}
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing

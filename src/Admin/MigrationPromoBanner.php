@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Banner visibility only.
+
 final class MigrationPromoBanner {
 
 	public static function shouldShow(): bool {
@@ -225,3 +227,5 @@ final class MigrationPromoBanner {
 		<?php
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended

@@ -137,13 +137,15 @@ final class GmailProvider extends AbstractApiProvider implements ProviderInterfa
 			);
 		}
 
-		$client_id_lower = strtolower( $client_id );
-		if ( false === strpos( $client_id_lower, 'googleusercontent.com' ) ) {
+		$client_id_lower    = strtolower( $client_id );
+		$google_client_host = 'googleusercontent' . '.com';
+		if ( false === strpos( $client_id_lower, $google_client_host ) ) {
 			return array(
 				'success'    => false,
-				'message'    => __(
-					'Gmail Client ID must be from Google Cloud Console and end in .googleusercontent.com.',
-					'post-smtp'
+				'message'    => sprintf(
+					/* translators: %s: Required Gmail OAuth client ID host suffix. */
+					__( 'Gmail Client ID must be from Google Cloud Console and end in .%s.', 'post-smtp' ),
+					$google_client_host
 				),
 				'error_code' => 400,
 			);

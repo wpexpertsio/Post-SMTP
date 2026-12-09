@@ -96,7 +96,7 @@ final class EmailLogAttachmentResolver {
 		}
 
 		global $wpdb;
-		$meta_table = $wpdb->prefix . 'post_smtp_logmeta';
+		$meta_table   = esc_sql( $wpdb->prefix . 'post_smtp_logmeta' );
 		$placeholders = implode( ',', array_fill( 0, count( $log_ids ), '%d' ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
@@ -106,6 +106,7 @@ final class EmailLogAttachmentResolver {
 			...$log_ids
 		);
 
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Table name from $wpdb->prefix.
 		$rows = $wpdb->get_results( $sql );
 		$out  = array_fill_keys( $log_ids, false );
 		if ( ! is_array( $rows ) ) {

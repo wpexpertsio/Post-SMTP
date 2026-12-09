@@ -13,6 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * Admin routing guards read $_GET['page'] for logged-in admins (capability checked first).
+ *
+ * phpcs:disable WordPress.Security.NonceVerification.Recommended
+ */
+
 final class AdminExperienceGuard {
 
 	public static function init(): void {
@@ -127,3 +133,5 @@ final class AdminExperienceGuard {
 		);
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended

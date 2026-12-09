@@ -49,6 +49,7 @@ final class FailureNotificationBridge {
 		}
 
 		$message  = __( 'You getting this message because an error detected while delivered your email.', 'post-smtp' );
+		/* translators: %1$s: Site URL. */
 		$message .= "\r\n" . sprintf( __( 'For the domain: %1$s', 'post-smtp' ), get_bloginfo( 'url' ) );
 		$message .= "\r\n" . __( 'The log to paste when you open a support issue:', 'post-smtp' ) . "\r\n";
 		$message .= $error_message;

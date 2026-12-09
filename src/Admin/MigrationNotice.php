@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Admin notice display only.
+
 final class MigrationNotice {
 
 	public static function init(): void {
@@ -27,3 +29,5 @@ final class MigrationNotice {
 		MigrationPromoBanner::renderAdminNotice();
 	}
 }
+
+// phpcs:enable WordPress.Security.NonceVerification.Recommended

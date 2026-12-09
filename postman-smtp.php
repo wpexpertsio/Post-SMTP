@@ -22,6 +22,7 @@ if ( is_readable( $ps_gmail_oneclick_guard ) ) {
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  * Requires PHP: 7.1
+ * Requires at least: 5.9
  */
 
 /*
@@ -43,6 +44,7 @@ if ( is_readable( $ps_gmail_oneclick_guard ) ) {
  * @since 2.1.1
  * @version 1.0
  */
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- Freemius SDK boilerplate and legacy global API.
 if ( ! function_exists( 'ps_fs' ) ) {
     // Create a helper function for easy SDK access.
     function ps_fs() {
@@ -50,7 +52,7 @@ if ( ! function_exists( 'ps_fs' ) ) {
 
         if ( ! isset( $ps_fs ) ) {
             // Include Freemius SDK.
-            require_once dirname(__FILE__) . '/freemius/start.php';
+            require_once dirname( __FILE__ ) . '/vendor/freemius/start.php';
 
             $ps_fs = fs_dynamic_init( array(
                 'id'                  => '10461',
@@ -108,6 +110,7 @@ ps_fs()->add_filter( 'plugin_icon' , 'ps_fs_custom_icon' );
 /**
  * DO some check and Start Postman
  */
+// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals
 
 define( 'POST_SMTP_BASE', __FILE__ );
 define( 'POST_SMTP_PATH', __DIR__ );
@@ -222,14 +225,18 @@ function post_smtp_plugin_admin_notice_version() {
 				</div>';
 
 	if ( isset( $_GET['activate'] ) ) {
-		unset( $_GET['activate'] ); }
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Clears activate flag after deactivate flow.
+		unset( $_GET['activate'] );
+	}
 }
 
 function post_smtp_plugin_admin_notice() {
 		echo '<div class="error"><p><strong>Post SMTP</strong> plugin is a fork (twin brother) of the original Postman SMTP, you must disable Postman SMTP to use this plugin.</p></div>';
 
 	if ( isset( $_GET['activate'] ) ) {
-		unset( $_GET['activate'] ); }
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Clears activate flag after deactivate flow.
+		unset( $_GET['activate'] );
+	}
 }
 
 /**
@@ -264,10 +271,10 @@ function post_smtp_general_scripts( $hook ) {
 		return;
 	}
     $localize = include( POST_SMTP_PATH . '/Postman/Localize.php' );
-    wp_register_script( 'post-smtp-localize', POST_SMTP_URL . '/script/localize.js', [], false );
+    wp_register_script( 'post-smtp-localize', POST_SMTP_URL . '/script/localize.js', array(), POST_SMTP_VER, true );
     wp_localize_script( 'post-smtp-localize', 'post_smtp_localize', $localize );
     wp_enqueue_script( 'post-smtp-localize' );
-    wp_enqueue_script( 'post-smtp-hooks', POST_SMTP_URL . '/script/post-smtp-hooks.js', [], false );
+    wp_enqueue_script( 'post-smtp-hooks', POST_SMTP_URL . '/script/post-smtp-hooks.js', array(), POST_SMTP_VER, true );
 	// Add admin bar notification for Log Only or No Action delivery modes (only one message at a time)
 	add_action( 'admin_bar_menu', array( 'PostmanViewController', 'addDeliveryModeAdminBarNotice' ), 100 );
 }

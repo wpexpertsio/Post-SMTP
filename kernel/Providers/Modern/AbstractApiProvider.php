@@ -50,6 +50,7 @@ abstract class AbstractApiProvider {
 		}
 
 		$body_text = wp_remote_retrieve_body( $response );
+		/* translators: %d: HTTP response status code. */
 		$message   = $body_text ?: sprintf( __( 'HTTP %d error.', 'post-smtp' ), $code );
 		$parsed    = json_decode( (string) $body_text, true );
 		if ( is_array( $parsed ) && ! empty( $parsed['errors'] ) && is_array( $parsed['errors'] ) ) {

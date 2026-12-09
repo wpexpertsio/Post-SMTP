@@ -85,8 +85,13 @@ final class TestEmailMessageBuilder {
 
 		$plugin_data = apply_filters( 'postman_get_plugin_metadata', null );
 		$version     = is_array( $plugin_data ) && isset( $plugin_data['version'] ) ? $plugin_data['version'] : ( defined( 'POST_SMTP_VER' ) ? POST_SMTP_VER : '5.0.0' );
-		$sent_by     = sprintf( _x( 'Sent by Postman %s', 'Test Email Tagline', 'post-smtp' ), $version );
-		$sent_line   = $sent_by . ' - https://wordpress.org/plugins/post-smtp/';
+		$sent_by   = sprintf(
+			/* translators: %s: Post SMTP plugin version. */
+			_x( 'Sent by Postman %s', 'Test Email Tagline', 'post-smtp' ),
+			$version
+		);
+		// phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- Plugin listing URL in test email footer text.
+		$sent_line = $sent_by . ' - https://wordpress.org/plugins/post-smtp/';
 
 		$rendered = self::renderTemplate(
 			self::TEMPLATE_PLAIN,
