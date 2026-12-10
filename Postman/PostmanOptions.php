@@ -494,7 +494,9 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 				// Check if it looks like another base64 string (only base64 chars and length multiple of 4)
 				if ( preg_match( '/^[A-Za-z0-9\/\r\n+]*={0,2}$/', $decoded ) && strlen( $decoded ) % 4 === 0 ) {
 					$double_decoded = base64_decode( $decoded, true );
-					if ( $double_decoded !== false ) {
+					// Many real passwords and API keys also look like base64 (e.g. a 32-character hex key): decoding
+					// them again gives binary data. Only a printable result is a password that was encoded twice.
+					if ( $double_decoded !== false && self::isPrintableText( $double_decoded ) ) {
 						return $double_decoded;
 					}
 				}
@@ -503,6 +505,20 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 			}
 
 			return null;
+		}
+
+		/**
+		 * Whether a decoded value is plain text (valid UTF-8, no control characters), as a password typed in a form is.
+		 *
+		 * @param string $value Decoded value.
+		 * @return bool
+		 */
+		private static function isPrintableText( $value ) {
+			// preg_match() with the u modifier fails on invalid UTF-8 (no mbstring needed).
+			if ( '' === $value || 1 !== preg_match( '//u', $value ) ) {
+				return false;
+			}
+			return ! preg_match( '/[\x00-\x1F\x7F]/', $value );
 		}
 
 
