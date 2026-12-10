@@ -75,11 +75,29 @@ class PostmanWelcomeController {
 			}
 		</style>
 		<div class="wrap about-wrap">
-			<h1><?php printf( esc_html__( 'Welcome to Post SMTP %s', 'post-smtp' ), $this->version ); ?></h1>
-			<div class="about-text"><?php printf( esc_html__( 'Thank you for updating! Post SMTP %s is bundled up and ready to take your SMTP needs to the next level!', 'post-smtp' ), $this->version ); ?><br>
-				<?php printf( '<strong>%s</strong>','Post SMTP support every SMTP service: Gmail/G-suite, SendGrid, Mandrill, Office365, and more...' ); ?>
+			<h1><?php
+			printf(
+				/* translators: %s: plugin version number. */
+				esc_html__( 'Welcome to Post SMTP %s', 'post-smtp' ),
+				esc_html( $this->version )
+			);
+			?></h1>
+			<div class="about-text"><?php
+			printf(
+				/* translators: %s: plugin version number. */
+				esc_html__( 'Thank you for updating! Post SMTP %s is bundled up and ready to take your SMTP needs to the next level!', 'post-smtp' ),
+				esc_html( $this->version )
+			);
+			?><br>
+				<strong><?php esc_html_e( 'Post SMTP support every SMTP service: Gmail/G-suite, SendGrid, Mandrill, Office365, and more...', 'post-smtp' ); ?></strong>
 			</div>
-			<div class="post-badge"><?php printf( esc_html__( 'Version %s', 'post-smtp' ), $this->version ); ?></div>
+			<div class="post-badge"><?php
+			printf(
+				/* translators: %s: plugin version number. */
+				esc_html__( 'Version %s', 'post-smtp' ),
+				esc_html( $this->version )
+			);
+			?></div>
 
 			<h2 class="nav-tab-wrapper">
 				<a class="nav-tab nav-tab-active" href="<?php echo esc_url( admin_url( add_query_arg( array( 'page' => 'post-about' ), 'index.php' ) ) ); ?>">
@@ -173,9 +191,27 @@ class PostmanWelcomeController {
 			}			
 		</style>
 		<div class="wrap about-wrap">
-			<h1><?php printf( esc_html__( 'Welcome to Post SMTP %s', 'post-smtp' ), $this->version ); ?></h1>
-			<div class="about-text"><?php printf( esc_html__( 'Thank you for updating! bbPress %s is waxed, polished, and ready for you to take it for a lap or two around the block!', 'post-smtp' ), $this->version ); ?></div>
-			<div class="post-badge"><?php printf( esc_html__( 'Version %s', 'post-smtp' ), $this->version ); ?></div>
+			<h1><?php
+			printf(
+				/* translators: %s: plugin version number. */
+				esc_html__( 'Welcome to Post SMTP %s', 'post-smtp' ),
+				esc_html( $this->version )
+			);
+			?></h1>
+			<div class="about-text"><?php
+			printf(
+				/* translators: %s: plugin version number. */
+				esc_html__( 'Thank you for updating! Post SMTP %s is waxed, polished, and ready for you to take it for a lap or two around the block!', 'post-smtp' ),
+				esc_html( $this->version )
+			);
+			?></div>
+			<div class="post-badge"><?php
+			printf(
+				/* translators: %s: plugin version number. */
+				esc_html__( 'Version %s', 'post-smtp' ),
+				esc_html( $this->version )
+			);
+			?></div>
 
 			<h2 class="nav-tab-wrapper">
 				<a href="<?php echo esc_url( admin_url( add_query_arg( array( 'page' => 'post-about' ), 'index.php' ) ) ); ?>" class="nav-tab">

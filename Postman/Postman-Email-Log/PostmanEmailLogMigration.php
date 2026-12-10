@@ -753,7 +753,7 @@ class PostmanEmailLogsMigration {
             $logging = fopen( $this->logging_file, 'a' );
             if( $logging ) {
 
-                fwrite( $logging, '[' . date( 'd-m-Y h:i:s' ) . '] ->' . $message . PHP_EOL );
+                fwrite( $logging, '[' . wp_date( 'd-m-Y h:i:s' ) . '] ->' . $message . PHP_EOL );
                 fclose( $logging );
 
             }

@@ -145,6 +145,7 @@ class PostmanEmailitTransport extends PostmanAbstractModuleTransport implements 
         printf(
             '<p id="wizard_emailit_auth_help">%s</p>',
             sprintf(
+                /* translators: 1: signup URL, 2: vendor name, 3: API key URL. */
                 __(
                     'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">your API key</a> and endpoint below.',
                     'post-smtp'

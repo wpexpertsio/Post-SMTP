@@ -80,7 +80,11 @@ class PostmanDiagnosticTestController {
 	 * Register the Diagnostics screen
 	 */
 	public function addDiagnosticsSubmenu() {
-		$page = add_submenu_page( ' ', sprintf( __( '%s Setup', 'post-smtp' ), __( 'Postman SMTP', 'post-smtp' ) ), __( 'Postman SMTP', 'post-smtp' ), Postman::MANAGE_POSTMAN_CAPABILITY_NAME, PostmanDiagnosticTestController::DIAGNOSTICS_SLUG, array(
+		$page = add_submenu_page( ' ', sprintf(
+			/* translators: %s: plugin name. */
+			__( '%s Setup', 'post-smtp' ),
+			__( 'Postman SMTP', 'post-smtp' )
+		), __( 'Postman SMTP', 'post-smtp' ), Postman::MANAGE_POSTMAN_CAPABILITY_NAME, PostmanDiagnosticTestController::DIAGNOSTICS_SLUG, array(
 				$this,
 				'outputDiagnosticsContent',
 		) );
@@ -128,7 +132,15 @@ class PostmanDiagnosticTestController {
 				<div class="form-group">
 					<label for="post-smtp-diagnostic-ticket-number"><?php echo __( 'Are you having issues with Postman?', 'post-smtp' ); ?></label>
 					<?php
-					printf( '<p>%s</p>', sprintf( __( 'Please check the <a href="%1$s">troubleshooting and error messages</a> page and the <a href="%2$s">support forum</a>.', 'post-smtp' ), 'https://wordpress.org/plugins/post-smtp/other_notes/', 'https://wordpress.org/support/plugin/post-smtp' ) );
+					printf(
+						'<p>%s</p>',
+						sprintf(
+							/* translators: 1: troubleshooting URL, 2: support forum URL. */
+							__( 'Please check the <a href="%1$s">troubleshooting and error messages</a> page and the <a href="%2$s">support forum</a>.', 'post-smtp' ),
+							'https://wordpress.org/plugins/post-smtp/other_notes/',
+							'https://wordpress.org/support/plugin/post-smtp'
+						)
+					);
 					?>
 				</div>
 				<hr>
@@ -259,7 +271,11 @@ class PostmanGetDiagnosticsViaAjax {
 		$message = '';
 		$username_or_ticket_number = sanitize_text_field( wp_unslash( $_POST[ 'username_or_ticket_number' ] ) );
 		$to = sanitize_text_field( wp_unslash( $_POST[ 'email' ] ) );
-		$subject = __( '[Post SMTP] Diagnostic Test Report (' . $username_or_ticket_number . ')', 'post-smtp' );
+		$subject = sprintf(
+			/* translators: %s: ticket number or forum username. */
+			__( '[Post SMTP] Diagnostic Test Report (%s)', 'post-smtp' ),
+			$username_or_ticket_number
+		);
 		$message .= '<p><strong>Ticket Number/Forum Username: </strong>'. $username_or_ticket_number .'</p>';
 		$message .= '<h3>'. __( 'Diagnostic Test Report', 'post-smtp' ) .'</h3>
 					<table id="diagnostic-text" border="1" cellpadding="10" cellspacing="0">';

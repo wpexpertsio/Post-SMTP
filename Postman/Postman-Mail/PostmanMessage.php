@@ -56,6 +56,7 @@ if ( ! class_exists( 'PostmanMessage' ) ) {
 		}
 
 		function __get( $name ) {
+			/* translators: %s: property name. */
 			$message = __( '<code>%1$s</code> property of a <code>PostmanMessage</code> object is <strong>not supported</strong>. For now all of this class properties are private.', 'post-smtp' );
 
 			if ( WP_DEBUG ) {
@@ -67,6 +68,7 @@ if ( ! class_exists( 'PostmanMessage' ) ) {
 			$class = new ReflectionClass(__CLASS__);
 			$methods = $class->getMethods(ReflectionMethod::IS_PUBLIC );
 
+			/* translators: 1: method name, 2: list of supported methods. */
 			$message = __( '<code>%1$s</code> method of a <code>PostmanMessage</code> object is <strong>not supported</strong>. Use one of the following methods <pre><code>%2$s</code></pre>', 'post-smtp' );
 
 			if ( WP_DEBUG ) {

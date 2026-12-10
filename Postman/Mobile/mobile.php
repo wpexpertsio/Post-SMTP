@@ -220,7 +220,7 @@ class Post_SMTP_Mobile {
         if( function_exists( 'ImageCreate' ) ):
         ?>
         <section id="mobile-app">
-            <h2><?php _e( 'Mobile Application', 'post-smtp' ); ?></h2>
+            <h2><?php esc_html_e( 'Mobile Application', 'post-smtp' ); ?></h2>
             <div class="download-app">
                 <div style="float: left;">
                     <img src="<?php echo esc_url( POST_SMTP_ASSETS . 'images/icons/mobile.png' ) ?>" width="55px" />
@@ -255,7 +255,7 @@ class Post_SMTP_Mobile {
                             echo '<img src="data:image/png;base64,' . esc_attr( $this->qr_code ) . '" width="300"/>';
                             ?>
                             <div>
-                                <a href="<?php echo esc_url( admin_url( "admin-post.php?action=regenerate-qrcode&_psnonce=$nonce" ) ); ?>"><?php _e( 'Regenerate QR Code', 'post-smtp' ) ?></a>
+                                <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'regenerate-qrcode', '_psnonce' => $nonce ), admin_url( 'admin-post.php' ) ) ); ?>"><?php esc_html_e( 'Regenerate QR Code', 'post-smtp' ); ?></a>
                             </div>
                             <?php
                         } else {
@@ -278,15 +278,18 @@ class Post_SMTP_Mobile {
 								),
 								admin_url( 'admin.php' )
 							);
-							$checked = $device['enable_notification'] == 1 ? 'checked="checked"' : '';
-							
-							echo esc_html( $device['device'] ) . "<a href='" . esc_url( $url ) . "' style='color: red'>Disconnect</a>";
+							echo esc_html( $device['device'] );
+							printf(
+								' <a href="%s" style="color: red">%s</a>',
+								esc_url( $url ),
+								esc_html__( 'Disconnect', 'post-smtp' )
+							);
 							echo '<br />';
-							echo sprintf(
-								'<label for="enable-app-notice">%s <input type="checkbox" id="enable-app-notice" name="postman_app_connection[%s]" %s /></label>',
-								esc_html__( 'Send failed email notification', 'post-smtp' ),
+							printf(
+								'<label for="enable-app-notice-%1$s">%2$s <input type="checkbox" id="enable-app-notice-%1$s" name="postman_app_connection[%1$s]" %3$s /></label>',
 								esc_attr( $device['fcm_token'] ),
-								$checked
+								esc_html__( 'Send failed email notification', 'post-smtp' ),
+								checked( (int) $device['enable_notification'], 1, false )
 							);
 							
 						}
@@ -303,14 +306,14 @@ class Post_SMTP_Mobile {
         if( !function_exists( 'ImageCreate' ) ):
             ?>
             <section id="mobile-app">
-                <h2><?php _e( 'Mobile Application', 'post-smtp' ); ?></h2>
+                <h2><?php esc_html_e( 'Mobile Application', 'post-smtp' ); ?></h2>
                 <?php 
                     printf(
-                        '%s <a href="%s" target="_blank">%s</a>',
-                        __( 'Your server does not have GD Library Installed/ Enabled, talk to your host provider to enable to enjoy Post SMTP Mobile Application', 'post-smtp' ),
+                        '%s <a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+                        esc_html__( 'Your server does not have GD Library Installed/ Enabled, talk to your host provider to enable to enjoy Post SMTP Mobile Application', 'post-smtp' ),
                         esc_url( 'https://www.php.net/manual/en/image.installation.php' ),
-                        __( 'learn more.', 'post-smtp' )
-                    ) 
+                        esc_html__( 'learn more.', 'post-smtp' )
+                    )
                 ?>
             </section>
             <?php

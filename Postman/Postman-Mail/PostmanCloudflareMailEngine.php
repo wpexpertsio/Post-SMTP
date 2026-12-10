@@ -229,7 +229,11 @@ class PostmanCloudflareMailEngine implements PostmanMailEngine {
 			case 500:
 				return __( 'Cloudflare internal server error. Please try again later.', 'post-smtp' );
 			default:
-				return sprintf( __( 'Cloudflare request failed with status code %d.', 'post-smtp' ), $status_code );
+				return sprintf(
+					/* translators: %d: HTTP status code. */
+					__( 'Cloudflare request failed with status code %d.', 'post-smtp' ),
+					$status_code
+				);
 		}
 	}
 }

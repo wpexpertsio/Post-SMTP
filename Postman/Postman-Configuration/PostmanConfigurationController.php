@@ -145,9 +145,13 @@ class PostmanConfigurationController {
 
 			$this->logger->trace( 'created PostmanSettings admin menu item' );
 
-			$page = add_submenu_page( 
-				PostmanViewController::POSTMAN_MENU_SLUG, 
-				sprintf( __( '%s Setup', 'post-smtp' ), __( 'Postman SMTP', 'post-smtp' ) ), 
+			$page = add_submenu_page(
+				PostmanViewController::POSTMAN_MENU_SLUG,
+				sprintf(
+					/* translators: %s: plugin name. */
+					__( '%s Setup', 'post-smtp' ),
+					__( 'Postman SMTP', 'post-smtp' )
+				),
 				__( 'Settings', 'post-smtp' ), 
 				Postman::MANAGE_POSTMAN_CAPABILITY_NAME, 
 				PostmanConfigurationController::CONFIGURATION_SLUG, 
@@ -176,9 +180,13 @@ class PostmanConfigurationController {
 	 * Register the Setup Wizard screen
 	 */
 	public function addSetupWizardSubmenu() {
-		$page = add_submenu_page( 
-			PostmanViewController::POSTMAN_MENU_SLUG, 
-			sprintf( __( '%s Setup', 'post-smtp' ), __( 'Postman SMTP', 'post-smtp' ) ), 
+		$page = add_submenu_page(
+			PostmanViewController::POSTMAN_MENU_SLUG,
+			sprintf(
+				/* translators: %s: plugin name. */
+				__( '%s Setup', 'post-smtp' ),
+				__( 'Postman SMTP', 'post-smtp' )
+			),
 			__( 'Postman SMTP', 'post-smtp' ), 
 			Postman::MANAGE_POSTMAN_CAPABILITY_NAME, 
 			PostmanConfigurationController::CONFIGURATION_WIZARD_SLUG, 
@@ -358,15 +366,15 @@ class PostmanConfigurationController {
                     <th scope="row"><?php esc_html_e( 'Use Fallback?', 'post-smtp' ); ?></th>
                     <td>
                         <label>
-                            <input name="postman_options[<?php esc_attr_e( PostmanOptions::FALLBACK_SMTP_ENABLED ); ?>]" type="radio"
-                                   value="no"<?php echo checked( $this->options->getFallbackIsEnabled(), 'no' ); ?>>
+                            <input name="postman_options[<?php echo esc_attr( PostmanOptions::FALLBACK_SMTP_ENABLED ); ?>]" type="radio"
+                                   value="no"<?php echo checked( $this->options->getFallbackIsEnabled(), 'no' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
                             <?php esc_html_e( 'No', 'post-smtp' ); ?>
                         </label>
                         &nbsp;
                         <label>
                             <?php $checked = checked( $this->options->getFallbackIsEnabled(), 'yes', false ); ?>
-                            <input name="postman_options[<?php esc_attr_e( PostmanOptions::FALLBACK_SMTP_ENABLED ); ?>]" type="radio"
-                                   value="yes"<?php echo checked( $this->options->getFallbackIsEnabled(), 'yes' ); ?>>
+                            <input name="postman_options[<?php echo esc_attr( PostmanOptions::FALLBACK_SMTP_ENABLED ); ?>]" type="radio"
+                                   value="yes"<?php echo checked( $this->options->getFallbackIsEnabled(), 'yes' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
                             <?php esc_html_e( 'Yes', 'post-smtp' ); ?>
                         </label>
                     </td>
@@ -376,8 +384,8 @@ class PostmanConfigurationController {
                     <th scope="row"><?php esc_html_e('Outgoing Mail Server', 'post-smtp' ); ?></th>
                     <?php $host = $this->options->getFallbackHostname(); ?>
                     <td>
-                        <input type="text" id="fallback-smtp-host" name="postman_options[<?php esc_attr_e( PostmanOptions::FALLBACK_SMTP_HOSTNAME ); ?>]"
-                               value="<?php esc_attr_e( $host ); ?>" placeholder="Example: smtp.host.com">
+                        <input type="text" id="fallback-smtp-host" name="postman_options[<?php echo esc_attr( PostmanOptions::FALLBACK_SMTP_HOSTNAME ); ?>]"
+                               value="<?php echo esc_attr( $host ); ?>" placeholder="Example: smtp.host.com">
                     </td>
                 </tr>
 
@@ -385,8 +393,8 @@ class PostmanConfigurationController {
                     <th scope="row"><?php esc_html_e('Mail Server Port', 'post-smtp' ); ?></th>
                     <?php $port = $this->options->getFallbackPort(); ?>
                     <td>
-                        <input type="number" id="fallback-smtp-port" name="postman_options[<?php esc_attr_e( PostmanOptions::FALLBACK_SMTP_PORT ); ?>]"
-                               value="<?php esc_attr_e( $port ); ?>" placeholder="Example: 587">
+                        <input type="number" id="fallback-smtp-port" name="postman_options[<?php echo esc_attr( PostmanOptions::FALLBACK_SMTP_PORT ); ?>]"
+                               value="<?php echo esc_attr( $port ); ?>" placeholder="Example: 587">
                     </td>
                 </tr>
 
@@ -400,12 +408,12 @@ class PostmanConfigurationController {
                     );
                     ?>
                     <td>
-                        <select id="fallback-smtp-security" name="postman_options[<?php esc_attr_e( PostmanOptions::FALLBACK_SMTP_SECURITY ); ?>]">
+                        <select id="fallback-smtp-security" name="postman_options[<?php echo esc_attr( PostmanOptions::FALLBACK_SMTP_SECURITY ); ?>]">
                             <?php
                             foreach ( $security_options as $key => $label ) {
                                 $selected = selected( $this->options->getFallbackSecurity(), $key,false );
                                 ?>
-                                <option value="<?php esc_attr_e( $key ); ?>"<?php esc_attr_e( $selected ); ?>><?php echo esc_html( $label ); ?></option>
+                                <option value="<?php echo esc_attr( $key ); ?>"<?php echo $selected; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $label ); ?></option>
                                 <?php
                             }
                             ?>
@@ -696,7 +704,13 @@ class PostmanConfigurationController {
 			
 			?>
 			<h2><?php esc_html_e( 'Select notification service', 'post-smtp' ); ?></h2>
-			<p><?php printf( esc_html__( 'Select a service to notify you when an email delivery will fail. It helps keep track, so you can resend any such emails from the %s if required.', 'post-smtp' ), '<a href="'.$logs_url.'" target="_blank">log section</a>' ) ?></p>
+			<p><?php
+			printf(
+				/* translators: %s: link to the email log screen. */
+				esc_html__( 'Select a service to notify you when an email delivery will fail. It helps keep track, so you can resend any such emails from the %s if required.', 'post-smtp' ),
+				'<a href="' . esc_url( $logs_url ) . '" target="_blank">log section</a>'
+			);
+			?></p>
 			<div class="ps-notify-radios">
 				<div class="ps-notify-radio-outer">
 					<div class="ps-notify-radio">
@@ -787,17 +801,17 @@ class PostmanConfigurationController {
 			</div>
 			<div id="use-chrome-extension" class="ps-use-chrome-extension">
 				<h2><?php esc_html_e( 'Setup Chrome extension (optional)', 'post-smtp' ); ?></h2>
-				<p><?php _e( 'You can also get notifications in chrome for Post SMTP in case of email delivery failure.', 'post-smtp' ) ?></p>
+				<p><?php esc_html_e( 'You can also get notifications in chrome for Post SMTP in case of email delivery failure.', 'post-smtp' ); ?></p>
 				<a target="_blank" class="ps-chrome-download" href="https://chrome.google.com/webstore/detail/npklmbkpbknkmbohdbpikeidiaekjoch">
 					<img src="<?php echo esc_url( POST_SMTP_ASSETS . 'images/logos/chrome-24x24.png' ) ?>" />
 					<?php esc_html_e( 'Download Chrome extension', 'post-smtp' ); ?>
 				</a>
-				<a href="https://postmansmtp.com/docs/alerts/chrome-extension/" target="_blank"><?php _e( 'Detailed Documentation.', 'post-smtp' ) ?></a>
+				<a href="https://postmansmtp.com/docs/alerts/chrome-extension/" target="_blank"><?php esc_html_e( 'Detailed Documentation.', 'post-smtp' ); ?></a>
 				<div>
 					<table>
 						<tr>
 							<td>
-								<?php _e( 'Enable chrome extension', 'post-smtp' ) ?>
+								<?php esc_html_e( 'Enable chrome extension', 'post-smtp' ); ?>
 							</td>
 							<td>
 								<label class="ps-switch-1">
@@ -808,7 +822,7 @@ class PostmanConfigurationController {
 						</tr>
 						<tr>
 							<td>
-								<?php _e( 'Your UID', 'post-smtp' ) ?>
+								<?php esc_html_e( 'Your UID', 'post-smtp' ); ?>
 							</td>
 							<td>
 								<input type="password" id="notification_chrome_uid" name="postman_options[notification_chrome_uid]" value="">
@@ -937,7 +951,13 @@ class PostmanManageConfigurationAjaxHandler extends PostmanAbstractAjaxHandler {
 		// the Gmail API transport doesn't use an SMTP server
 		$transport = PostmanTransportRegistry::getInstance()->getTransport( $queryTransportType );
 		if ( ! $transport ) {
-			throw new Exception( 'Unable to find transport ' . $queryTransportType );
+			throw new Exception(
+				sprintf(
+					/* translators: %s: transport type identifier. */
+					__( 'Unable to find transport %s', 'post-smtp' ),
+					sanitize_text_field( $queryTransportType )
+				)
+			);
 		}
 
 		// create the response

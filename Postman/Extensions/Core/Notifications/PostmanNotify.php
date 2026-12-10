@@ -50,19 +50,19 @@ class PostmanNotify {
 		$webhook_alerts     = $currentKey == 'webhook_alerts' ? 'block' : 'none';
 		$notification_email = $currentKey == 'default' ? 'block' : 'none';
 
-		echo '<div id="email_notify" style="display: ' . $notification_email . ';">';
+		echo '<div id="email_notify" style="display:' . esc_attr( $notification_email ) . ';">';
 		do_settings_sections( self::NOTIFICATION_EMAIL );
 		echo '</div>';
 
-		echo '<div id="pushover_cred" style="display: ' . $pushover . ';">';
+		echo '<div id="pushover_cred" style="display:' . esc_attr( $pushover ) . ';">';
 		do_settings_sections( self::NOTIFICATIONS_PUSHOVER_CRED );
 		echo '</div>';
 
-		echo '<div id="slack_cred" style="display: ' . $slack . ';">';
+		echo '<div id="slack_cred" style="display:' . esc_attr( $slack ) . ';">';
 		do_settings_sections( self::NOTIFICATIONS_SLACK_CRED );
 		echo '</div>';
 
-		echo '<div id="webhook_alert_urls" style="display: ' . $webhook_alerts . ';">';
+		echo '<div id="webhook_alert_urls" style="display:' . esc_attr( $webhook_alerts ) . ';">';
 		do_settings_sections( self::NOTIFICATIONS_WEBHOOK_ALERT_URLS );
 		echo '</div>';
 
@@ -108,7 +108,7 @@ class PostmanNotify {
 	}
 
 	public function tabs( $tabs ) {
-		$tabs['notifications'] = sprintf( '<span class="dashicons dashicons-bell"></span> %s', __( 'Notifications', 'post-smtp' ) );
+		$tabs['notifications'] = sprintf( '<span class="dashicons dashicons-bell"></span> %s', esc_html__( 'Notifications', 'post-smtp' ) );
 
 		return $tabs;
 	}
@@ -241,21 +241,37 @@ class PostmanNotify {
 	}
 
 	public function notification_chrome_uid_callback() {
-		printf( '<input type="password" id="input_%2$s" class="input_%2$s" name="%1$s[%2$s]" value="%3$s" />', 'postman_options', 'notification_chrome_uid', PostmanUtils::obfuscatePassword( $this->options->getNotificationChromeUid() ) );
+		printf(
+			'<input type="password" id="input_%1$s" class="input_%1$s" name="postman_options[%1$s]" value="%2$s" />',
+			esc_attr( 'notification_chrome_uid' ),
+			esc_attr( PostmanUtils::obfuscatePassword( $this->options->getNotificationChromeUid() ) )
+		);
 	}
 
 	public function pushover_user_callback() {
-		printf( '<input type="password" id="pushover_user" name="%s[%s]" value="%s" />', 'postman_options', PostmanNotifyOptions::PUSHOVER_USER, $this->options->getPushoverUser() );
+		printf(
+			'<input type="password" id="pushover_user" name="postman_options[%1$s]" value="%2$s" />',
+			esc_attr( PostmanNotifyOptions::PUSHOVER_USER ),
+			esc_attr( $this->options->getPushoverUser() )
+		);
 	}
 
 	public function pushover_token_callback() {
-		printf( '<input type="password" id="pushover_token" name="%s[%s]" value="%s" />', 'postman_options', PostmanNotifyOptions::PUSHOVER_TOKEN, $this->options->getPushoverToken() );
+		printf(
+			'<input type="password" id="pushover_token" name="postman_options[%1$s]" value="%2$s" />',
+			esc_attr( PostmanNotifyOptions::PUSHOVER_TOKEN ),
+			esc_attr( $this->options->getPushoverToken() )
+		);
 		$this->render_service_test_button( 'pushover' );
 	}
 
 	public function slack_token_callback() {
-		printf( '<input type="password" id="slack_token" name="%s[%s]" value="%s" />', 'postman_options', PostmanNotifyOptions::SLACK_TOKEN, $this->options->getSlackToken() );
-		echo '<a target="_blank" href="https://slack.postmansmtp.com/">' . __( 'Get your webhook URL here', 'post-smtp' ) . '</a>';
+		printf(
+			'<input type="password" id="slack_token" name="postman_options[%1$s]" value="%2$s" />',
+			esc_attr( PostmanNotifyOptions::SLACK_TOKEN ),
+			esc_attr( $this->options->getSlackToken() )
+		);
+		echo '<a target="_blank" href="https://slack.postmansmtp.com/">' . esc_html__( 'Get your webhook URL here', 'post-smtp' ) . '</a>';
 		$this->render_service_test_button( 'slack' );
 	}
 
@@ -274,22 +290,20 @@ class PostmanNotify {
 
 		do {
 
-			$remove_btn = $i == 0 ? '' : '<span class="post-smtp-remove-webhook-url dashicons dashicons-trash"></span>';
-
-			echo "<tr class='post-smtp-webhook-url-container'>
-                    <th>" . __( 'Webhook URL', 'post-smtp' ) . "</th>
-                    <td><input type='text' name='postman_options[webhook_alerts_urls][]' value='" . esc_url( $webhook_urls[ $i ] ) . "' />" . $remove_btn . '</td>
-                </tr>';
+			echo '<tr class="post-smtp-webhook-url-container">';
+			echo '<th>' . esc_html__( 'Webhook URL', 'post-smtp' ) . '</th>';
+			echo '<td><input type="text" name="postman_options[webhook_alerts_urls][]" value="' . esc_attr( $webhook_urls[ $i ] ) . '" />';
+			if ( 0 !== $i ) {
+				echo '<span class="post-smtp-remove-webhook-url dashicons dashicons-trash"></span>';
+			}
+			echo '</td></tr>';
 
 			++$i;
 
 		} while ( $i < count( $webhook_urls ) );
 
-		echo "<tr>
-                <td></td>
-                <td><a href='' class='button button-primary post-smtp-add-webhook-url'>" . __( 'Add Another Webhook URL', 'post-smtp' ) . '</a></td>
-            </tr>
-        </table>';
+		echo '<tr><td></td><td><a href="" class="button button-primary post-smtp-add-webhook-url">' . esc_html__( 'Add Another Webhook URL', 'post-smtp' ) . '</a></td></tr>';
+		echo '</table>';
 		$this->render_service_test_button( 'webhook_alerts' );
 	}
 
@@ -306,7 +320,11 @@ class PostmanNotify {
 		}
 
 		$message  = __( 'You getting this message because an error detected while delivered your email.', 'post-smtp' );
-		$message .= "\r\n" . sprintf( __( 'For the domain: %1$s', 'post-smtp' ), get_bloginfo( 'url' ) );
+		$message .= "\r\n" . sprintf(
+			/* translators: %s: site URL. */
+			__( 'For the domain: %1$s', 'post-smtp' ),
+			get_bloginfo( 'url' )
+		);
 		$message .= "\r\n" . __( 'The log to paste when you open a support issue:', 'post-smtp' ) . "\r\n";
 
 		if ( $errorMessage && ! empty( $errorMessage ) ) {
@@ -404,9 +422,12 @@ class PostmanNotify {
 		$currentKey = $this->options->getNotificationService();
 		$logs_url   = admin_url( 'admin.php?page=postman_email_log' );
 
-		echo '<p>' . sprintf(
-			esc_html__( 'Select a service to notify you when an email delivery will fail. It helps keep track, so you can resend any such emails from the %s if required.', 'post-smtp' ),
-			'<a href="' . $logs_url . '" target="_blank">log section</a>'
+		echo '<p>' . wp_kses_post(
+			sprintf(
+				/* translators: %s: link to the email log screen. */
+				__( 'Select a service to notify you when an email delivery will fail. It helps keep track, so you can resend any such emails from the %s if required.', 'post-smtp' ),
+				'<a href="' . esc_url( $logs_url ) . '" target="_blank">' . esc_html__( 'log section', 'post-smtp' ) . '</a>'
+			)
 		) . '</p>';
 
 		?>
@@ -523,12 +544,12 @@ class PostmanNotify {
 
 		?>
 		<div class="ps-chrome-extension">
-			<p><?php _e( 'You can also get notifications in chrome for Post SMTP in case of email delivery failure.', 'post-smtp' ); ?></p>
+			<p><?php esc_html_e( 'You can also get notifications in chrome for Post SMTP in case of email delivery failure.', 'post-smtp' ); ?></p>
 			<a target="_blank" class="ps-chrome-download" href="https://chrome.google.com/webstore/detail/npklmbkpbknkmbohdbpikeidiaekjoch">
 				<img src="<?php echo esc_url( POST_SMTP_ASSETS . 'images/logos/chrome-24x24.png' ); ?>" />
 				<?php esc_html_e( 'Download Chrome extension', 'post-smtp' ); ?>
 			</a>
-			<a href="https://postmansmtp.com/docs/alerts/chrome-extension/" target="_blank"><?php _e( 'Detailed Documentation.', 'post-smtp' ); ?></a>
+			<a href="https://postmansmtp.com/docs/alerts/chrome-extension/" target="_blank"><?php esc_html_e( 'Detailed Documentation.', 'post-smtp' ); ?></a>
 		</div>
 		<?php
 	}
@@ -749,7 +770,11 @@ class PostmanNotify {
 		} catch ( Exception $e ) {
 			wp_send_json_error(
 				array(
-					'message' => sprintf( __( 'Error sending test notification: %s', 'post-smtp' ), $e->getMessage() ),
+					'message' => sprintf(
+						/* translators: %s: error message. */
+						__( 'Error sending test notification: %s', 'post-smtp' ),
+						$e->getMessage()
+					),
 				)
 			);
 		}
@@ -961,7 +986,11 @@ class PostmanNotify {
 		if ( is_wp_error( $result ) ) {
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Slack notification failed: %s', 'post-smtp' ), $result->get_error_message() ),
+				'message' => sprintf(
+					/* translators: %s: error message. */
+					__( 'Slack notification failed: %s', 'post-smtp' ),
+					$result->get_error_message()
+				),
 			);
 		}
 
@@ -979,7 +1008,12 @@ class PostmanNotify {
 			$error_msg = ! empty( $response_body ) ? $response_body : $response_message;
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Slack notification failed (HTTP %d): %s', 'post-smtp' ), $code, $error_msg ),
+				'message' => sprintf(
+					/* translators: 1: HTTP status code, 2: error details. */
+					__( 'Slack notification failed (HTTP %1$d): %2$s', 'post-smtp' ),
+					$code,
+					$error_msg
+				),
 			);
 		}
 	}
@@ -1021,7 +1055,11 @@ class PostmanNotify {
 		if ( is_wp_error( $result ) ) {
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Pushover notification failed: %s', 'post-smtp' ), $result->get_error_message() ),
+				'message' => sprintf(
+					/* translators: %s: error message. */
+					__( 'Pushover notification failed: %s', 'post-smtp' ),
+					$result->get_error_message()
+				),
 			);
 		}
 
@@ -1039,7 +1077,11 @@ class PostmanNotify {
 			$error_msg = isset( $body['errors'] ) ? implode( ', ', $body['errors'] ) : __( 'Unknown error', 'post-smtp' );
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Pushover notification failed: %s', 'post-smtp' ), $error_msg ),
+				'message' => sprintf(
+					/* translators: %s: error message. */
+					__( 'Pushover notification failed: %s', 'post-smtp' ),
+					$error_msg
+				),
 			);
 		}
 	}
@@ -1074,7 +1116,11 @@ class PostmanNotify {
 			$validate = apply_filters( 'post_smtp_validate_webhook_url', true, $webhook_url );
 
 			if ( ! $validate || ! filter_var( $webhook_url, FILTER_VALIDATE_URL ) ) {
-				$failure_messages[] = sprintf( __( 'Invalid URL: %s', 'post-smtp' ), $webhook_url );
+				$failure_messages[] = sprintf(
+					/* translators: %s: webhook URL. */
+					__( 'Invalid URL: %s', 'post-smtp' ),
+					$webhook_url
+				);
 				continue;
 			}
 
@@ -1085,7 +1131,12 @@ class PostmanNotify {
 			) );
 
 			if ( is_wp_error( $response ) ) {
-				$failure_messages[] = sprintf( __( 'Error for %s: %s', 'post-smtp' ), $webhook_url, $response->get_error_message() );
+				$failure_messages[] = sprintf(
+					/* translators: 1: webhook URL, 2: error message. */
+					__( 'Error for %1$s: %2$s', 'post-smtp' ),
+					$webhook_url,
+					$response->get_error_message()
+				);
 				continue;
 			}
 
@@ -1095,21 +1146,34 @@ class PostmanNotify {
 			if ( $code >= 200 && $code < 300 ) {
 				$success_count++;
 			} else {
-				$failure_messages[] = sprintf( __( 'HTTP %d for %s', 'post-smtp' ), $code, $webhook_url );
+				$failure_messages[] = sprintf(
+					/* translators: 1: HTTP status code, 2: webhook URL. */
+					__( 'HTTP %1$d for %2$s', 'post-smtp' ),
+					$code,
+					$webhook_url
+				);
 			}
 		}
 
 		if ( $success_count > 0 ) {
 			// At least one webhook succeeded
-			$message = sprintf( _n( 
-				'Test notification sent successfully to %d webhook.', 
-				'Test notification sent successfully to %d webhooks.', 
-				$success_count, 
-				'post-smtp' 
-			), $success_count );
-			
+			$message = sprintf(
+				/* translators: %d: number of webhooks. */
+				_n(
+					'Test notification sent successfully to %d webhook.',
+					'Test notification sent successfully to %d webhooks.',
+					$success_count,
+					'post-smtp'
+				),
+				$success_count
+			);
+
 			if ( ! empty( $failure_messages ) ) {
-				$message .= ' ' . sprintf( __( 'Some webhooks failed: %s', 'post-smtp' ), implode( ', ', $failure_messages ) );
+				$message .= ' ' . sprintf(
+					/* translators: %s: list of webhook errors. */
+					__( 'Some webhooks failed: %s', 'post-smtp' ),
+					implode( ', ', $failure_messages )
+				);
 			}
 			
 			return array(
@@ -1121,7 +1185,11 @@ class PostmanNotify {
 			$error_msg = ! empty( $failure_messages ) ? implode( ', ', $failure_messages ) : __( 'All webhook URLs failed', 'post-smtp' );
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Webhook notification failed: %s', 'post-smtp' ), $error_msg ),
+				'message' => sprintf(
+					/* translators: %s: error message. */
+					__( 'Webhook notification failed: %s', 'post-smtp' ),
+					$error_msg
+				),
 			);
 		}
 	}
@@ -1168,7 +1236,11 @@ class PostmanNotify {
 		} catch ( \Exception $e ) {
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Twilio notification failed: %s', 'post-smtp' ), $e->getMessage() ),
+				'message' => sprintf(
+					/* translators: %s: error message. */
+					__( 'Twilio notification failed: %s', 'post-smtp' ),
+					$e->getMessage()
+				),
 			);
 		}
 	}
@@ -1259,7 +1331,11 @@ class PostmanNotify {
 		if ( is_wp_error( $response ) ) {
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Microsoft Teams notification failed: %s', 'post-smtp' ), $response->get_error_message() ),
+				'message' => sprintf(
+					/* translators: %s: error message. */
+					__( 'Microsoft Teams notification failed: %s', 'post-smtp' ),
+					$response->get_error_message()
+				),
 			);
 		}
 
@@ -1276,7 +1352,12 @@ class PostmanNotify {
 			$error_msg = ! empty( $response_body ) ? $response_body : wp_remote_retrieve_response_message( $response );
 			return array(
 				'success' => false,
-				'message' => sprintf( __( 'Microsoft Teams notification failed (HTTP %d): %s', 'post-smtp' ), $code, $error_msg ),
+				'message' => sprintf(
+					/* translators: 1: HTTP status code, 2: error details. */
+					__( 'Microsoft Teams notification failed (HTTP %1$d): %2$s', 'post-smtp' ),
+					$code,
+					$error_msg
+				),
 			);
 		}
 	}

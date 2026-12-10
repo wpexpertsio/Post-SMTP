@@ -145,7 +145,11 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 		 */
 		public function generateDefaultContent() {
 			// This page will be under "Settings"
-			$pageTitle = sprintf( __( '%s Setup', 'post-smtp' ), __( 'Post SMTP', 'post-smtp' ) );
+			$pageTitle = sprintf(
+				/* translators: %s: plugin name. */
+				__( '%s Setup', 'post-smtp' ),
+				__( 'Post SMTP', 'post-smtp' )
+			);
 			$pluginName = __( 'Post SMTP', 'post-smtp' );
 			$uniqueId = self::POSTMAN_MENU_SLUG;
 			$pageOptions = array(
@@ -172,7 +176,11 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 		 * Register the Email Test screen
 		 */
 		public function addPurgeDataSubmenu() {
-			$page = add_submenu_page( ' ', sprintf( __( '%s Setup', 'post-smtp' ), __( 'Post SMTP', 'post-smtp' ) ), __( 'Post SMTP', 'post-smtp' ), Postman::MANAGE_POSTMAN_CAPABILITY_NAME, PostmanAdminController::MANAGE_OPTIONS_PAGE_SLUG, array(
+			$page = add_submenu_page( ' ', sprintf(
+				/* translators: %s: plugin name. */
+				__( '%s Setup', 'post-smtp' ),
+				__( 'Post SMTP', 'post-smtp' )
+			), __( 'Post SMTP', 'post-smtp' ), Postman::MANAGE_POSTMAN_CAPABILITY_NAME, PostmanAdminController::MANAGE_OPTIONS_PAGE_SLUG, array(
 					$this,
 					'outputPurgeDataContent',
 			) );
@@ -342,7 +350,7 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
                             <h3 class="ps-ib ps-vm"><?php esc_html_e( 'Configuration', 'post-smtp' ); ?></h3>
                         </div>
                         <div class="ps-wizard">
-                            <a href="<?php esc_attr_e( $this->getPageUrl( $slug ) ) ?>" class="button button-primary"><?php esc_html_e( 'Start the Wizard', 'post-smtp' ); ?></a>
+                            <a href="<?php echo esc_url( $this->getPageUrl( $slug ) ); ?>" class="button button-primary"><?php esc_html_e( 'Start the Wizard', 'post-smtp' ); ?></a>
                             <h4><?php esc_html_e( 'OR', 'post-smtp' ); ?></h4>
                             <div>
                                 <a href="<?php echo esc_url( $this->getPageUrl( PostmanConfigurationController::CONFIGURATION_SLUG ) ) ?>">
@@ -486,7 +494,7 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
                             </a>
                         </div>
                         <div>
-                            <a href="#" class="release-lock-file" data-security="<?php esc_attr_e( wp_create_nonce( "postman" ) ); ?>" >
+                            <a href="#" class="release-lock-file" data-security="<?php echo esc_attr( wp_create_nonce( 'postman' ) ); ?>" >
                                 <img src="<?php echo esc_url( POST_SMTP_ASSETS . 'images/icons/finger.png' ) ?>" width="15" />
 					            <?php echo esc_html__( 'Release Lock File Error', 'post-smtp' ); ?>
                             </a>
@@ -525,24 +533,32 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 				            if ( PostmanPreRequisitesCheck::isReady() ) {
 
 					            $this->printDeliveryDetails();
-					            /* translators: where %d is the number of emails delivered */
 					            print '<p><span>';
+					            $delivered_count = PostmanState::getInstance()->getSuccessfulDeliveries();
 					            printf(
-						            wp_kses_post( _n(
-							            'Postman has delivered <span style="color:green">%d</span> email.',
-							            'Postman has delivered <span style="color:green">%d</span> emails.',
-							            esc_attr( PostmanState::getInstance()->getSuccessfulDeliveries() ) , 'post-smtp'
-						            ) ),
-						            esc_attr( PostmanState::getInstance()->getSuccessfulDeliveries() )
+						            wp_kses_post(
+							            /* translators: %d: number of emails delivered. */
+							            _n(
+								            'Postman has delivered <span style="color:green">%d</span> email.',
+								            'Postman has delivered <span style="color:green">%d</span> emails.',
+								            (int) $delivered_count,
+								            'post-smtp'
+							            )
+						            ),
+						            (int) $delivered_count
 					            );
 					            if ( $this->options->isMailLoggingEnabled() ) {
 						            print ' ';
 						            printf(
-							            wp_kses_post( __(
-								            'The last %1$d email attempts are recorded <a href="%2$s">in the log</a>.', 'post-smtp'
-							            ) ),
-							            esc_attr( PostmanOptions::getInstance()->getMailLoggingMaxEntries() ),
-							            esc_attr( PostmanUtils::getEmailLogPageUrl() )
+							            wp_kses_post(
+								            /* translators: 1: number of log entries, 2: email log URL. */
+								            __(
+									            'The last %1$d email attempts are recorded <a href="%2$s">in the log</a>.',
+									            'post-smtp'
+								            )
+							            ),
+							            (int) PostmanOptions::getInstance()->getMailLoggingMaxEntries(),
+							            esc_url( PostmanUtils::getEmailLogPageUrl() )
 						            );
 					            }
 					            print '</span></p>';
@@ -554,19 +570,24 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 						            '<h3 style="padding-top:10px">%s</h3>',
 						            esc_html__( 'Thank-you for choosing Postman!', 'post-smtp' )
 					            );
-					            /* translators: where %s is the URL of the Setup Wizard */
 					            printf(
 						            '<p><span>%s</span></p>',
 						            sprintf(
-							            wp_kses_post( 'Let\'s get started! All users are strongly encouraged to <a href="%s">run the Setup Wizard</a>.', 'post-smtp' ),
+							            wp_kses_post(
+								            /* translators: %s: setup wizard URL. */
+								            __( 'Let\'s get started! All users are strongly encouraged to <a href="%s">run the Setup Wizard</a>.', 'post-smtp' )
+							            ),
 							            esc_url( $this->getPageUrl( PostmanConfigurationController::CONFIGURATION_WIZARD_SLUG ) )
 						            )
 					            );
 					            printf(
 						            '<p><span>%s</span></p>',
 						            sprintf(
-							            wp_kses_post( 'Alternately, <a href="%s">manually configure</a> your own settings and/or modify advanced options.', 'post-smtp' ),
-							            esc_attr( $this->getPageUrl( PostmanConfigurationController::CONFIGURATION_SLUG ) )
+							            wp_kses_post(
+								            /* translators: %s: manual settings URL. */
+								            __( 'Alternately, <a href="%s">manually configure</a> your own settings and/or modify advanced options.', 'post-smtp' )
+							            ),
+							            esc_url( $this->getPageUrl( PostmanConfigurationController::CONFIGURATION_SLUG ) )
 						            )
 					            );
 				            } else {
@@ -583,6 +604,7 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 					            }
 
 					            printf(
+						            /* translators: 1: opening paragraph markup, 2: opening link markup, 3: closing markup. */
 						            esc_html__( '%1$s Postman needs translators! Please take a moment to %2$s translate a few sentences on-line %3$s', 'post-smtp' ),
 						            '<p><span>',
 						            '<a href="https://translate.wordpress.org/projects/wp-plugins/post-smtp/stable">',
@@ -603,7 +625,7 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 
                     <div class="ps-home-middle-right" style="background-image: url(<?php echo esc_url( POST_SMTP_ASSETS . 'images/icons/mobile-banner.png' ) ?>)">
                         <div class="ps-mobile-notice-content">
-                            <p><?php _e( 'Introducing NEW Post SMTP Mobile App' ); ?></p>
+                            <p><?php esc_html_e( 'Introducing NEW Post SMTP Mobile App', 'post-smtp' ); ?></p>
                             <div class="ps-mobile-notice-features">
                                 <div class="ps-mobile-feature-left">
                                     <span class="dashicons dashicons-yes-alt"></span>
@@ -665,7 +687,14 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 		public static function outputChildPageHeader( $title, $slug = '' ) {
 
 			$content = '';
-			$content .= sprintf( '<h2>%s</h2>', sprintf( __( '%s Setup', 'post-smtp' ), __( 'Post SMTP', 'post-smtp' ) ) );
+			$content .= sprintf(
+				'<h2>%s</h2>',
+				sprintf(
+					/* translators: %s: plugin name. */
+					__( '%s Setup', 'post-smtp' ),
+					__( 'Post SMTP', 'post-smtp' )
+				)
+			);
 			$content .= "
 			<div id='postman-main-menu' class='post-smtp-welcome-panel {$slug}'>
 				<div class='post-smtp-welcome-panel-content'>

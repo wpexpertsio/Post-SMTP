@@ -199,7 +199,19 @@ if ( ! class_exists( 'PostmanMyMailConnector' ) ) {
 		 */
 		public function activate() {
 			if ( defined( 'MAILSTER_VERSION' ) && version_compare( MAILSTER_POSTMAN_REQUIRED_VERSION, MAILSTER_VERSION, '<=' ) ) {
-				mailster_notice( sprintf( __( 'Mailster: Change the delivery method in the %s!', 'post-smtp' ), sprintf( '<a href="edit.php?post_type=newsletter&page=mailster_settings&mailster_remove_notice=mailster_delivery_method#delivery">%s</a>', __( 'Settings', 'postman-smtp' ) ) ), '', false, 'delivery_method' );
+				mailster_notice(
+					sprintf(
+						/* translators: %s: link to Mailster settings. */
+						__( 'Mailster: Change the delivery method in the %s!', 'post-smtp' ),
+						sprintf(
+							'<a href="edit.php?post_type=newsletter&page=mailster_settings&mailster_remove_notice=mailster_delivery_method#delivery">%s</a>',
+							__( 'Settings', 'post-smtp' )
+						)
+					),
+					'',
+					false,
+					'delivery_method'
+				);
 				$this->reset();
 			}
 		}
@@ -214,8 +226,19 @@ if ( ! class_exists( 'PostmanMyMailConnector' ) ) {
 			if ( defined( 'MAILSTER_VERSION' ) && function_exists( 'mailster_option' ) && version_compare( MAILSTER_POSTMAN_REQUIRED_VERSION, MAILSTER_VERSION, '<=' ) ) {
 				if ( mailster_option( 'deliverymethod' ) == MAILSTER_POSTMAN_ID ) {
 					mailster_update_option( 'deliverymethod', 'simple' );
-					/* Translators where %s is the name of the page */
-					mailster_notice( sprintf( __( 'Mailster: Change the delivery method in the %s!', 'post-smtp' ), sprintf( '<a href="edit.php?post_type=newsletter&page=mailster_settings&mailster_remove_notice=mailster_delivery_method#delivery">%s</a>', __( 'Settings', 'postman-smtp' ) ) ), '', false, 'delivery_method' );
+					mailster_notice(
+					sprintf(
+						/* translators: %s: link to Mailster settings. */
+						__( 'Mailster: Change the delivery method in the %s!', 'post-smtp' ),
+						sprintf(
+							'<a href="edit.php?post_type=newsletter&page=mailster_settings&mailster_remove_notice=mailster_delivery_method#delivery">%s</a>',
+							__( 'Settings', 'post-smtp' )
+						)
+					),
+					'',
+					false,
+					'delivery_method'
+				);
 				}
 			}
 		}

@@ -518,6 +518,7 @@ class PostmanSMTPConflictManager {
             );
 
             $deactivate_link = '<a href="' . esc_url( $deactivate_url ) . '">' . sprintf(
+                /* translators: %s: plugin name. */
                 esc_html__( 'Deactivate %s', 'post-smtp' ),
                 $plugin_name
             ) . '</a>';

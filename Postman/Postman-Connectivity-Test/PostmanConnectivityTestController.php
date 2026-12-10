@@ -80,7 +80,11 @@ class PostmanConnectivityTestController {
 	 * Register the Email Test screen
 	 */
 	public function addPortTestSubmenu() {
-		$page = add_submenu_page( ' ', sprintf( __( '%s Setup', 'post-smtp' ), __( 'Postman SMTP', 'post-smtp' ) ), __( 'Postman SMTP', 'post-smtp' ), Postman::MANAGE_POSTMAN_CAPABILITY_NAME, PostmanConnectivityTestController::PORT_TEST_SLUG, array(
+		$page = add_submenu_page( ' ', sprintf(
+			/* translators: %s: plugin name. */
+			__( '%s Setup', 'post-smtp' ),
+			__( 'Postman SMTP', 'post-smtp' )
+		), __( 'Postman SMTP', 'post-smtp' ), Postman::MANAGE_POSTMAN_CAPABILITY_NAME, PostmanConnectivityTestController::PORT_TEST_SLUG, array(
 				$this,
 				'outputPortTestContent',
 		) );
@@ -115,15 +119,20 @@ class PostmanConnectivityTestController {
 				'closed' => _x( 'Closed', 'The port is closed', 'post-smtp' ),
 				'yes' => __( 'Yes', 'post-smtp' ),
 				'no' => __( 'No', 'post-smtp' ),
-			/* translators: where %d is a port number */
+			/* translators: %d: port number. */
 			'blocked' => __( 'No outbound route between this site and the Internet on Port %d.', 'post-smtp' ),
-			/* translators: where %d is a port number and %s is a hostname */
-			'try_dif_smtp' => __( 'Port %d is open, but not to %s.', 'post-smtp' ),
-			/* translators: where %d is the port number and %s is the hostname */
-			'success' => __( 'Port %d can be used for SMTP to %s.', 'post-smtp' ),
-				'mitm' => sprintf( '%s: %s', __( 'Warning', 'post-smtp' ), __( 'connected to %1$s instead of %2$s.', 'post-smtp' ) ),
-			/* translators: where %d is a port number and %s is the URL for the Postman Gmail Extension */
-			'https_success' => __( 'Port %d can be used with the %s.', 'post-smtp' ),
+			/* translators: 1: port number, 2: hostname. */
+			'try_dif_smtp' => __( 'Port %1$d is open, but not to %2$s.', 'post-smtp' ),
+			/* translators: 1: port number, 2: hostname. */
+			'success' => __( 'Port %1$d can be used for SMTP to %2$s.', 'post-smtp' ),
+			'mitm' => sprintf(
+				'%s: %s',
+				__( 'Warning', 'post-smtp' ),
+				/* translators: 1: actual host connected, 2: expected host. */
+				__( 'connected to %1$s instead of %2$s.', 'post-smtp' )
+			),
+			/* translators: 1: port number, 2: Gmail extension URL. */
+			'https_success' => __( 'Port %1$d can be used with the %2$s.', 'post-smtp' ),
 		) );
 	}
 
@@ -135,7 +144,7 @@ class PostmanConnectivityTestController {
 		if ( empty( $hostname ) ) {
 			$hostname = PostmanTransportRegistry::getInstance()->getActiveTransport()->getHostname();
 		}
-		printf( '<input type="text" id="input_hostname" name="postman_options[hostname]" value="%s" size="40" class="required"/>', $hostname );
+		printf( '<input type="text" id="input_hostname" name="postman_options[hostname]" value="%s" size="40" class="required"/>', esc_attr( $hostname ) );
 	}
 
 	/**
@@ -147,48 +156,107 @@ class PostmanConnectivityTestController {
 
 		PostmanViewController::outputChildPageHeader( __( 'Connectivity Test', 'post-smtp' ) );
 
-		print '<p>';
-		print __( 'This test determines which well-known ports are available for Postman to use.', 'post-smtp' );
-		print '<form id="port_test_form_id" method="post">';
+		echo '<p>';
+		esc_html_e( 'This test determines which well-known ports are available for Postman to use.', 'post-smtp' );
+		echo '<form id="port_test_form_id" method="post">';
 
 		wp_nonce_field('post-smtp', 'security' );
 
-		printf( '<label for="hostname">%s</label>', __( 'Outgoing Mail Server Hostname', 'post-smtp' ) );
+		printf( '<label for="hostname">%s</label>', esc_html__( 'Outgoing Mail Server Hostname', 'post-smtp' ) );
 		$this->port_test_hostname_callback();
 		submit_button( _x( 'Begin Test', 'Button Label', 'post-smtp' ), 'primary', 'begin-port-test', true );
-		print '</form>';
-		print '<table id="connectivity_test_table">';
-		print sprintf( '<tr><th rowspan="2">%s</th><th rowspan="2">%s</th><th rowspan="2">%s</th><th rowspan="2">%s</th><th rowspan="2">%s</th><th colspan="5">%s</th></tr>', __( 'Transport', 'post-smtp' ), _x( 'Socket', 'A socket is the network term for host and port together', 'post-smtp' ), __( 'Status', 'post-smtp' ) . '<sup>*</sup>', __( 'Service Available', 'post-smtp' ), __( 'Server ID', 'post-smtp' ), __( 'Authentication', 'post-smtp' ) );
-		print sprintf( '<tr><th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr>', 'None', 'Login', 'Plain', 'CRAM-MD5', 'OAuth 2.0' );
+		echo '</form>';
+		echo '<table id="connectivity_test_table">';
+		printf(
+			'<tr><th rowspan="2">%1$s</th><th rowspan="2">%2$s</th><th rowspan="2">%3$s</th><th rowspan="2">%4$s</th><th rowspan="2">%5$s</th><th colspan="5">%6$s</th></tr>',
+			esc_html__( 'Transport', 'post-smtp' ),
+			esc_html_x( 'Socket', 'A socket is the network term for host and port together', 'post-smtp' ),
+			wp_kses_post( esc_html__( 'Status', 'post-smtp' ) . '<sup>*</sup>' ),
+			esc_html__( 'Service Available', 'post-smtp' ),
+			esc_html__( 'Server ID', 'post-smtp' ),
+			esc_html__( 'Authentication', 'post-smtp' )
+		);
+		printf(
+			'<tr><th>%1$s</th><th>%2$s</th><th>%3$s</th><th>%4$s</th><th>%5$s</th></tr>',
+			esc_html__( 'None', 'post-smtp' ),
+			esc_html__( 'Login', 'post-smtp' ),
+			esc_html__( 'Plain', 'post-smtp' ),
+			esc_html__( 'CRAM-MD5', 'post-smtp' ),
+			esc_html__( 'OAuth 2.0', 'post-smtp' )
+		);
 		$sockets = PostmanTransportRegistry::getInstance()->getSocketsForSetupWizardToProbe();
 		foreach ( $sockets as $socket ) {
 			if ( $socket ['smtp'] ) {
-				print sprintf( '<tr id="%s"><th class="name">%s</th><td class="socket">%s:%s</td><td class="firewall resettable">-</td><td class="service resettable">-</td><td class="reported_id resettable">-</td><td class="auth_none resettable">-</td><td class="auth_login resettable">-</td><td class="auth_plain resettable">-</td><td class="auth_crammd5 resettable">-</td><td class="auth_xoauth2 resettable">-</td></tr>', $socket ['id'], $socket ['transport_name'], $socket ['host'], $socket ['port'] );
+				printf(
+					'<tr id="%1$s"><th class="name">%2$s</th><td class="socket">%3$s:%4$s</td><td class="firewall resettable">-</td><td class="service resettable">-</td><td class="reported_id resettable">-</td><td class="auth_none resettable">-</td><td class="auth_login resettable">-</td><td class="auth_plain resettable">-</td><td class="auth_crammd5 resettable">-</td><td class="auth_xoauth2 resettable">-</td></tr>',
+					esc_attr( $socket['id'] ),
+					esc_html( $socket['transport_name'] ),
+					esc_html( $socket['host'] ),
+					esc_html( $socket['port'] )
+				);
 			} else {
-				print sprintf( '<tr id="%s"><th class="name">%s</th><td class="socket">%s:%s</td><td class="firewall resettable">-</td><td class="service resettable">-</td><td class="reported_id resettable">-</td><td colspan="5">%s</td></tr>', $socket ['id'], $socket ['transport_name'], $socket ['host'], $socket ['port'], __( 'n/a', 'post-smtp' ) );
+				printf(
+					'<tr id="%1$s"><th class="name">%2$s</th><td class="socket">%3$s:%4$s</td><td class="firewall resettable">-</td><td class="service resettable">-</td><td class="reported_id resettable">-</td><td colspan="5">%5$s</td></tr>',
+					esc_attr( $socket['id'] ),
+					esc_html( $socket['transport_name'] ),
+					esc_html( $socket['host'] ),
+					esc_html( $socket['port'] ),
+					esc_html__( 'n/a', 'post-smtp' )
+				);
 			}
 		}
-		print '</table>';
-		/* Translators: Where %s is the name of the service providing Internet connectivity test */
-		printf( '<p class="portquiz" style="display:none; font-size:0.8em">* %s</p>', sprintf( __( 'According to %s', 'post-smtp' ), '<a target="_blank" href="http://portquiz.net">portquiz.net</a>' ) );
-		printf( '<p class="ajax-loader" style="display:none"><img src="%s"/></p>', plugins_url( 'post-smtp/style/ajax-loader.gif' ) );
-		print '<section id="conclusion" style="display:none">';
-		print sprintf( '<h3>%s:</h3>', __( 'Summary', 'post-smtp' ) );
-		print '<ol class="conclusion">';
-		print '</ol>';
-		print '</section>';
-		print '<section id="blocked-port-help" style="display:none">';
-		print sprintf( '<p><b>%s</b></p>', __( 'A test with <span style="color:red">"No"</span> Service Available indicates one or more of these issues:', 'post-smtp' ) );
-		print '<ol>';
-		printf( '<li>%s</li>', __( 'Your web host has placed a firewall between this site and the Internet', 'post-smtp' ) );
-		printf( '<li>%s</li>', __( 'The SMTP hostname is wrong or the mail server does not provide service on this port', 'post-smtp' ) );
+		echo '</table>';
+		$portquiz_net = sprintf(
+			'<a target="_blank" rel="noopener noreferrer" href="%s">%s</a>',
+			esc_url( 'http://portquiz.net' ),
+			'portquiz.net'
+		);
+		printf(
+			'<p class="portquiz" style="display:none; font-size:0.8em">* %s</p>',
+			wp_kses_post( sprintf( __( 'According to %s', 'post-smtp' ), $portquiz_net ) )
+		);
+		printf( '<p class="ajax-loader" style="display:none"><img src="%s" alt=""/></p>', esc_url( plugins_url( 'post-smtp/style/ajax-loader.gif' ) ) );
+		echo '<section id="conclusion" style="display:none">';
+		printf( '<h3>%s:</h3>', esc_html__( 'Summary', 'post-smtp' ) );
+		echo '<ol class="conclusion">';
+		echo '</ol>';
+		echo '</section>';
+		echo '<section id="blocked-port-help" style="display:none">';
+		printf(
+			'<p><b>%s</b></p>',
+			wp_kses_post( __( 'A test with <span style="color:red">"No"</span> Service Available indicates one or more of these issues:', 'post-smtp' ) )
+		);
+		echo '<ol>';
+		printf( '<li>%s</li>', esc_html__( 'Your web host has placed a firewall between this site and the Internet', 'post-smtp' ) );
+		printf( '<li>%s</li>', esc_html__( 'The SMTP hostname is wrong or the mail server does not provide service on this port', 'post-smtp' ) );
 		/* translators: where (1) is the URL and (2) is the system */
-		$systemBlockMessage = __( 'Your <a href="%1$s">%2$s configuration</a> is preventing outbound connections', 'post-smtp' );
-		printf( '<li>%s</li>', sprintf( $systemBlockMessage, 'http://php.net/manual/en/filesystem.configuration.php#ini.allow-url-fopen', 'PHP' ) );
-		printf( '<li>%s</li>', sprintf( $systemBlockMessage, 'http://wp-mix.com/disable-external-url-requests/', 'WordPress' ) );
-		print '</ol></p>';
-		print sprintf( '<p><b>%s</b></p>', __( 'If the issues above can not be resolved, your last option is to configure Postman to use an email account managed by your web host with an SMTP server managed by your web host.', 'post-smtp' ) );
-		print '</section>';
+		$system_block_message = __( 'Your <a href="%1$s">%2$s configuration</a> is preventing outbound connections', 'post-smtp' );
+		printf(
+			'<li>%s</li>',
+			wp_kses_post(
+				sprintf(
+					$system_block_message,
+					esc_url( 'http://php.net/manual/en/filesystem.configuration.php#ini.allow-url-fopen' ),
+					'PHP'
+				)
+			)
+		);
+		printf(
+			'<li>%s</li>',
+			wp_kses_post(
+				sprintf(
+					$system_block_message,
+					esc_url( 'http://wp-mix.com/disable-external-url-requests/' ),
+					'WordPress'
+				)
+			)
+		);
+		echo '</ol></p>';
+		printf(
+			'<p><b>%s</b></p>',
+			esc_html__( 'If the issues above can not be resolved, your last option is to configure Postman to use an email account managed by your web host with an SMTP server managed by your web host.', 'post-smtp' )
+		);
+		echo '</section>';
 		print '</div>';
 	}
 }

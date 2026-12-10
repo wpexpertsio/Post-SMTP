@@ -99,11 +99,11 @@ if ( ! class_exists( 'PostmanEmailHealthReporting' ) ) :
 			);
 			?>
 			<section id="email_reporting">
-				<h2><?php ( class_exists( 'Post_SMTP_Report_And_Tracking' ) ) ? esc_attr_e( 'Email Health Reporting', 'psrat' ) : esc_attr_e( 'Email Health Reporting Lite', 'psrat' ); ?></h2>
+				<h2><?php ( class_exists( 'Post_SMTP_Report_And_Tracking' ) ) ? esc_html_e( 'Email Health Reporting', 'post-smtp' ) : esc_html_e( 'Email Health Reporting Lite', 'post-smtp' ); ?></h2>
 				<br>
 				<table>
 					<tr>
-						<td><?php ( class_exists( 'Post_SMTP_Report_And_Tracking' ) ) ? esc_attr_e( 'Enable Email Reporting', 'psrat' ) : esc_attr_e( 'Enable Lite Email Reporting', 'psrat' ); ?></td>
+						<td><?php ( class_exists( 'Post_SMTP_Report_And_Tracking' ) ) ? esc_html_e( 'Enable Email Reporting', 'post-smtp' ) : esc_html_e( 'Enable Lite Email Reporting', 'post-smtp' ); ?></td>
 						<td>
 							<label class="ps-switch-1">
 								<input type="checkbox" name="enable_email_reporting" <?php checked( $email_reporting_enabled, true ); ?> />
@@ -117,7 +117,7 @@ if ( ! class_exists( 'PostmanEmailHealthReporting' ) ) :
 						</td>
 					</tr>
 					<tr>
-						<td><?php esc_attr_e( 'Reporting Interval', 'psrat' ); ?></td>
+						<td><?php esc_html_e( 'Reporting Interval', 'post-smtp' ); ?></td>
 						<td>
 							<select name="reporting_interval">
 								<?php
@@ -125,7 +125,7 @@ if ( ! class_exists( 'PostmanEmailHealthReporting' ) ) :
 
 									$selected = ( $selected_interval == $key ) ? 'selected' : $selected_interval;
 
-									echo '<option value="' . esc_attr( $key ) . '" ' . esc_attr( $selected ) . '>' . esc_attr__( $value , 'psrat' ) . '</option>';
+									echo '<option value="' . esc_attr( $key ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $value ) . '</option>';
 								}
 								?>
 							</select>
@@ -133,7 +133,7 @@ if ( ! class_exists( 'PostmanEmailHealthReporting' ) ) :
 					</tr>
 				</table>
 				<p>
-					<?php esc_attr_e( 'Get a detailed report of your emails, including the number of emails sent, the number of emails opened, the number of emails failed, on interval bases.', 'psrat' ); ?>
+					<?php esc_html_e( 'Get a detailed report of your emails, including the number of emails sent, the number of emails opened, the number of emails failed, on interval bases.', 'post-smtp' ); ?>
 				</p>
 			</section>
 			<?php

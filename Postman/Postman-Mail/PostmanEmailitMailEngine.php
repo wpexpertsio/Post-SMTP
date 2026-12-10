@@ -194,22 +194,22 @@ if ( ! class_exists( 'PostmanEmailItMailEngine' ) ) {
 		private function getErrorMessageFromCode( $response_code ) {
 			switch ( $response_code ) {
 				case 400:
-					return __( 'Bad request. Please check your email data.', 'suremails' );
+					return __( 'Bad request. Please check your email data.', 'post-smtp' );
 				case 401:
-					return __( 'Unauthorized. Please check your API key.', 'suremails' );
+					return __( 'Unauthorized. Please check your API key.', 'post-smtp' );
 				case 403:
-					return __( 'Forbidden. Access denied.', 'suremails' );
+					return __( 'Forbidden. Access denied.', 'post-smtp' );
 				case 404:
-					return __( 'Not found. Please check the API endpoint.', 'suremails' );
+					return __( 'Not found. Please check the API endpoint.', 'post-smtp' );
 				case 422:
-					return __( 'Domain verification required. Your sending domain must be verified in Emailit before you can send emails. Please verify your domain in your Emailit dashboard at https://app.emailit.com/domains', 'suremails' );
+					return __( 'Domain verification required. Your sending domain must be verified in Emailit before you can send emails. Please verify your domain in your Emailit dashboard at https://app.emailit.com/domains', 'post-smtp' );
 				case 429:
-					return __( 'Rate limit exceeded. Please try again later.', 'suremails' );
+					return __( 'Rate limit exceeded. Please try again later.', 'post-smtp' );
 				case 500:
-					return __( 'Internal server error. Please try again later.', 'suremails' );
+					return __( 'Internal server error. Please try again later.', 'post-smtp' );
 				default:
 					// translators: %d is the HTTP error code.
-					return sprintf( __( 'HTTP error %d occurred.', 'suremails' ), $response_code );
+					return sprintf( __( 'HTTP error %d occurred.', 'post-smtp' ), $response_code );
 			}
 		}
 	}

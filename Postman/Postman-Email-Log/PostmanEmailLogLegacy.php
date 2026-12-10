@@ -11,8 +11,12 @@ $testListTable->prepare_items();
 		<br />
 	</div>
 	<h2><?php
-	/* Translators where (%s) is the name of the plugin */
-		echo sprintf( __( '%s Email Log', 'post-smtp' ), __( 'Post SMTP', 'post-smtp' ) )?></h2>
+		echo sprintf(
+			/* translators: %s: plugin name. */
+			__( '%s Email Log', 'post-smtp' ),
+			__( 'Post SMTP', 'post-smtp' )
+		);
+		?></h2>
 
     <?php //include_once POST_SMTP_PATH . '/Postman/extra/donation.php'; ?>
 

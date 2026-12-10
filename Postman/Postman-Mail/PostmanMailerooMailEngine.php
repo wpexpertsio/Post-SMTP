@@ -215,21 +215,25 @@ class PostmanMailerooMailEngine implements PostmanMailEngine {
     private function getErrorMessageFromCode( $response_code ) {
         switch ( $response_code ) {
             case 400:
-                return __( 'Bad request. Please check your email data.', 'maileroo' );
+                return __( 'Bad request. Please check your email data.', 'post-smtp' );
             case 401:
-                return __( 'Unauthorized. Please check your API key.', 'maileroo' );
+                return __( 'Unauthorized. Please check your API key.', 'post-smtp' );
             case 403:
-                return __( 'Forbidden. Access denied.', 'maileroo' );
+                return __( 'Forbidden. Access denied.', 'post-smtp' );
             case 404:
-                return __( 'Not found. Please check the API endpoint.', 'maileroo' );
+                return __( 'Not found. Please check the API endpoint.', 'post-smtp' );
             case 422:
-                return __( 'Domain verification required. Your sending domain must be verified in Maileroo before you can send emails. Please verify your domain in your Maileroo dashboard.', 'maileroo' );
+                return __( 'Domain verification required. Your sending domain must be verified in Maileroo before you can send emails. Please verify your domain in your Maileroo dashboard.', 'post-smtp' );
             case 429:
-                return __( 'Rate limit exceeded. Please try again later.', 'maileroo' );
+                return __( 'Rate limit exceeded. Please try again later.', 'post-smtp' );
             case 500:
-                return __( 'Internal server error. Please try again later.', 'maileroo' );
+                return __( 'Internal server error. Please try again later.', 'post-smtp' );
             default:
-                return sprintf( __( 'HTTP error %d occurred.', 'maileroo' ), $response_code );
+                return sprintf(
+                    /* translators: %d: HTTP status code. */
+                    __( 'HTTP error %d occurred.', 'post-smtp' ),
+                    $response_code
+                );
         }
     }
 }

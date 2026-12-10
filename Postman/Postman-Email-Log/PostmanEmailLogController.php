@@ -217,7 +217,11 @@ class PostmanEmailLogController {
 			if ( $success ) {
 				$this->logger->debug( 'Email was successfully re-sent' );
 				// the message was sent successfully, generate an appropriate message for the user
-				$statusMessage = sprintf( __( 'Your message was delivered (%d ms) to the SMTP server! Congratulations :)', 'post-smtp' ), $result ['time'] );
+				$statusMessage = sprintf(
+					/* translators: %d: delivery time in milliseconds. */
+					__( 'Your message was delivered (%d ms) to the SMTP server! Congratulations :)', 'post-smtp' ),
+					$result ['time']
+				);
 
 				// compose the JSON response for the caller
 				$response = array(
@@ -432,9 +436,11 @@ class PostmanEmailLogController {
 		// only do this for administrators
 		if ( PostmanUtils::isAdmin() ) {
 			$this->logger->trace( 'created PostmanEmailLog admin menu item' );
-			/*
-			Translators where (%s) is the name of the plugin */
-			$pageTitle = sprintf( __( '%s Email Log', 'post-smtp' ), __( 'Post SMTP', 'post-smtp' ) );
+			$pageTitle = sprintf(
+				/* translators: %s: plugin name. */
+				__( '%s Email Log', 'post-smtp' ),
+				__( 'Post SMTP', 'post-smtp' )
+			);
 			$pluginName = _x( 'Email Log', 'The log of Emails that have been delivered', 'post-smtp' );
 
 			$page = add_submenu_page( PostmanViewController::POSTMAN_MENU_SLUG, $pageTitle, $pluginName, Postman::MANAGE_POSTMAN_CAPABILITY_LOGS, 'postman_email_log', array( $this, 'postman_render_email_page' ) );
