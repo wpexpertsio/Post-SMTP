@@ -60,7 +60,10 @@ if ( ! class_exists( 'PostmanMessage' ) ) {
 			$message = __( '<code>%1$s</code> property of a <code>PostmanMessage</code> object is <strong>not supported</strong>. For now all of this class properties are private.', 'post-smtp' );
 
 			if ( WP_DEBUG ) {
-				trigger_error( sprintf( $message, $name ) );
+				trigger_error(
+					wp_kses_post( sprintf( $message, esc_html( $name ) ) ),
+					E_USER_WARNING
+				);
 			}
 		}
 
@@ -72,7 +75,20 @@ if ( ! class_exists( 'PostmanMessage' ) ) {
 			$message = __( '<code>%1$s</code> method of a <code>PostmanMessage</code> object is <strong>not supported</strong>. Use one of the following methods <pre><code>%2$s</code></pre>', 'post-smtp' );
 
 			if ( WP_DEBUG ) {
-				trigger_error( sprintf( $message, $name, print_r( $methods, true ) ) );
+				$method_names = array();
+				foreach ( $methods as $method ) {
+					$method_names[] = $method->getName();
+				}
+				trigger_error(
+					wp_kses_post(
+						sprintf(
+							$message,
+							esc_html( $name ),
+							esc_html( implode( ', ', $method_names ) )
+						)
+					),
+					E_USER_WARNING
+				);
 			}
 		}
 

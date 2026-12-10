@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if( ! class_exists( 'Postman_Email_Tester' ) ):
 class Postman_Email_Tester {
 

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if( !class_exists( 'PostmanEmailLogsMigration' ) ):
 class PostmanEmailLogsMigration {
     
@@ -154,9 +158,9 @@ class PostmanEmailLogsMigration {
         ?>
         <div class="notice ps-db-update-notice <?php echo esc_attr( $dismissible ); ?>" style="border: 1px solid #2271b1; border-left-width: 4px;">
             <input type="hidden" value="<?php echo esc_attr( $security ); ?>" class="ps-security">
-            <p><b><?php _e( 'Post SMTP database update required', 'post-smtp' ); ?></b></p>
+            <p><b><?php esc_html_e( 'Post SMTP database update required', 'post-smtp' ); ?></b></p>
             <?php if( $this->have_old_logs && !$this->migrating && !$this->is_migrated() ): ?>
-                <p><?php echo _e( 'Post SMTP has been updated! To keep things running smoothly, we have to update your database to the newest version, migrate email logs to new system. The database update process runs in the background and may take a little while, so please be patient.', 'post-smtp' ); ?></p>
+                <p><?php esc_html_e( 'Post SMTP has been updated! To keep things running smoothly, we have to update your database to the newest version, migrate email logs to new system. The database update process runs in the background and may take a little while, so please be patient.', 'post-smtp' ); ?></p>
                 <a href="<?php echo esc_url( $migration_url ) ?>" class="button button-primary">Update and Migrate Logs</a>
             <?php endif; ?>
             <?php if(  
@@ -166,7 +170,7 @@ class PostmanEmailLogsMigration {
                 &&
                 ( $current_page !== 'postman_email_log' )
             ): ?>
-                <p><?php echo _e( 'Post SMTP is migrating logs to new system.', 'post-smtp' ); ?></p>
+                <p><?php esc_html_e( 'Post SMTP is migrating logs to new system.', 'post-smtp' ); ?></p>
                 <a href="<?php echo esc_url( $status_url ); ?>" class="button button-secondary">View Progress →</a>
             <?php endif; ?>
             <?php
@@ -179,8 +183,16 @@ class PostmanEmailLogsMigration {
                 &&
                 $new_logging
             ): ?>
-                <p><?php echo _e( 'Great! You have successfully migrated to new logs.', 'post-smtp' ); ?> 
-                    <?php echo file_exists( $this->logging_file ) ? '<a href="'.$this->logging_file_url.'" target="_blank">View Migration Log</a>' : ''; ?>
+                <p><?php esc_html_e( 'Great! You have successfully migrated to new logs.', 'post-smtp' ); ?>
+                    <?php
+                    if ( file_exists( $this->logging_file ) ) {
+                        printf(
+                            '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+                            esc_url( $this->logging_file_url ),
+                            esc_html__( 'View Migration Log', 'post-smtp' )
+                        );
+                    }
+                    ?>
                 </p>
                 <a href="<?php echo esc_url( $switch_back ); ?>" class="button button-primary">View old logs</a>
                 <a href="<?php echo esc_url( $delete_url ); ?>" class="button button-primary">Delete old Logs</a>
@@ -190,7 +202,7 @@ class PostmanEmailLogsMigration {
                 && 
                 ( isset( $_GET['page'] ) && $_GET['page'] == 'postman_email_log' ) 
             ): ?>
-                <p><?php _e( 'Post SMTP is migrating logs to new system.', 'post-smtp' ); ?></p>
+                <p><?php esc_html_e( 'Post SMTP is migrating logs to new system.', 'post-smtp' ); ?></p>
             <?php endif; ?>
             <?php if( 
                 !$new_logging
@@ -453,15 +465,18 @@ class PostmanEmailLogsMigration {
             ),
             OBJECT_K
         );
-        $log_ids = array_keys( $logs );
-        $log_ids = implode( ',', $log_ids );
+        $log_ids = array_values( array_filter( array_map( 'absint', array_keys( $logs ) ) ) );
 
-        $this->log( 'Info: `get_old_logs` Log IDs: ' . $log_ids );
+        $this->log( 'Info: `get_old_logs` Log IDs: ' . implode( ',', $log_ids ) );
 
-        if( $log_ids ) {
+        if ( ! empty( $log_ids ) ) {
 
+            $in_clause = $this->build_post_id_in_clause( $log_ids );
             $logs_meta = $wpdb->get_results(
-                "SELECT post_id as ID, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$log_ids});"
+                $wpdb->prepare(
+                    "SELECT post_id as ID, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN ({$in_clause['placeholders']})",
+                    ...$in_clause['ids']
+                )
             );
 
             $this->log( 'Info: `get_old_logs` Logs Meta ' );
@@ -477,9 +492,7 @@ class PostmanEmailLogsMigration {
 
                 $this->log( 'Error: `get_old_logs` No logs meta found: ', $logs_meta );
 
-                $log_ids = explode( ',', $log_ids );
-
-                foreach( $log_ids as $ID ) {
+                foreach ( $log_ids as $ID ) {
 
                     $this->log( 'Error: `get_old_logs` Marking as pinged: ' . $ID );
 
@@ -593,21 +606,26 @@ class PostmanEmailLogsMigration {
                 WHERE post_type = 'postman_sent_mail';",
                 OBJECT_K
             );
-            $log_ids = array_keys( $result );
-            $log_ids = implode( ',', $log_ids );
+            $log_ids = array_values( array_filter( array_map( 'absint', array_keys( $result ) ) ) );
 
-            $this->log( 'Info: `trash_all_old_logs` Delete log IDs: ' . $log_ids );
+            $this->log( 'Info: `trash_all_old_logs` Delete log IDs: ' . implode( ',', $log_ids ) );
 
-            $result = $wpdb->get_results(
-                "DELETE p.*, pm.*
-                FROM {$wpdb->posts} AS p
-                INNER JOIN 
-                {$wpdb->postmeta} AS pm
-                ON p.ID = pm.post_id
-                WHERE p.post_type = 'postman_sent_mail' && p.ID IN ({$log_ids});"
-            );
-
-            $result = $result ? 'Successfully deleted' : 'Failed';
+            if ( ! empty( $log_ids ) ) {
+                $in_clause = $this->build_post_id_in_clause( $log_ids );
+                $delete_result = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "DELETE p.*, pm.*
+                        FROM {$wpdb->posts} AS p
+                        INNER JOIN {$wpdb->postmeta} AS pm
+                        ON p.ID = pm.post_id
+                        WHERE p.post_type = 'postman_sent_mail' AND p.ID IN ({$in_clause['placeholders']})",
+                        ...$in_clause['ids']
+                    )
+                );
+                $result = $delete_result ? 'Successfully deleted' : 'Failed';
+            } else {
+                $result = 'Failed';
+            }
 
             $this->log( 'Info: `trash_all_old_logs` Delete result: ' . print_r( $result, true ) );
 
@@ -879,21 +897,26 @@ class PostmanEmailLogsMigration {
                 WHERE post_type = 'postman_sent_mail';",
                 OBJECT_K
             );
-            $log_ids = array_keys( $result );
-            $log_ids = implode( ',', $log_ids );
+            $log_ids = array_values( array_filter( array_map( 'absint', array_keys( $result ) ) ) );
 
-            $this->log( 'Info: `trash_all_old_logs` Delete log IDs: ' . $log_ids );
+            $this->log( 'Info: `trash_all_old_logs` Delete log IDs: ' . implode( ',', $log_ids ) );
 
-            $result = $wpdb->get_results(
-                "DELETE p.*, pm.*
-                FROM {$wpdb->posts} AS p
-                INNER JOIN 
-                {$wpdb->postmeta} AS pm
-                ON p.ID = pm.post_id
-                WHERE p.post_type = 'postman_sent_mail' && p.ID IN ({$log_ids});"
-            );
-
-            $result = $result ? 'Successfully deleted' : 'Failed';
+            if ( ! empty( $log_ids ) ) {
+                $in_clause = $this->build_post_id_in_clause( $log_ids );
+                $delete_result = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "DELETE p.*, pm.*
+                        FROM {$wpdb->posts} AS p
+                        INNER JOIN {$wpdb->postmeta} AS pm
+                        ON p.ID = pm.post_id
+                        WHERE p.post_type = 'postman_sent_mail' AND p.ID IN ({$in_clause['placeholders']})",
+                        ...$in_clause['ids']
+                    )
+                );
+                $result = $delete_result ? 'Successfully deleted' : 'Failed';
+            } else {
+                $result = 'Failed';
+            }
 
             $this->log( 'Info: `trash_all_old_logs` Delete result: ' . print_r( $result, true ) );
 
@@ -901,6 +924,21 @@ class PostmanEmailLogsMigration {
 
         }
 
+    }
+
+    /**
+     * Build placeholders and values for a prepared IN ( ) clause of post IDs.
+     *
+     * @param int[] $ids Post IDs.
+     * @return array{placeholders: string, ids: int[]}
+     */
+    private function build_post_id_in_clause( array $ids ) {
+        $ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
+
+        return array(
+            'placeholders' => implode( ', ', array_fill( 0, count( $ids ), '%d' ) ),
+            'ids'          => $ids,
+        );
     }
 
 }

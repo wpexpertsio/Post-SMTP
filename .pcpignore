@@ -1,9 +1,10 @@
-# Plugin Check exclusions for Post SMTP (revamp / org-ready paths).
-# Use: wp plugin check post-smtp --use-pcpignore --require=wp-content/plugins/plugin-check/cli.php
+# Plugin Check exclusions for Post SMTP revamp scope (local + CI).
+# Always run: wp plugin check post-smtp --use-pcpignore
+# Or in WP Admin: Tools → Plugin Check → check "Use .pcpignore custom exclusions"
+#
+# Do not ship .pcpignore to wordpress.org — listed in .distignore (avoids hidden_files on full scans of release zips).
 # vendor/ and node_modules/ are excluded by Plugin Check by default.
 
-Postman/
-includes/
 kernel/Libraries/
 script/
 style/

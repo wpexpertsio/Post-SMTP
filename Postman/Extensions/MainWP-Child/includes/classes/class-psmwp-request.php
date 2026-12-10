@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Ensure Post SMTP logging helpers are available.
 if ( ! function_exists( 'postman_add_log_meta' ) && defined( 'POST_SMTP_PATH' ) ) {
 	require_once POST_SMTP_PATH . '/includes/postman-functions.php';

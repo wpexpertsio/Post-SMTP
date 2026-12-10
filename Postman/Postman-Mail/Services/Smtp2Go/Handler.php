@@ -50,11 +50,11 @@
 						$succeeded = isset( $api_data['succeeded'] ) ? (int) $api_data['succeeded'] : 1;
 						$failed = isset( $api_data['failed'] ) ? (int) $api_data['failed'] : 0;
 						if ( $succeeded === 0 || $failed > 0 ) {
-							$message = __( 'SMTP2Go reported a failure.', 'post-smtp' );
+							$message = esc_html__( 'SMTP2Go reported a failure.', 'post-smtp' );
 							if ( ! empty( $api_data['failures'] ) && is_array( $api_data['failures'] ) ) {
-								$message = implode( ' ', $api_data['failures'] );
+								$message = esc_html( implode( ' ', array_map( 'strval', $api_data['failures'] ) ) );
 							} elseif ( ! empty( $api_data['failures'] ) && is_string( $api_data['failures'] ) ) {
-								$message = $api_data['failures'];
+								$message = esc_html( $api_data['failures'] );
 							}
 							throw new Exception( $message );
 						}

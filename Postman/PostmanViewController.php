@@ -597,9 +597,9 @@ if ( ! class_exists( 'PostmanViewController' ) ) {
 						            printf(
 							            '<p>%s <a href="%s">%s</a>%s</p>',
 							            esc_html__( 'Please consider', 'post-smtp' ),
-							            esc_url( 'https://wordpress.org/support/plugin/post-smtp/reviews/?filter=5' ),
+							            esc_url( 'https://wordpress.org/support/plugin/post-smtp/reviews/' ),
 							            esc_html__( 'leaving a review', 'post-smtp' ),
-							            __( 'to help spread the word! :D', 'post-smtp' )
+							            esc_html__( 'to help spread the word! :D', 'post-smtp' )
 						            );
 					            }
 

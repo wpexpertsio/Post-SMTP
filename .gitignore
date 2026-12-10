@@ -6,3 +6,6 @@
 admin-app/node_modules/
 *.log
 .DS_Store
+
+# HTMLPurifier runtime serializer cache (lives in uploads when configured; ignore if fallback writes in-tree).
+kernel/Libraries/htmlpurifier/HTMLPurifier/DefinitionCache/Serializer/**

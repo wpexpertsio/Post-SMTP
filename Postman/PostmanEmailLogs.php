@@ -71,7 +71,7 @@ class PostmanEmailLogs {
 
             // Check if user has permission to view email logs
             if ( ! current_user_can( Postman::MANAGE_POSTMAN_CAPABILITY_LOGS ) ) {
-                wp_die( __( 'Sorry, you are not allowed to access this page.', 'post-smtp' ) );
+                wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'post-smtp' ) );
             }
 
             // Print
@@ -93,7 +93,7 @@ class PostmanEmailLogs {
 			    $msg = $this->purify_html( $msg );
             }
 
-        	echo $is_html_message ? $msg : '<pre>' . esc_html( $msg ) . '</pre>';
+        	echo $is_html_message ? wp_kses_post( $msg ) : '<pre>' . esc_html( $msg ) . '</pre>';
             die;
 
         }
@@ -142,6 +142,10 @@ class PostmanEmailLogs {
         $config->set( 'CSS.MaxImgLength', null );
         // this library is removing display:flex how can we fix it?
         $config->set( 'CSS.AllowTricky', true );
+
+		if ( class_exists( '\PostSMTP\Kernel\Libraries\LibraryLoader' ) ) {
+			$config->set( 'Cache.SerializerPath', \PostSMTP\Kernel\Libraries\LibraryLoader::htmlpurifierSerializerPath() );
+		}
 
 		// Initialize HTMLPurifier.
 		$purifier = new HTMLPurifier( $config);

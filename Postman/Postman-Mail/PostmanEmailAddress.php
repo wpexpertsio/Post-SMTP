@@ -56,11 +56,20 @@ if (! class_exists ( 'PostmanEmailAddress' )) {
 		public function validate($desc = '') {
 			if (! PostmanUtils::validateEmail ( $this->email )) {
 				if (empty ( $desc )) {
-					/* Translators: Where %s is the email address */
-					$message = sprintf ( 'Invalid e-mail address "%s"', $this->email );
+					/* Translators: %s: email address */
+					$message = sprintf(
+						/* translators: %s: invalid email address */
+						__( 'Invalid e-mail address "%s"', 'post-smtp' ),
+						esc_html( $this->email )
+					);
 				} else {
-					/* Translators: Where (1) is the header name (eg. To) and (2) is the email address */
-					$message = sprintf ( 'Invalid "%1$s" e-mail address "%2$s"', $desc, $this->email );
+					/* Translators: 1: header name (e.g. To), 2: email address */
+					$message = sprintf(
+						/* translators: 1: header name, 2: invalid email address */
+						__( 'Invalid "%1$s" e-mail address "%2$s"', 'post-smtp' ),
+						esc_html( $desc ),
+						esc_html( $this->email )
+					);
 				}
 				$logger = new PostmanLogger ( get_class ( $this ) );
 				$logger->warn ( $message );

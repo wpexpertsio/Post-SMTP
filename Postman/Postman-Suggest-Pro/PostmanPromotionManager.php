@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if( ! class_exists( 'Postman_Promotion_Manager' ) ):
 class Postman_Promotion_Manager {
 

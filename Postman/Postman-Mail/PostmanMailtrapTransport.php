@@ -201,12 +201,14 @@ class PostmanMailtrapTransport extends PostmanAbstractModuleTransport implements
 
         printf(
             '<p id="wizard_mailtrap_auth_help">%s</p>',
-            sprintf(
-                /* translators: 1: signup URL, 2: vendor name, 3: API token URL. */
-                __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API token</a> below.', 'post-smtp' ),
-                'https://mailtrap.io/',
-                'mailtrap.io',
-                'https://mailtrap.io/api-tokens'
+            wp_kses_post(
+                sprintf(
+                    /* translators: 1: signup URL, 2: vendor name, 3: API token URL. */
+                    __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API token</a> below.', 'post-smtp' ),
+                    esc_url( 'https://mailtrap.io/' ),
+                    esc_html( 'mailtrap.io' ),
+                    esc_url( 'https://mailtrap.io/api-tokens' )
+                )
             )
         );
 
@@ -218,7 +220,7 @@ class PostmanMailtrapTransport extends PostmanAbstractModuleTransport implements
      */
     public function mailtrap_api_key_callback() {
 
-        printf ( '<input type="password" autocomplete="off" id="mailtrap_api_key" name="postman_options[mailtrap_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getMailtrapApiKey() ? esc_attr ( PostmanUtils::obfuscatePassword ( $this->options->getMailtrapApiKey() ) ) : '', __ ( 'Required', 'post-smtp' ) );
+        printf ( '<input type="password" autocomplete="off" id="mailtrap_api_key" name="postman_options[mailtrap_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getMailtrapApiKey() ? esc_attr ( PostmanUtils::obfuscatePassword ( $this->options->getMailtrapApiKey() ) ) : '', esc_attr__( 'Required', 'post-smtp' ) );
         print ' <input type="button" id="toggleMailtrapApiKey" value="Show Password" class="button button-secondary" style="visibility:hidden" />';
 
     }
@@ -261,9 +263,9 @@ class PostmanMailtrapTransport extends PostmanAbstractModuleTransport implements
     public function printWizardAuthenticationStep() {
         print '<section class="wizard_mailtrap">';
         $this->printMailtrapAuthSectionInfo();
-        printf ( '<label for="api_key">%s</label>', __ ( 'API Token', 'post-smtp' ) );
+        printf ( '<label for="api_key">%s</label>', esc_html__( 'API Token', 'post-smtp' ) );
         print '<br />';
-        print $this->mailtrap_api_key_callback();
+        $this->mailtrap_api_key_callback();
         print '</section>';
     }
 

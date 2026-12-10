@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! class_exists( 'PSD_Rest_API' ) ) {
 	/**
 	 * class PSD_Rest_API

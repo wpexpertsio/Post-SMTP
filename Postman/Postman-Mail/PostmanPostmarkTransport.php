@@ -197,12 +197,14 @@ if( !class_exists( 'PostmanPostmarkTransport' ) ):
 
             printf(
                 '<p id="wizard_postmark_auth_help">%s</p>',
-                sprintf(
-                    /* translators: 1: signup URL, 2: vendor name, 3: API token URL. */
-                    __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API Token</a> below.', 'post-smtp' ),
-                    'https://postmarkapp.com/',
-                    'postmarkapp.com',
-                    'https://account.postmarkapp.com/sign_up'
+                wp_kses_post(
+                    sprintf(
+                        /* translators: 1: signup URL, 2: vendor name, 3: API token URL. */
+                        __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API Token</a> below.', 'post-smtp' ),
+                        esc_url( 'https://postmarkapp.com/' ),
+                        esc_html( 'postmarkapp.com' ),
+                        esc_url( 'https://account.postmarkapp.com/sign_up' )
+                    )
                 )
             );
 
@@ -214,7 +216,7 @@ if( !class_exists( 'PostmanPostmarkTransport' ) ):
          */
         public function postmark_api_key_callback() {
 
-            printf ( '<input type="password" autocomplete="off" id="postmark_api_key" name="postman_options[postmark_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getPostmarkApiKey() ? esc_attr ( PostmanUtils::obfuscatePassword ( $this->options->getPostmarkApiKey() ) ) : '', __ ( 'Required', 'post-smtp' ) );
+            printf ( '<input type="password" autocomplete="off" id="postmark_api_key" name="postman_options[postmark_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getPostmarkApiKey() ? esc_attr ( PostmanUtils::obfuscatePassword ( $this->options->getPostmarkApiKey() ) ) : '', esc_attr__( 'Required', 'post-smtp' ) );
             print ' <input type="button" id="togglePostmarkApiKey" value="Show Password" class="button button-secondary" style="visibility:hidden" />';
 
         }
@@ -278,9 +280,9 @@ if( !class_exists( 'PostmanPostmarkTransport' ) ):
         public function printWizardAuthenticationStep() {
             print '<section class="wizard_postmark">';
             $this->printPostmarkAuthSectionInfo();
-            printf ( '<label for="api_key">%s</label>', __ ( 'API Key', 'post-smtp' ) );
+            printf ( '<label for="api_key">%s</label>', esc_html__( 'API Key', 'post-smtp' ) );
             print '<br />';
-            print $this->postmark_api_key_callback();
+            $this->postmark_api_key_callback();
             print '
             <div class="postmark-documentation">
                 <div>

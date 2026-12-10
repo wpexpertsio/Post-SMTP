@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if( !class_exists( 'PSMWP_Rest_API' ) ):
 
 class PSMWP_Rest_API {

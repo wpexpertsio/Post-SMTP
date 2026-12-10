@@ -213,7 +213,13 @@ class PostmanConnectivityTestController {
 		);
 		printf(
 			'<p class="portquiz" style="display:none; font-size:0.8em">* %s</p>',
-			wp_kses_post( sprintf( __( 'According to %s', 'post-smtp' ), $portquiz_net ) )
+			wp_kses_post(
+				sprintf(
+					/* translators: %s: portquiz.net link. */
+					__( 'According to %s', 'post-smtp' ),
+					$portquiz_net
+				)
+			)
 		);
 		printf( '<p class="ajax-loader" style="display:none"><img src="%s" alt=""/></p>', esc_url( plugins_url( 'post-smtp/style/ajax-loader.gif' ) ) );
 		echo '<section id="conclusion" style="display:none">';

@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $postman_dismiss_donation = get_option('postman_dismiss_donation');
 
 if ( empty( $postman_dismiss_donation ) || isset( $in_wizard ) ) : ?>

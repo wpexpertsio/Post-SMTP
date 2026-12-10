@@ -257,7 +257,7 @@ class PostmanMailjetMailEngine implements PostmanMailEngine {
                 continue;
             }
             $error_details = ! empty( $mailjet_message['Errors'] ) ? wp_json_encode( $mailjet_message['Errors'] ) : $body;
-            throw new Exception( sprintf( 'Mailjet API error: %s', $error_details ) );
+            throw new Exception( sprintf( 'Mailjet API error: %s', esc_html( $error_details ) ) );
         }
     }
 }

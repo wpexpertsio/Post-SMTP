@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Post_SMTP_Mobile_Rest_API_V2 {
 	
 	private $filter = '';

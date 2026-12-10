@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /*
  * Florian Sager, 06.08.2008, sager@agitos.de, http://www.agitos.de
  *

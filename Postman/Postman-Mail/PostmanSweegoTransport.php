@@ -94,10 +94,19 @@ class PostmanSweegoTransport extends PostmanAbstractModuleTransport implements P
         add_settings_field('sweego_api_key', __('API Key', 'post-smtp'), array($this, 'sweego_api_key_callback'), self::SWEEGO_AUTH_OPTIONS, self::SWEEGO_AUTH_SECTION);
     }
     public function printSweegoAuthSectionInfo() {
-        printf('<p id="wizard_sweego_auth_help">%s</p>', sprintf(__('Enter your Sweego <a href="https://app.sweego.io/login" target="_blank">API key</a> and endpoint below.', 'post-smtp')));
+        printf(
+            '<p id="wizard_sweego_auth_help">%s</p>',
+            wp_kses_post(
+                sprintf(
+                    /* translators: %s: Sweego login URL. */
+                    __( 'Enter your Sweego <a href="%s" target="_blank">API key</a> and endpoint below.', 'post-smtp' ),
+                    esc_url( 'https://app.sweego.io/login' )
+                )
+            )
+        );
     }
     public function sweego_api_key_callback() {
-        printf('<input type="password" autocomplete="off" id="sweego_api_key" name="postman_options[sweego_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getSweegoApiKey() ? esc_attr(PostmanUtils::obfuscatePassword($this->options->getSweegoApiKey())) : '', __('Required', 'post-smtp'));
+        printf('<input type="password" autocomplete="off" id="sweego_api_key" name="postman_options[sweego_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getSweegoApiKey() ? esc_attr(PostmanUtils::obfuscatePassword($this->options->getSweegoApiKey())) : '', esc_attr__( 'Required', 'post-smtp' ));
         print ' <input type="button" id="toggleSweegoApiKey" value="Show Password" class="button button-secondary" style="visibility:hidden" />';
     }
     public function registerStylesAndScripts() {
@@ -120,9 +129,9 @@ class PostmanSweegoTransport extends PostmanAbstractModuleTransport implements P
     public function printWizardAuthenticationStep() {
         print '<section class="wizard_sweego">';
         $this->printSweegoAuthSectionInfo();
-        printf('<label for="api_key">%s</label>', __('API Key', 'post-smtp'));
+        printf('<label for="api_key">%s</label>', esc_html__( 'API Key', 'post-smtp' ));
         print '<br />';
-        print $this->sweego_api_key_callback();
+        $this->sweego_api_key_callback();
         print '</section>';
     }
     public function getLogoURL() {

@@ -1,3 +1,10 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+?>
 <div class="wrap">
     <h1>Post SMTP Email Logs</h1>
     <?php 
@@ -10,7 +17,7 @@
      */
     do_action( 'post_smtp_before_logs_table' );
     ?>
-    <input type="hidden" id="ps-email-log-nonce" value="<?php echo wp_create_nonce( 'security' ) ?>" />
+    <input type="hidden" id="ps-email-log-nonce" value="<?php echo esc_attr( wp_create_nonce( 'security' ) ); ?>" />
     <table width="100%" id="ps-email-log">
         <thead>
             <tr>
@@ -47,7 +54,7 @@
             <a href="<?php echo esc_url( post_smtp_utm_promo_url( 'cyber-monday-sale', 'email-log_promo-banner' ) ); ?>" target="_blank">
                 <img src="<?php echo esc_url( POST_SMTP_ASSETS . 'images/bfcm-2024/dashboard.png' ) ?>" style="width: 100%;" />
             </a>
-            <a href="<?php echo admin_url( 'admin.php?action=ps-skip-bfcm' ); ?>" style="font-size: 10px;">Not interested, Hide for now.</a>
+            <a href="<?php echo esc_url( admin_url( 'admin.php?action=ps-skip-bfcm' ) ); ?>" style="font-size: 10px;"><?php esc_html_e( 'Not interested, Hide for now.', 'post-smtp' ); ?></a>
             <?php
 
             }

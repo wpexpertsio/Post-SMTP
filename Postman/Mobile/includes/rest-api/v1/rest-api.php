@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 use PostSMTP\Mobile\MobileAppAuthKey;
 
 class Post_SMTP_Mobile_Rest_API {

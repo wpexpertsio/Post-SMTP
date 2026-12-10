@@ -1,0 +1,20 @@
+# Files excluded from wordpress.org plugin ZIP (SVN/build). Not scanned in directory checks when omitted from release.
+# Dev-only tooling — keep in git, do not ship to wp.org.
+
+/.git
+/.github
+/.gitignore
+/.pcpignore
+/.distignore
+/.idea
+/.tools
+/.build-tmp
+/scripts
+/security
+/dev
+/tests
+/admin-app
+/admin-app/node_modules
+
+# Build / QA tooling inside legacy trees
+Postman/Mobile/includes/phpqrcode/tools/

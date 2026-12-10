@@ -1,6 +1,8 @@
 <?php
 
-if( !class_exists( 'Post_SMTP_New_Wizard' ) ):
+defined( 'ABSPATH' ) || exit;
+
+if ( ! class_exists( 'Post_SMTP_New_Wizard' ) ) :
 
 class Post_SMTP_New_Wizard {
 
@@ -35,9 +37,11 @@ class Post_SMTP_New_Wizard {
         'a'            =>  array(
             'href'          =>  array(),
             'target'        =>  array(),
+            'rel'           =>  array(),
             'class'         =>  array(),
             'id'            =>  array()
         ),
+        'strong'        =>  array(),
         'p'             =>  array(),
         'h3'            =>  array(
             'class'         =>  array(),
@@ -135,7 +139,7 @@ class Post_SMTP_New_Wizard {
         $is_active = ( isset( $_GET['step'] ) && $_GET['step'] == 2 ) ? 'ps-active-nav' : 'ps-in-active-nav';
         $in_active = ( isset( $_GET['step'] ) && $_GET['step'] != 1 ) ? '' : 'ps-active-nav';
         $selected_tansport = $this->options->getTransportType();
-        $socket = isset( $_GET['socket'] ) ? "{$_GET['socket']}-outer" : '';
+        $socket = isset( $_GET['socket'] ) ? sanitize_key( wp_unslash( $_GET['socket'] ) ) . '-outer' : '';
         // Add popup trigger file
         require_once POST_SMTP_PATH. '/Postman/Popup/popup.php';
         ?>
@@ -144,7 +148,7 @@ class Post_SMTP_New_Wizard {
         <div class="wrap">
             <div class="ps-wizard-top">
                 <div class="ps-logo">
-                    <img src="<?php echo esc_attr( POST_SMTP_ASSETS ) . '/images/logos/post-smtp-logo-large.svg'; ?>" width="250px" />
+                    <img src="<?php echo esc_url( POST_SMTP_ASSETS . '/images/logos/post-smtp-logo-large.svg' ); ?>" width="250" alt="" />
                 </div>
                 <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman' ) ); ?>" class="button ps-back-dashboard">
                     <?php esc_html_e( 'Back to Dashboard', 'post-smtp' ); ?>
@@ -157,22 +161,22 @@ class Post_SMTP_New_Wizard {
                         <table>
                                 <tr class="ps-wizard-step-start <?php echo esc_attr( $in_active ) ?>">
                                     <td class="ps-wizard-circle"><span class="ps-tick dashicons dashicons-yes-alt"></span></td>
-                                    <td class="ps-wizard-text"><?php _e( 'Choose your SMTP Mailer', 'post-smtp' ) ?></td>
+                                    <td class="ps-wizard-text"><?php esc_html_e( 'Choose your SMTP Mailer', 'post-smtp' ) ?></td>
                                     <td class="ps-wizard-edit"><span class="dashicons dashicons-edit" data-step="1"></span></td>
                                 </tr>
                                 <tr class="ps-wizard-step-between <?php echo esc_attr( $is_active ) ?>">
                                     <td class="ps-wizard-circle"><span class="ps-tick dashicons dashicons-yes-alt"><span class="ps-wizard-line"></span></span></td>
-                                    <td class="ps-wizard-text"><?php _e( 'Configure Mailer Settings', 'post-smtp' ) ?></td>
+                                    <td class="ps-wizard-text"><?php esc_html_e( 'Configure Mailer Settings', 'post-smtp' ) ?></td>
                                     <td class="ps-wizard-edit"><span class="dashicons dashicons-edit" data-step="2"></span></td>
                                 </tr>
                                 <tr class="ps-wizard-step-between ps-in-active-nav">
                                     <td class="ps-wizard-circle"><span class="ps-tick dashicons dashicons-yes-alt"><span class="ps-wizard-line"></span></span></td>
-                                    <td class="ps-wizard-text"><?php _e( 'Send Test Email', 'post-smtp' ) ?></td>
+                                    <td class="ps-wizard-text"><?php esc_html_e( 'Send Test Email', 'post-smtp' ) ?></td>
                                     <td class="ps-wizard-edit"><span class="dashicons dashicons-edit" data-step="3"></span></td>
                                 </tr>
                                 <tr class="ps-wizard-step-end ps-in-active-nav finished">
                                     <td class="ps-wizard-circle"><span class="ps-tick dashicons dashicons-yes-alt"><span class="ps-wizard-line"></span></span></td>
-                                    <td class="ps-wizard-text"><?php _e( 'Finish', 'post-smtp' ); ?></td>
+                                    <td class="ps-wizard-text"><?php esc_html_e( 'Finish', 'post-smtp' ); ?></td>
                                     <td class="ps-wizard-edit"><span class="dashicons dashicons-edit" data-step="4"></span></td>
                                 </tr>
                             </table>
@@ -309,7 +313,7 @@ class Post_SMTP_New_Wizard {
                                             <div class="ps-wizard-socket-radio-outer">
                                                 <div class="ps-wizard-socket-radio <?php echo !empty( $is_pro ) ? esc_attr( $is_pro ) . '-outer' : ''; ?>" <?php echo !empty( $is_pro ) ? 'data-url="' . esc_url( $product_url ) . '"' : ''; ?>>
                                                     <?php if( !empty( $is_pro ) ): ?>
-                                                        <span class="<?php echo $is_pro . '-tag' ?>">PRO</span>
+                                                        <span class="<?php echo esc_attr( $is_pro . '-tag' ); ?>">PRO</span>
                                                     <?php endif; ?>
                                                     <?php if( empty( $is_pro ) ) : ?> <label for="ps-wizard-socket-<?php echo esc_attr( $slug ); ?>"><?php endif; ?>                                                    
                                                         <?php if( empty( $is_pro ) ) : ?> 
@@ -339,26 +343,34 @@ class Post_SMTP_New_Wizard {
                                         <div class="wizrd_footer">
                                             <div class="box">
                                                 <p>
-                                                    <?php echo sprintf(
-                                                        '%1$s <i><a style="color: #707070;" target="_blank" href="%2$s">%3$s</a></i>',
-                                                        __( 'Need help in choosing one? Check out our ', 'post-smtp' ),
-                                                        esc_url( 'https://postmansmtp.com/docs/mailers/a-complete-guide-to-post-smtp-mailers/' ),
-                                                        __( ' Mailer Guide.', 'post-smtp' )
-                                                    ); ?>
+                                                    <?php
+                                                    echo wp_kses_post(
+                                                        sprintf(
+                                                            '%1$s <i><a style="color: #707070;" target="_blank" rel="noopener noreferrer" href="%2$s">%3$s</a></i>',
+                                                            esc_html__( 'Need help in choosing one? Check out our ', 'post-smtp' ),
+                                                            esc_url( 'https://postmansmtp.com/docs/mailers/a-complete-guide-to-post-smtp-mailers/' ),
+                                                            esc_html__( ' Mailer Guide.', 'post-smtp' )
+                                                        )
+                                                    );
+                                                    ?>
                                                     </p>
 
                                                     <p>
-                                                        <?php echo sprintf(
-                                                        '%1$s <i><a style="color: #707070;" target="_blank" href="%2$s">%3$s</a></i>',
-                                                        __( 'Did we miss out on what you are looking for? Feel free to ', 'post-smtp' ),
-                                                        esc_url( 'https://postmansmtp.com/roadmap/' ),
-                                                        __( 'Suggest your Mailer.', 'post-smtp' )
-                                                    ); ?>
+                                                        <?php
+                                                        echo wp_kses_post(
+                                                            sprintf(
+                                                                '%1$s <i><a style="color: #707070;" target="_blank" rel="noopener noreferrer" href="%2$s">%3$s</a></i>',
+                                                                esc_html__( 'Did we miss out on what you are looking for? Feel free to ', 'post-smtp' ),
+                                                                esc_url( 'https://postmansmtp.com/roadmap/' ),
+                                                                esc_html__( 'Suggest your Mailer.', 'post-smtp' )
+                                                            )
+                                                        );
+                                                        ?>
                                             </div>
                                             <div class="box">
                                                 <div class="ps-wizard-step1-actions">
                                                     <p class="ps-wizard-error"></p>
-                                                    <button class="button button-primary ps-blue-btn ps-wizard-next-btn" data-step="1"><?php _e( 'Continue', 'post-smtp' ) ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
+                                                    <button class="button button-primary ps-blue-btn ps-wizard-next-btn" data-step="1"><?php esc_html_e( 'Continue', 'post-smtp' ) ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
                                                     <div style="clear: both"></div>
                                                 </div>         
                                             </div>
@@ -372,10 +384,10 @@ class Post_SMTP_New_Wizard {
 
                                             foreach( $this->sockets as $key => $title ) {
 
-                                                $active_socket = ( isset( $_GET['socket'] ) && $_GET['socket'] == $key ) ? 'style="display: block;"' : '';
+                                                $socket_active = isset( $_GET['socket'] ) && sanitize_key( wp_unslash( $_GET['socket'] ) ) === $key;
 
                                                 ?>
-                                                <div class="ps-form-ui ps-wizard-socket <?php echo esc_attr( $key ); ?>" <?php echo $active_socket; ?>>
+                                                <div class="ps-form-ui ps-wizard-socket <?php echo esc_attr( $key ); ?>" <?php echo $socket_active ? 'style="display:block;"' : ''; ?>>
                                                     <?php
                                                     // Custom display title for Office 365 transport
                                                     $display_title = $title;
@@ -383,7 +395,7 @@ class Post_SMTP_New_Wizard {
                                                         $display_title = 'Microsoft 365 / Outlook';
                                                     }
                                                     ?>
-                                                    <h3><?php echo $display_title == 'Default' ? '' : esc_attr( $display_title ); ?></h3>
+                                                    <h3><?php echo ( 'Default' === $display_title ) ? '' : esc_html( $display_title ); ?></h3>
                                                     <?php $this->render_socket_settings( $key ); ?>
                                                 </div>
                                                 <?php
@@ -394,15 +406,15 @@ class Post_SMTP_New_Wizard {
                                         ?>
                                     </div>
                                     <div class="ps-wizard-step ps-wizard-step-3">
-                                        <p style="color: #707070;"><?php _e( 'This step allows you to send an email message for testing. If there is a problem, Post SMTP will give up after 60 seconds.', 'post-smtp' ); ?></p>
+                                        <p style="color: #707070;"><?php esc_html_e( 'This step allows you to send an email message for testing. If there is a problem, Post SMTP will give up after 60 seconds.', 'post-smtp' ); ?></p>
                                         <div class="ps-form-ui">
                                             <div class="ps-form-control">
-                                                <div><label><?php _e( 'Recipient Email Address', 'post-smtp' ) ?></label></div>
-                                                <input type="text" class="ps-test-to" required data-error="Enter Recipient Email Address" name="postman_test_options[test_email]" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>" placeholder="Recipient Email Address">
-                                                <div class="ps-form-control-info"><?php _e( 'Enter the email address where you want to send a test email message.', 'post-smtp' ) ?></div>
-                                                <p style="color: #B3B3B3;" class="ps-form-control-info"><?php _e( 'Are your WordPress emails getting broken? Check out our guide on', 'post-smtp' ) ?> <a href="<?php echo esc_url( post_smtp_utm_url( 'fix-for-broken-emails/', 'setup-wizard', 'wizard_fix-broken-emails' ) ); ?>" target="_blank"><?php _e( 'how to fix Broken Emails', 'post-smtp' ) ?></a>.</p>
+                                                <div><label><?php esc_html_e( 'Recipient Email Address', 'post-smtp' ) ?></label></div>
+                                                <input type="text" class="ps-test-to" required data-error="<?php echo esc_attr__( 'Enter Recipient Email Address', 'post-smtp' ); ?>" name="postman_test_options[test_email]" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>" placeholder="<?php echo esc_attr__( 'Recipient Email Address', 'post-smtp' ); ?>">
+                                                <div class="ps-form-control-info"><?php esc_html_e( 'Enter the email address where you want to send a test email message.', 'post-smtp' ) ?></div>
+                                                <p style="color: #B3B3B3;" class="ps-form-control-info"><?php esc_html_e( 'Are your WordPress emails getting broken? Check out our guide on', 'post-smtp' ) ?> <a href="<?php echo esc_url( post_smtp_utm_url( 'fix-for-broken-emails/', 'setup-wizard', 'wizard_fix-broken-emails' ) ); ?>" target="_blank"><?php esc_html_e( 'how to fix Broken Emails', 'post-smtp' ) ?></a>.</p>
                                             </div>
-                                            <button class="button button-primary ps-blue-btn ps-wizard-send-test-email" data-step="3"><?php _e( 'Send Test Email', 'post-smtp' ) ?> <span class="dashicons dashicons-email"></span></button>
+                                            <button class="button button-primary ps-blue-btn ps-wizard-send-test-email" data-step="3"><?php esc_html_e( 'Send Test Email', 'post-smtp' ) ?> <span class="dashicons dashicons-email"></span></button>
                                             <div>
                                                 <p class="ps-wizard-error"></p>
                                                 <p class="ps-wizard-success"></p>
@@ -411,23 +423,26 @@ class Post_SMTP_New_Wizard {
                                         </div>
                                     </div>
                                     <div class="ps-wizard-step ps-wizard-step-4">
-                                        <h4 class="ps-feedback-heading"><span class="ps-heart">❤</span><?php _e( 'Share Your Feedback', 'post-smtp' ) ?></h4>
+                                        <h4 class="ps-feedback-heading"><span class="ps-heart">❤</span><?php esc_html_e( 'Share Your Feedback', 'post-smtp' ) ?></h4>
                                         <p><?php 
                                         /**
                                          * Translators: %1$s Text, %2$s URL, %3$s URL Text
                                          */
-                                        printf(
-                                            '%1$s <a href="%2$s" target="_blank">%3$s</a>',
-                                            __( 'We value your opinion on your experience with Post SMTP and would appreciate your feedback. ', 'post-smtp' ),
-                                            esc_url( 'https://wordpress.org/support/plugin/post-smtp/reviews/#new-post' ),
-                                            __( 'Leave a review here.', 'post-smtp' )
-                                        ) ?></p>
+                                        echo wp_kses_post(
+                                            sprintf(
+                                                '%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>',
+                                                esc_html__( 'We value your opinion on your experience with Post SMTP and would appreciate your feedback. ', 'post-smtp' ),
+                                                esc_url( 'https://wordpress.org/support/plugin/post-smtp/reviews/#new-post' ),
+                                                esc_html__( 'Leave a review here.', 'post-smtp' )
+                                            )
+                                        );
+                                        ?></p>
                                         <div class="ps-home-middle-right" style="background: #E2E9FB;">
                                             <div class="ps-mobile-notice-content">
                                                 <img src="<?php echo esc_url( POST_SMTP_URL . '/Postman/Wizard/assets/images/success-img.svg' ); ?>" >
                                             </div> 
                                             <div class="ps-mobile-notice-content">
-                                                <p class="ps-mobile-notice-content-title"><?php _e( 'The First & Only WP SMTP Plugin With a Mobile App', 'post-smtp' ); ?></p>
+                                                <p class="ps-mobile-notice-content-title"><?php esc_html_e( 'The First & Only WP SMTP Plugin With a Mobile App', 'post-smtp' ); ?></p>
                                                 <div class="ps-mobile-notice-features">
                                                     <div class="ps-mobile-feature-left">
                                                     <span class="ps-mobile-check">
@@ -444,7 +459,7 @@ class Post_SMTP_New_Wizard {
                                                             </defs>
                                                         </svg>
                                                         </span>
-                                                        <?php _e( 'Easy Email Tracking', 'post-smtp' ) ?>
+                                                        <?php esc_html_e( 'Easy Email Tracking', 'post-smtp' ) ?>
                                                         <br>
                                                         <span class="ps-mobile-check">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -460,7 +475,7 @@ class Post_SMTP_New_Wizard {
                                                             </defs>
                                                         </svg>
                                                         </span>
-                                                        <?php _e( 'Quickly View Error Details', 'post-smtp' ) ?>
+                                                        <?php esc_html_e( 'Quickly View Error Details', 'post-smtp' ) ?>
                                                         <br>
                                                         <span class="ps-mobile-check">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -476,7 +491,7 @@ class Post_SMTP_New_Wizard {
                                                             </defs>
                                                         </svg>
                                                         </span>
-                                                        <?php _e( 'Easy Email Tracking', 'post-smtp' ) ?>
+                                                        <?php esc_html_e( 'Easy Email Tracking', 'post-smtp' ) ?>
                                                     </div>
                                                     <div class="ps-mobile-feature-right">
                                                          <span class="ps-mobile-check">
@@ -493,7 +508,7 @@ class Post_SMTP_New_Wizard {
                                                             </defs>
                                                         </svg>
                                                         </span>
-                                                        <?php _e( 'Get Email Preview', 'post-smtp' ) ?>                                               
+                                                        <?php esc_html_e( 'Get Email Preview', 'post-smtp' ) ?>                                               
                                                         <br>
                                                         <span class="ps-mobile-check">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -509,7 +524,7 @@ class Post_SMTP_New_Wizard {
                                                             </defs>
                                                         </svg>
                                                         </span>
-                                                        <?php _e( 'Resend Failed Emails', 'post-smtp' ) ?>                                                    
+                                                        <?php esc_html_e( 'Resend Failed Emails', 'post-smtp' ) ?>                                                    
                                                         <br>
                                                         <span class="ps-mobile-check">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -525,7 +540,7 @@ class Post_SMTP_New_Wizard {
                                                             </defs>
                                                         </svg>
                                                         </span>
-                                                        <?php _e( 'Support multiple sites', 'post-smtp' ) ?>                                                      
+                                                        <?php esc_html_e( 'Support multiple sites', 'post-smtp' ) ?>                                                      
                                                     </div>
                                                 </div>
                                                 <div style="display: flex;">
@@ -552,28 +567,30 @@ class Post_SMTP_New_Wizard {
                             
                            
                             <div class="ps-wizard-step ps-wizard-step-2">
-                                <p class="ps-wizard-success"><?php echo ( isset( $_GET['success'] ) && isset( $_GET['msg'] ) ) ? sanitize_text_field( $_GET['msg'] ) : ''; ?></p>
-                                <p class="ps-wizard-error"><?php echo ( !isset( $_GET['success'] ) && isset( $_GET['msg'] ) ) ? sanitize_text_field( $_GET['msg'] ) : ''; ?></p>
-                                <a href="" data-step="1" class="ps-wizard-back"><span class="dashicons dashicons-arrow-left-alt"></span><?php _e( 'Back', 'post-smtp' ); ?></a>
-                                <button class="button button-primary ps-blue-btn ps-wizard-next-btn" data-step="2"></span><?php _e( 'Save and Continue', 'post-smtp' ) ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
+                                <p class="ps-wizard-success"><?php echo ( isset( $_GET['success'] ) && isset( $_GET['msg'] ) ) ? esc_html( sanitize_text_field( wp_unslash( $_GET['msg'] ) ) ) : ''; ?></p>
+                                <p class="ps-wizard-error"><?php echo ( ! isset( $_GET['success'] ) && isset( $_GET['msg'] ) ) ? esc_html( sanitize_text_field( wp_unslash( $_GET['msg'] ) ) ) : ''; ?></p>
+                                <a href="" data-step="1" class="ps-wizard-back"><span class="dashicons dashicons-arrow-left-alt"></span><?php esc_html_e( 'Back', 'post-smtp' ); ?></a>
+                                <button class="button button-primary ps-blue-btn ps-wizard-next-btn" data-step="2"></span><?php esc_html_e( 'Save and Continue', 'post-smtp' ) ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
                                 <div style="clear: both"></div>
                             </div>
                             <div class="ps-wizard-step ps-wizard-step-3">
-                                <a href="" data-step="2" class="ps-wizard-back"><span class="dashicons dashicons-arrow-left-alt"></span><?php _e( 'Back', 'post-smtp' ) ?></a>
-                                <button class="button button-primary ps-blue-btn ps-wizard-next-btn ps-finish-wizard" data-step="3"><?php _e( 'I\'ll send a test email later.', 'post-smtp' ) ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
+                                <a href="" data-step="2" class="ps-wizard-back"><span class="dashicons dashicons-arrow-left-alt"></span><?php esc_html_e( 'Back', 'post-smtp' ) ?></a>
+                                <button class="button button-primary ps-blue-btn ps-wizard-next-btn ps-finish-wizard" data-step="3"><?php esc_html_e( 'I\'ll send a test email later.', 'post-smtp' ) ?> <span class="dashicons dashicons-arrow-right-alt"></span></button>
                             </div>
                             <div class="ps-wizard-step ps-wizard-step-4">
                                 <div class="ps-wizard-congrates">
-                                    <h2>👏 <?php _e( 'Great you are all done!', 'post-smtp' ); ?></h2>
+                                    <h2>👏 <?php esc_html_e( 'Great you are all done!', 'post-smtp' ); ?></h2>
                                     <?php 
-                                    printf( 
-                                        '<a href="%1$s" style="font-size: 12px;">%2$s <b>%3$s</b> %4$s <b>%5$s</b> %6$s</a>', 
-                                        esc_url( admin_url( 'admin.php?page=postman/configuration' ) ),
-                                        __( 'Visit settings to setup', 'post-smtp' ),
-                                        __( 'Notifications', 'post-smtp' ),
-                                        __( 'and', 'post-smtp' ),
-                                        __( 'Fallback SMTP', 'post-smtp' ),
-                                        __( 'options.', 'post-smtp' )
+                                    echo wp_kses_post(
+                                        sprintf(
+                                            '<a href="%1$s" style="font-size: 12px;">%2$s <b>%3$s</b> %4$s <b>%5$s</b> %6$s</a>',
+                                            esc_url( admin_url( 'admin.php?page=postman/configuration' ) ),
+                                            esc_html__( 'Visit settings to setup', 'post-smtp' ),
+                                            esc_html__( 'Notifications', 'post-smtp' ),
+                                            esc_html__( 'and', 'post-smtp' ),
+                                            esc_html__( 'Fallback SMTP', 'post-smtp' ),
+                                            esc_html__( 'options.', 'post-smtp' )
+                                        )
                                     );
                                     ?>
                                 </div>
@@ -588,9 +605,9 @@ class Post_SMTP_New_Wizard {
                     </div>
                 </div>
                 <div class="ps-wizard-page-footer">
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman/configuration_wizard&wizard=legacy' ) ); ?>"><?php _e( 'Continue with legacy wizard', 'post-smtp' ); ?></a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman' ) );?>"><?php _e( 'Go back to dashboard', 'post-smtp' ); ?></a>
-                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman/configuration' ) );?>"><?php _e( 'Switch to settings section', 'post-smtp' ); ?></a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman/configuration_wizard&wizard=legacy' ) ); ?>"><?php esc_html_e( 'Continue with legacy wizard', 'post-smtp' ); ?></a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman' ) );?>"><?php esc_html_e( 'Go back to dashboard', 'post-smtp' ); ?></a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=postman/configuration' ) );?>"><?php esc_html_e( 'Switch to settings section', 'post-smtp' ); ?></a>
                 </div>
             </div>
         </div>
@@ -626,13 +643,15 @@ class Post_SMTP_New_Wizard {
            // 'seeMoreLabel'      => __( 'See More', 'post-smtp' ),
            // 'seeLessLabel'      => __( 'See Less', 'post-smtp' ),
             'adminURL'          => admin_url(),
-            'connectivityTestMsg'  => sprintf( 
-                '%1$s %2$s <a href="%3$s" target="_blank">%4$s</a> %5$s',
-                '<span class="dashicons dashicons-warning"></span>',
-                __( 'Take the', 'post-smtp' ),
-                esc_url( admin_url( 'admin.php?page=postman/port_test' ) ),
-                __( 'connectivity test', 'post-smtp' ),
-                __( 'of your site to get more information about this failure.', 'post-smtp' )
+            'connectivityTestMsg'  => wp_kses_post(
+                sprintf(
+                    '%1$s %2$s <a href="%3$s" target="_blank" rel="noopener noreferrer">%4$s</a> %5$s',
+                    '<span class="dashicons dashicons-warning"></span>',
+                    esc_html__( 'Take the', 'post-smtp' ),
+                    esc_url( admin_url( 'admin.php?page=postman/port_test' ) ),
+                    esc_html__( 'connectivity test', 'post-smtp' ),
+                    esc_html__( 'of your site to get more information about this failure.', 'post-smtp' )
+                )
             ),
             // Add the nonce for pro option AJAX
             'pro_option_nonce' => wp_create_nonce('update_post_smtp_pro_option'),
@@ -751,7 +770,7 @@ class Post_SMTP_New_Wizard {
                     esc_html__( 'You may edit the following field if you do not wish to use default settings.', 'post-smtp' )
                 ) .'</p>
                 <div><label class="ps-from-label">From Email</label></div>
-                <input type="text" class="ps-from-email" required data-error="'.__( 'Please enter From Email.', 'post-smtp' ).'" name="postman_options['.esc_attr( PostmanOptions::MESSAGE_SENDER_EMAIL ).']" value="'.$from_email.'" placeholder="Email address that emails are sent from">
+                <input type="text" class="ps-from-email" required data-error="' . esc_attr__( 'Please enter From Email.', 'post-smtp' ) . '" name="postman_options['.esc_attr( PostmanOptions::MESSAGE_SENDER_EMAIL ).']" value="' . esc_attr( $from_email ) . '" placeholder="' . esc_attr__( 'Email address that emails are sent from', 'post-smtp' ) . '">
 
                  <div class="ps-force ps-force-email">
                    <p class="ps-force-heading">'.esc_html__( 'Force From Email', 'post-smtp' ).'</p>
@@ -762,16 +781,18 @@ class Post_SMTP_New_Wizard {
                         </label> 
                     </div>
                     <span>'.
-                    sprintf( 
-                        '%1$s <b>%2$s</b>',
-                        __( 'Enable this option to prevent other plugins or themes from modifying the', 'post-smtp' ),
-                        __( 'From Email', 'post-smtp' )
-                    ).'.</span>
+                    wp_kses_post(
+                        sprintf(
+                            '%1$s <b>%2$s</b>.',
+                            esc_html__( 'Enable this option to prevent other plugins or themes from modifying the', 'post-smtp' ),
+                            esc_html__( 'From Email', 'post-smtp' )
+                        )
+                    ) . '</span>
                 </div> 
             </div>
             <div class="ps-form-control">
                 <div><label class="ps-from-label">From Name</label></div>
-                <input type="text" class="ps-from-name" required data-error="'.__( 'Please enter From Name.', 'post-smtp' ).'" name="postman_options['.esc_attr( PostmanOptions::MESSAGE_SENDER_NAME ).']" value="'.$from_name.'" placeholder="Name that is sending the emails">
+                <input type="text" class="ps-from-name" required data-error="' . esc_attr__( 'Please enter From Name.', 'post-smtp' ) . '" name="postman_options['.esc_attr( PostmanOptions::MESSAGE_SENDER_NAME ).']" value="' . esc_attr( $from_name ) . '" placeholder="' . esc_attr__( 'Name that is sending the emails', 'post-smtp' ) . '">
                 <div class="ps-force ps-force-name">
                     <p class="ps-force-heading">'.esc_html__( 'Force From Name', 'post-smtp' ).'</p>
                     <div class="ps-form-switch-control">
@@ -781,11 +802,13 @@ class Post_SMTP_New_Wizard {
                         </label> 
                     </div>
                     <span>'.
-                    sprintf( 
-                        '%1$s <b>%2$s</b>',
-                        __( 'Enable this option to prevent other plugins or themes from modifying the', 'post-smtp' ),
-                        __( 'From Name', 'post-smtp' )
-                    ).
+                    wp_kses_post(
+                        sprintf(
+                            '%1$s <b>%2$s</b>',
+                            esc_html__( 'Enable this option to prevent other plugins or themes from modifying the', 'post-smtp' ),
+                            esc_html__( 'From Name', 'post-smtp' )
+                        )
+                    ) .
                     '</span>
                 </div>
                 <div class="ps-wizard-divider"></div>
@@ -913,28 +936,28 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>Host Name</label></div>
-            <input type="text" class="ps-smtp-host-name" required data-error="'.__( 'Please enter Host Name.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::HOSTNAME ) .']" value="'.$hostname.'" placeholder="Outgoing Mail Server Hostname">
+            <input type="text" class="ps-smtp-host-name" required data-error="' . esc_attr__( 'Please enter Host Name.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::HOSTNAME ) .']" value="' . esc_attr( $hostname ) . '" placeholder="' . esc_attr__( 'Outgoing Mail Server Hostname', 'post-smtp' ) . '">
         </div>
         ';
 
         $html .= '
         <div class="ps-form-control">
             <div><label>Port</label></div>
-            <input type="text" class="ps-smtp-port" required data-error="'.__( 'Please enter Port.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::PORT ) .']" value="'.$port.'" placeholder="Outgoing Mail Server Port">
+            <input type="text" class="ps-smtp-port" required data-error="' . esc_attr__( 'Please enter Port.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::PORT ) .']" value="' . esc_attr( $port ) . '" placeholder="' . esc_attr__( 'Outgoing Mail Server Port', 'post-smtp' ) . '">
         </div>
         ';
 
         $html .= '
         <div class="ps-form-control">
             <div><label>Username</label></div>
-            <input type="text" class="ps-smtp-username" required data-error="'.__( 'Please enter Username.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::BASIC_AUTH_USERNAME ) .']" value="'.$username.'" placeholder="The Username is usually the same as “From Email” Address">
+            <input type="text" class="ps-smtp-username" required data-error="' . esc_attr__( 'Please enter Username.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::BASIC_AUTH_USERNAME ) .']" value="' . esc_attr( $username ) . '" placeholder="' . esc_attr__( 'The Username is usually the same as “From Email” Address', 'post-smtp' ) . '">
         </div>
         ';
 
         $html .= '
         <div class="ps-form-control">
             <div><label>Password</label></div>
-            <input type="text" class="ps-smtp-password" required data-error="'.__( 'Please enter Password.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::BASIC_AUTH_PASSWORD ) .']" value="'.$password.'" placeholder="App Password">
+            <input type="text" class="ps-smtp-password" required data-error="' . esc_attr__( 'Please enter Password.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::BASIC_AUTH_PASSWORD ) .']" value="' . esc_attr( $password ) . '" placeholder="' . esc_attr__( 'App Password', 'post-smtp' ) . '">
         </div>
         ';
 
@@ -970,7 +993,7 @@ class Post_SMTP_New_Wizard {
         $client_secret_required = $gmail_oneclick_enabled ? '' : 'required';
         $one_click_class = 'ps-enable-gmail-one-click';
         $url = POST_SMTP_URL . '/Postman/Wizard/assets/images/wizard-google.png';
-        $transport_name = __( '<strong>1-Click</strong> Google Mailer Setup?', 'post-smtp' );
+        $transport_name = wp_kses_post( __( '<strong>1-Click</strong> Google Mailer Setup?', 'post-smtp' ) );
         $product_url = post_smtp_utm_pricing_url( 'wizard_gmail_one_click', 'gmail-one-click' );
     
     
@@ -992,12 +1015,12 @@ class Post_SMTP_New_Wizard {
         $html .= '<div class="ps-force ps-wizard-toggle-row">';
         if ( post_smtp_has_pro() ) {
             $one_click = true;
-            $title_html = sprintf( '<h3>%1$s</h3>', __( 'One-Click Setup', 'post-smtp' ) );
+            $title_html = sprintf( '<h3>%1$s</h3>', esc_html__( 'One-Click Setup', 'post-smtp' ) );
         } else {
             $title_html = sprintf(
                 '<h3 class="%1$s" >%1$s <span class="ps-wizard-pro-tag">%2$s</span></h3>',
-                __( 'One-Click Setup', 'post-smtp' ),
-                __( 'PRO', 'post-smtp' )
+                esc_html__( 'One-Click Setup', 'post-smtp' ),
+                esc_html__( 'PRO', 'post-smtp' )
             );
             $one_click = 'disabled';
             $one_click_class .= ' disabled';
@@ -1024,25 +1047,25 @@ class Post_SMTP_New_Wizard {
         <p>' . esc_html__( 'The free Gmail mailer requires you to create an app manually to generate the Client ID and Client Secret. This ', 'post-smtp' ) . ' <a href="' . esc_url( 'https://postmansmtp.com/docs/mailers/how-to-setup-gmail-with-post-smtp/' ) . '" target="_blank">' . esc_html__( 'step-by-step guide', 'post-smtp' ) . '</a> ' . esc_html__( 'will walk you through the whole process.', 'post-smtp' ) . '</p>';
         $html .= '
         <div class="ps-form-control">
-            <div><label>' . __( 'Client ID', 'post-smtp' ) . '</label></div>
-            <input type="text" class="ps-gmail-api-client-id" ' . esc_attr( $client_id_required ) . ' data-error="' . esc_attr( __( 'Please enter Client ID.', 'post-smtp' ) ) . '" name="postman_options[' . esc_attr( PostmanOptions::CLIENT_ID ) . ']" value="' . $client_id . '" placeholder="">
+            <div><label>' . esc_html__( 'Client ID', 'post-smtp' ) . '</label></div>
+            <input type="text" class="ps-gmail-api-client-id" ' . esc_attr( $client_id_required ) . ' data-error="' . esc_attr__( 'Please enter Client ID.', 'post-smtp' ) . '" name="postman_options[' . esc_attr( PostmanOptions::CLIENT_ID ) . ']" value="' . esc_attr( $client_id ) . '" placeholder="">
         </div>';
     
         $html .= '
         <div class="ps-form-control">
-            <div><label>' . __( 'Client Secret', 'post-smtp' ) . '</label></div>
-            <input type="text" class="ps-gmail-client-secret" ' . esc_attr( $client_secret_required ) . ' data-error="' . esc_attr( __( 'Please enter Client Secret.', 'post-smtp' ) ) . '" name="postman_options[' . esc_attr( PostmanOptions::CLIENT_SECRET ) . ']" value="' . $client_secret . '" placeholder="">
+            <div><label>' . esc_html__( 'Client Secret', 'post-smtp' ) . '</label></div>
+            <input type="text" class="ps-gmail-client-secret" ' . esc_attr( $client_secret_required ) . ' data-error="' . esc_attr__( 'Please enter Client Secret.', 'post-smtp' ) . '" name="postman_options[' . esc_attr( PostmanOptions::CLIENT_SECRET ) . ']" value="' . esc_attr( $client_secret ) . '" placeholder="">
         </div>';
     
         $html .= '
         <div class="ps-form-control">
-            <div><label>' . __( 'Authorized JavaScript origins', 'post-smtp' ) . '</label></div>
+            <div><label>' . esc_html__( 'Authorized JavaScript origins', 'post-smtp' ) . '</label></div>
             <input type="text" class="ps-gmail-js-origin" value="' . esc_url( site_url() ) . '" readonly>
         </div>';
     
         $html .= '
         <div class="ps-form-control">
-            <div><label>' . __( 'Authorized redirect URI', 'post-smtp' ) . '</label></div>
+            <div><label>' . esc_html__( 'Authorized redirect URI', 'post-smtp' ) . '</label></div>
             <input type="text" class="ps-gmail-redirect-uri" value="' . esc_url( admin_url( 'options-general.php?page=postman' ) ) . '" readonly>
             <span class="ps-form-control-info">'. esc_html__( 'Please copy this URL into the Authorized Redirect URI field of your Gmail account settings.', 'post-smtp' ) .'</span>
         </div>';
@@ -1051,8 +1074,8 @@ class Post_SMTP_New_Wizard {
          <h3>Authorization (Required)</h3>
         <p>Before continuing, you will need to allow this plugin to send emails using Gmail API.</p>
         
-        <input type="hidden"  class="ps-gmail-warning" ' . esc_attr( $client_id_required ) . ' data-error="' . esc_attr( __( 'Please authenticate by clicking Connect to Gmail API', 'post-smtp' ) ) . '" />
-        <a href="' . esc_url( admin_url( 'admin-post.php?action=postman/requestOauthGrant' ) ) . '" class="button button-primary ps-blue-btn" id="ps-wizard-connect-gmail">' . __( 'Connect to Gmail API', 'post-smtp' ) . '</a>';
+        <input type="hidden"  class="ps-gmail-warning" ' . esc_attr( $client_id_required ) . ' data-error="' . esc_attr__( 'Please authenticate by clicking Connect to Gmail API', 'post-smtp' ) . '" />
+        <a href="' . esc_url( admin_url( 'admin-post.php?action=postman/requestOauthGrant' ) ) . '" class="button button-primary ps-blue-btn" id="ps-wizard-connect-gmail">' . esc_html__( 'Connect to Gmail API', 'post-smtp' ) . '</a>';
     
         // Remove OAuth action button
         $html .= '</div>';
@@ -1102,7 +1125,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-emailit-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::EMAILIT_API_KEY ) .']" value="'.$api_key.'" placeholder="">
+            <input type="text" class="ps-emailit-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::EMAILIT_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">
             <div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app.emailit.com/dashboard" target="_blank">' . esc_html__( 'the API tokens', 'post-smtp' ) . '</a>' . esc_html__( ' in your Emailit account.', 'post-smtp' ) . '</div>
         </div>';
         return $html;
@@ -1126,7 +1149,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-sweego-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SWEEGO_API_KEY ) .']" value="'.$api_key.'" placeholder="">
+            <input type="text" class="ps-sweego-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SWEEGO_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">
             <div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app.sweego.io/login" target="_blank">' . esc_html__( 'the API tokens', 'post-smtp' ) . '</a>' . esc_html__( ' in your Sweego account.', 'post-smtp' ) . '</div>
         </div>';
         return $html;
@@ -1142,7 +1165,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-maileroo-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILEROO_API_KEY ) .']" value="'.$api_key.'" placeholder="">
+            <input type="text" class="ps-maileroo-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILEROO_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">
             <div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app.maileroo.com/dashboard" target="_blank">' . esc_html__( 'the API tokens', 'post-smtp' ) . '</a>' . esc_html__( ' in your Maileroo account.', 'post-smtp' ) . '</div>
         </div>';
         return $html;
@@ -1164,7 +1187,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-mandrill-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MANDRILL_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-mandrill-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MANDRILL_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1197,16 +1220,16 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-sendgrid-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SENDGRID_API_KEY ) .']" value="'.$api_key.'" placeholder="">
+            <input type="text" class="ps-sendgrid-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SENDGRID_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">
             <div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app.sendgrid.com/settings/api_keys" target="_blank">' . esc_html__( 'the API key', 'post-smtp' ) . '</a> ' . esc_html__( ' above in your SendGrid account.', 'post-smtp' ) . '</div>' .
         '</div>';
 
         // Region dropdown.
         $html .= '<div class="ps-form-control">';
-        $html .= '<div><label>' . __( 'Region', 'post-smtp' ) . '</label></div>';
+        $html .= '<div><label>' . esc_html__( 'Region', 'post-smtp' ) . '</label></div>';
         $html .= '<select name="postman_options[' . esc_attr( PostmanOptions::SENDGRID_REGION ) . ']" class="ps-sendgrid-region">';
-        $html .= '<option value="Global" ' . selected( $selected_region, 'Global', false ) . '>' . __( 'Global', 'post-smtp' ) . '</option>';
-        $html .= '<option value="EU" ' . selected( $selected_region, 'EU', false ) . '>' . __( 'Europe (EU)', 'post-smtp' ) . '</option>';
+        $html .= '<option value="Global" ' . selected( $selected_region, 'Global', false ) . '>' . esc_html__( 'Global', 'post-smtp' ) . '</option>';
+        $html .= '<option value="EU" ' . selected( $selected_region, 'EU', false ) . '>' . esc_html__( 'Europe (EU)', 'post-smtp' ) . '</option>';
         $html .= '</select>';
         $html .= '</div>';
 
@@ -1231,7 +1254,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-mailersend-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILERSEND_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-mailersend-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILERSEND_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
          '<div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app.mailersend.com/api-tokens" target="_blank">' . esc_html__( 'the API tokens', 'post-smtp' ) . '</a>' . esc_html__( ' in your MailerSend account.', 'post-smtp' ) . '</div>'
             .'
         </div>
@@ -1260,7 +1283,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-mailgun-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILGUN_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-mailgun-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILGUN_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             '<div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app.mailgun.com/settings/api_security" target="_blank">' . esc_html__( 'the API key', 'post-smtp' ) . '</a>' . esc_html__( ' in your Mailgun account.', 'post-smtp' ) . '</div>'
             .'
         </div>
@@ -1269,7 +1292,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>Domain Name</label></div>
-            <input type="text" class="ps-mailgun-domain-name" required data-error="'.__( 'Please Domain Name.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILGUN_DOMAIN_NAME ) .']" value="'.$domain_name.'" placeholder="">
+            <input type="text" class="ps-mailgun-domain-name" required data-error="' . esc_attr__( 'Please Domain Name.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILGUN_DOMAIN_NAME ) .']" value="' . esc_attr( $domain_name ) . '" placeholder="">
             <span class="ps-form-control-info">'.
             '<div class="ps-form-control-info">' . esc_html__( 'You can find the ', 'post-smtp' ) . '<a href="https://app.mailgun.com/app/sending/domains" target="_blank">' . esc_html__( 'Domain', 'post-smtp' ) . '</a>' . esc_html__( ' in your Mailgun account.', 'post-smtp' ) . '</div>'
             .'</span>
@@ -1313,7 +1336,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-brevo-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SENDINBLUE_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-brevo-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SENDINBLUE_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1342,7 +1365,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Token</label></div>
-            <input type="text" class="ps-mailtrap-api-key" required data-error="'.__( 'Please enter API Token.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILTRAP_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-mailtrap-api-key" required data-error="' . esc_attr__( 'Please enter API Token.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILTRAP_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1371,7 +1394,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-resend-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::RESEND_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-resend-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::RESEND_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             '<div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://resend.com/api-keys" target="_blank">' . esc_html__( 'the API tokens', 'post-smtp' ) . '</a>' . esc_html__( ' in your Resend account.', 'post-smtp' ) . '</div>'
             .
         '</div>
@@ -1397,7 +1420,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-postmark-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::POSTMARK_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-postmark-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::POSTMARK_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1426,7 +1449,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-sparkpost-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SPARKPOST_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-sparkpost-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SPARKPOST_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1456,7 +1479,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-elasticemail-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::ELASTICEMAIL_API_KEY ) .']" value="'.$api_key.'" placeholder="">'.
+            <input type="text" class="ps-elasticemail-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::ELASTICEMAIL_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1487,13 +1510,13 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-elasticemail-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILJET_API_KEY ) .']" value="'.$api_key.'" placeholder=""></div>
+            <input type="text" class="ps-elasticemail-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILJET_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder=""></div>
         ';
 
         $html .= '
         <div class="ps-form-control">
             <div><label>Secret Key</label></div>
-            <input type="text" class="ps-elasticemail-secret-key" required data-error="'.__( 'Please enter Secret Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::MAILJET_SECRET_KEY ) .']" value="'.$secret_key.'" placeholder="">'.
+            <input type="text" class="ps-elasticemail-secret-key" required data-error="' . esc_attr__( 'Please enter Secret Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::MAILJET_SECRET_KEY ) .']" value="' . esc_attr( $secret_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1524,7 +1547,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API ID</label></div>
-            <input type="text" class="ps-sendpulse-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SENDPULSE_API_KEY ) .']" value="'.$api_key.'" placeholder="">
+            <input type="text" class="ps-sendpulse-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SENDPULSE_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">
         '.
         // sprintf(
         //     '<div class="ps-form-control-info"><a href="%1$s" target="_blank">%2$s</a> %3$s</div>',
@@ -1544,7 +1567,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>API Secret</label></div>
-            <input type="text" class="ps-sendpulse-secret-key" required data-error="'.__( 'Please enter Secret Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SENDPULSE_SECRET_KEY ) .']" value="'.$secret_key.'" placeholder="">'.
+            <input type="text" class="ps-sendpulse-secret-key" required data-error="' . esc_attr__( 'Please enter Secret Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SENDPULSE_SECRET_KEY ) .']" value="' . esc_attr( $secret_key ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1577,12 +1600,12 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>Access Key ID</label></div>
-            <input type="text" class="ps-amazon-key-id" required data-error="'.__( 'Please enter Access Key ID', 'post-smtp' ).'" name="postman_options['. esc_attr( PostSMTPSES\PostSmtpAmazonSesTransport::OPTION_ACCESS_KEY_ID ) .']" value="'.$access_key_id.'" placeholder=""></div>';
+            <input type="text" class="ps-amazon-key-id" required data-error="' . esc_attr__( 'Please enter Access Key ID', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostSMTPSES\PostSmtpAmazonSesTransport::OPTION_ACCESS_KEY_ID ) .']" value="' . esc_attr( $access_key_id ) . '" placeholder=""></div>';
 
         $html .= '
         <div class="ps-form-control">
             <div><label>Access Key Secret</label></div>
-            <input type="text" class="ps-amazon-key-secret" required data-error="'.__( 'Please enter Access Key Secret', 'post-smtp' ).'" name="postman_options['. esc_attr( PostSMTPSES\PostSmtpAmazonSesTransport::OPTION_SECRET_ACCESS_KEY ) .']" value="'.$access_key_secret.'" placeholder="">'.
+            <input type="text" class="ps-amazon-key-secret" required data-error="' . esc_attr__( 'Please enter Access Key Secret', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostSMTPSES\PostSmtpAmazonSesTransport::OPTION_SECRET_ACCESS_KEY ) .']" value="' . esc_attr( $access_key_secret ) . '" placeholder="">'.
             /**
              * Translators: %1$s Text, %2$s URL, %3$s URL Text, %4$s Text, %5$s URL, %6$s URL Text
              */
@@ -1596,7 +1619,7 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>SES Region</label></div>
-            <input type="text" class="ps-amazon-region" required data-error="'.__( 'Please enter SES Region', 'post-smtp' ).'" name="postman_options['. esc_attr( PostSMTPSES\PostSmtpAmazonSesTransport::OPTION_REGION ) .']" value="'.$region.'" placeholder="Enter the correct region">
+            <input type="text" class="ps-amazon-region" required data-error="' . esc_attr__( 'Please enter SES Region', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostSMTPSES\PostSmtpAmazonSesTransport::OPTION_REGION ) .']" value="' . esc_attr( $region ) . '" placeholder="Enter the correct region">
         </div>
         ';
 
@@ -1666,18 +1689,18 @@ class Post_SMTP_New_Wizard {
 
         if ( post_smtp_has_pro() ) {
             $one_click = true;
-            $html .= sprintf( '<div class="ps-force"><h3>%1$s</h3>', __( 'One-Click Setup', 'post-smtp' ) );
+            $html .= sprintf( '<div class="ps-force"><h3>%1$s</h3>', esc_html__( 'One-Click Setup', 'post-smtp' ) );
         } else {
             $html .= sprintf(
                 '<div class="ps-force"><h3>%1$s <span class="ps-wizard-pro-tag">%2$s</span></h3>',
-                __( 'One-Click Setup', 'post-smtp' ),
-                __( 'PRO', 'post-smtp' )
+                esc_html__( 'One-Click Setup', 'post-smtp' ),
+                esc_html__( 'PRO', 'post-smtp' )
             );
             $one_click = 'disabled';
             $one_click_class .= ' disabled';
         }
 
-        $html .= __( 'Enable the option for a quick, easy way to connect to Microsoft 365 without manually creating an app.', 'post-smtp' );
+        $html .= '<p>' . esc_html__( 'Enable the option for a quick, easy way to connect to Microsoft 365 without manually creating an app.', 'post-smtp' ) . '</p>';
 
         // Check if user has business plan for Office 365 one-click
         $is_business_plan = false;
@@ -1709,8 +1732,8 @@ class Post_SMTP_New_Wizard {
         // Show business plan upgrade notice if needed
         if ( post_smtp_has_pro() && !$is_business_plan ) {
             $html .= '<div class="ps-business-plan-notice" style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin: 10px 0; border-radius: 4px;">';
-            $html .= '<p style="margin: 0; color: #856404;"><strong>' . __( 'Microsoft 365 (Outlook)', 'post-smtp' ) . '</strong><br>';
-            $html .= __( ' One-Click Setup is available only with Business plan. Click on the toggle to update.', 'post-smtp' ) . '</p>';
+            $html .= '<p style="margin: 0; color: #856404;"><strong>' . esc_html__( 'Microsoft 365 (Outlook)', 'post-smtp' ) . '</strong><br>';
+            $html .= esc_html__( ' One-Click Setup is available only with Business plan. Click on the toggle to update.', 'post-smtp' ) . '</p>';
             $html .= '</div>';
             // Inject conditional CSS
             add_action( 'admin_footer', function () {
@@ -1726,7 +1749,7 @@ class Post_SMTP_New_Wizard {
         // Show version warning if user has business plan but outdated Post SMTP Pro version
         if ( $show_version_warning ) {
             $html .= '<div class="ps-version-warning-notice" style="background: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; margin: 10px 0; border-radius: 4px;">';
-            $html .= '<p style="margin: 0; color: #721c24;">' . __( 'Please update your Post SMTP Pro plugin to use this feature.', 'post-smtp' ) . '</p>';
+            $html .= '<p style="margin: 0; color: #721c24;">' . esc_html__( 'Please update your Post SMTP Pro plugin to use this feature.', 'post-smtp' ) . '</p>';
             $html .= '</div>';
         }
  	  
@@ -1745,8 +1768,8 @@ class Post_SMTP_New_Wizard {
 
         $html .= '
         <div class="ps-form-control">
-            <div><label>'.__( 'Application (Client) ID', 'post-smtp' ).'</label></div>
-            <input type="text" class="ps-office365-client-id" ' . $client_id_required . '  data-error="'.__( 'Please enter Application (Client) ID.', 'post-smtp' ).'" name="postman_options[office365_app_id]" value="'.$app_client_id.'" placeholder="">
+            <div><label>' . esc_html__( 'Application (Client) ID', 'post-smtp' ).'</label></div>
+            <input type="text" class="ps-office365-client-id" ' . $client_id_required . '  data-error="' . esc_attr__( 'Please enter Application (Client) ID.', 'post-smtp' ) . '" name="postman_options[office365_app_id]" value="' . esc_attr( $app_client_id ) . '" placeholder="">
             <span class="ps-form-control-info">'.
             '<div class="ps-form-control-info">' . esc_html__( 'You can find the ', 'post-smtp' ) . '<a href="https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize?redirect_uri=https%3A%2F%2Fportal.azure.com%2Fsignin%2Findex%2F&response_type=code%20id_token&scope=https%3A%2F%2Fmanagement.core.windows.net%2F%2Fuser_impersonation%20openid%20email%20profile&state=OpenIdConnect.AuthenticationProperties%3D3ck4pNl3uhpmQz6zVF-QK4L_RKv9glDdJlITzamc-wID4UbZU1Qb1lYDEbqyr7cc4qml3HIpLuGSbrYKEdzvAnslPezoXRu-_TkLEDHNWCPkZE2SqMJPPkcruP29vocPdJeuKpQbUtwtOQkHhU_0dJU_drkiHPqXROXPu9GJQZyJCyQ5rGsQWp0iZFhlRou7VL8PQOzgBoaCvcVH6XzNgZJFgmeYXjmxj7qK_RUQAcm1BkN2p30gkxAiDgtXHUBNFg-qk0aK_n2Nu-eACOL9oW1dZ2PckrjpZNo7SNgCoxG7dzqRAl3nH-hMoqrCq7HyvoA6LQQ9Bx6r071wB-cbwQA6oNP5E4GLAu9WpGs-tsFJvqnq-QR0PM-FZlD1ZupsKIuyNAWm0s4SlLneNh5hi8aMbVo5AJA5G7221N3Vz3zk3jVsD6kq5JZnJZLALPq6BdmTuBvZZfAF6_pSO47bgxdh6hUVNsRSCtGOqTsGcd8&response_mode=form_post&nonce=638717524432120598.YjE5MDc1ZDctYThiZS00NzZhLTgzOGMtZGYwMzMxMTAxNzA3MjFhMWE0OGQtMjIxMS00NDRlLWI5Y2UtODg1YmFjOTNmNTIw&client_id=c44b4083-3bb0-49c1-b47d-974e53cbdf3c&site_id=501430&client-request-id=844ca630-139b-496b-b93c-9a7b66797706&x-client-SKU=ID_NET472&x-client-ver=7.5.0.0" target="_blank">' . esc_html__( 'client id', 'post-smtp' ) . '</a>' . esc_html__( ' here.', 'post-smtp' ) . '</div>'
             .'</span>
@@ -1755,8 +1778,8 @@ class Post_SMTP_New_Wizard {
 
         $html .= '
         <div class="ps-form-control">
-            <div><label>'.__( 'Client Secret (Value)', 'post-smtp' ).'</label></div>
-            <input type="text" class="ps-office365-client-secret" ' . $client_secret_required . '  data-error="'.__( 'Please enter Client Secret (Value).', 'post-smtp' ).'" name="postman_options[office365_app_password]" value="'.$app_client_secret.'" placeholder="">
+            <div><label>' . esc_html__( 'Client Secret (Value)', 'post-smtp' ).'</label></div>
+            <input type="text" class="ps-office365-client-secret" ' . $client_secret_required . '  data-error="' . esc_attr__( 'Please enter Client Secret (Value).', 'post-smtp' ) . '" name="postman_options[office365_app_password]" value="' . esc_attr( $app_client_secret ) . '" placeholder="">
             <span class="ps-form-control-info">'.
             /**
              * Translators: %1$s URL, %2$s URL Text, %3$s Text
@@ -1770,8 +1793,8 @@ class Post_SMTP_New_Wizard {
 
         $html .= '
         <div class="ps-form-control">
-            <div><label>'.__( 'Redirect URI', 'post-smtp' ).'</label></div>
-            <input type="text" readonly class="ps-office365-redirect-uri" value="'.$redirect_uri.'">
+            <div><label>' . esc_html__( 'Redirect URI', 'post-smtp' ).'</label></div>
+            <input type="text" readonly class="ps-office365-redirect-uri" value="' . esc_attr( $redirect_uri ) . '">
             <span class="ps-form-control-info">'.
             /**
              * Translators: %1$s URL, %2$s URL Text, %3$s Text
@@ -1784,8 +1807,8 @@ class Post_SMTP_New_Wizard {
 
         $html .= '
         <h3>Authorization (Required)</h3>
-        <p>'.__( 'Before continuing, you\'ll need to allow this plugin to send emails using your Office 365 account.', 'post-smtp' ).'</p>
-          <input class="office_365-require" type="hidden" '.$required.'  data-error="Please authenticate by clicking Connect to Office 365" />
+        <p>' . esc_html__( 'Before continuing, you\'ll need to allow this plugin to send emails using your Office 365 account.', 'post-smtp' ).'</p>
+          <input class="office_365-require" type="hidden" '.$required.'  data-error="' . esc_attr__( 'Please authenticate by clicking Connect to Office 365', 'post-smtp' ) . '" />
         <a class="button button-primary ps-blue-btn" id="ps-wizard-connect-office365">Connect to Office 365</a>';
 	
         $html .= '</div>';
@@ -1860,7 +1883,7 @@ class Post_SMTP_New_Wizard {
 
             $selected = $key == $selected_region ? 'selected="selected"' : '';
 
-            $html .= "<option value='{$key}' {$selected}>{$value}</option>";
+            $html .= '<option value="' . esc_attr( $key ) . '" ' . $selected . '>' . esc_html( $value ) . '</option>';
 
         }
         $html .= '</select></div>
@@ -1869,14 +1892,14 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>Client ID</label></div>
-            <input type="text" class="ps-zoho-client-id" required data-error="'.__( 'Please enter Client ID.', 'post-smtp' ).'" name="postman_options['. esc_attr( ZohoMailPostSMTP\ZohoMailTransport::OPTION_CLIENT_ID ) .']" value="'.$client_id.'" placeholder="">
+            <input type="text" class="ps-zoho-client-id" required data-error="' . esc_attr__( 'Please enter Client ID.', 'post-smtp' ) . '" name="postman_options['. esc_attr( ZohoMailPostSMTP\ZohoMailTransport::OPTION_CLIENT_ID ) .']" value="' . esc_attr( $client_id ) . '" placeholder="">
         </div>
         ';
 
         $html .= '
         <div class="ps-form-control">
             <div><label>Client Secret</label></div>
-            <input type="text" class="ps-zoho-client-secret" required data-error="'.__( 'Please enter Client Secret.', 'post-smtp' ).'" name="postman_options['. esc_attr( ZohoMailPostSMTP\ZohoMailTransport::OPTION_CLIENT_SECRET ) .']" value="'.$client_secret.'" placeholder="">
+            <input type="text" class="ps-zoho-client-secret" required data-error="' . esc_attr__( 'Please enter Client Secret.', 'post-smtp' ) . '" name="postman_options['. esc_attr( ZohoMailPostSMTP\ZohoMailTransport::OPTION_CLIENT_SECRET ) .']" value="' . esc_attr( $client_secret ) . '" placeholder="">
             <div class="ps-form-control-info">
                 ' . esc_html__( 'Check your ', 'post-smtp' ) . '<a href="https://api-console.zoho.com/" target="_blank">' . esc_html__( 'Zoho API credentials', 'post-smtp' ) . '</a>' . esc_html__( ' to find the Client ID and Secret.', 'post-smtp' ) . '
             </div>
@@ -1886,23 +1909,25 @@ class Post_SMTP_New_Wizard {
         $html .= '
         <div class="ps-form-control">
             <div><label>Redirect URI</label></div>
-            <input type="text" class="ps-zoho-redirect-uri" value="'.admin_url( 'admin.php?page=postman/' ).'" readonly>
+            <input type="text" class="ps-zoho-redirect-uri" value="' . esc_attr( admin_url( 'admin.php?page=postman/' ) ) . '" readonly>
             <span class="ps-form-control-info">
-            '.sprintf(
-                /* translators: 1: opening emphasis tag, 2: closing emphasis tag. */
-                __( 'Please copy this URL into the %1$s"Redirect URI"%2$s field of your Zoho account settings.', 'post-smtp' ),
-                '<b>',
-                '</b>'
-            ).'
+            ' . wp_kses_post(
+                sprintf(
+                    /* translators: 1: opening emphasis tag, 2: closing emphasis tag. */
+                    __( 'Please copy this URL into the %1$s"Redirect URI"%2$s field of your Zoho account settings.', 'post-smtp' ),
+                    '<b>',
+                    '</b>'
+                )
+            ) . '
             </span>
         </div>
         ';
         
         $html .= '
-        <h3>'.__( 'Authorization (Required)', 'post-smtp' ).'</h3>
-        <p>'.__( 'Before continuing, you\'ll need to allow this plugin to send emails using Zoho.', 'post-smtp' ).'</p>
-        <input type="hidden" '.$required.' data-error="Please authenticate by clicking Connect to Zoho" />
-        <a href="'.admin_url( 'admin.php?postman/configuration_wizard&action=zoho_auth_request' ).'" class="button button-primary ps-blue-btn" id="ps-wizard-connect-zoho">Connect to Zoho</a>';
+        <h3>' . esc_html__( 'Authorization (Required)', 'post-smtp' ).'</h3>
+        <p>' . esc_html__( 'Before continuing, you\'ll need to allow this plugin to send emails using Zoho.', 'post-smtp' ).'</p>
+        <input type="hidden" '.$required.' data-error="' . esc_attr__( 'Please authenticate by clicking Connect to Zoho', 'post-smtp' ) . '" />
+        <a href="' . esc_url( admin_url( 'admin.php?postman/configuration_wizard&action=zoho_auth_request' ) ) . '" class="button button-primary ps-blue-btn" id="ps-wizard-connect-zoho">' . esc_html__( 'Connect to Zoho', 'post-smtp' ) . '</a>';
 
         return $html;
 
@@ -1918,7 +1943,7 @@ class Post_SMTP_New_Wizard {
         echo '<div class="ps-wizard-divider"></div>';
         echo '<div class="ps-form-control">
             <div><label>API Key</label></div>
-            <input type="text" class="ps-smtp2go-api-key" required data-error="'.__( 'Please enter API Key.', 'post-smtp' ).'" name="postman_options['. esc_attr( PostmanOptions::SMTP2GO_API_KEY ) .']" value="'.$api_key.'" placeholder="">';
+            <input type="text" class="ps-smtp2go-api-key" required data-error="' . esc_attr__( 'Please enter API Key.', 'post-smtp' ) . '" name="postman_options['. esc_attr( PostmanOptions::SMTP2GO_API_KEY ) .']" value="' . esc_attr( $api_key ) . '" placeholder="">';
 
         echo '<div class="ps-form-control-info">' . esc_html__( 'You can find ', 'post-smtp' ) . '<a href="https://app-eu.smtp2go.com/sending/apikeys/" target="_blank">' . esc_html__( 'the API key', 'post-smtp' ) . '</a>' . esc_html__( ' in your SMTP2GO account.', 'post-smtp' ) . '</div>';
 

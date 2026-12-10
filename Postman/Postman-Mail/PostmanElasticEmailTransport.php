@@ -201,12 +201,14 @@ class PostmanElasticEmailTransport extends PostmanAbstractModuleTransport implem
 
         printf(
             '<p id="wizard_elasticemail_auth_help">%s</p>',
-            sprintf(
-                /* translators: 1: signup URL, 2: vendor name, 3: API key URL. */
-                __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API key</a> below.', 'post-smtp' ),
-                'https://www.elasticemail.com/',
-                'elasticemail.com',
-                'https://app.elasticemail.com/marketing/settings/new/create-api'
+            wp_kses_post(
+                sprintf(
+                    /* translators: 1: signup URL, 2: vendor name, 3: API key URL. */
+                    __( 'Create an account at <a href="%1$s" target="_blank">%2$s</a> and enter <a href="%3$s" target="_blank">an API key</a> below.', 'post-smtp' ),
+                    esc_url( 'https://www.elasticemail.com/' ),
+                    esc_html( 'elasticemail.com' ),
+                    esc_url( 'https://app.elasticemail.com/marketing/settings/new/create-api' )
+                )
             )
         );
 
@@ -218,7 +220,7 @@ class PostmanElasticEmailTransport extends PostmanAbstractModuleTransport implem
      */
     public function elasticemail_api_key_callback() {
 
-        printf ( '<input type="password" autocomplete="off" id="elasticemail_api_key" name="postman_options[elasticemail_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getElasticEmailApiKey() ? esc_attr ( PostmanUtils::obfuscatePassword ( $this->options->getElasticEmailApiKey() ) ) : '', __ ( 'Required', 'post-smtp' ) );
+        printf ( '<input type="password" autocomplete="off" id="elasticemail_api_key" name="postman_options[elasticemail_api_key]" value="%s" size="60" class="required ps-input ps-w-75" placeholder="%s"/>', null !== $this->options->getElasticEmailApiKey() ? esc_attr ( PostmanUtils::obfuscatePassword ( $this->options->getElasticEmailApiKey() ) ) : '', esc_attr__( 'Required', 'post-smtp' ) );
         print ' <input type="button" id="toggleElasticEmailApiKey" value="Show Password" class="button button-secondary" style="visibility:hidden" />';
 
     }
@@ -261,9 +263,9 @@ class PostmanElasticEmailTransport extends PostmanAbstractModuleTransport implem
     public function printWizardAuthenticationStep() {
         print '<section class="wizard_elasticemail">';
         $this->printElasticEmailAuthSectionInfo();
-        printf ( '<label for="api_key">%s</label>', __ ( 'API Key', 'post-smtp' ) );
+        printf ( '<label for="api_key">%s</label>', esc_html__( 'API Key', 'post-smtp' ) );
         print '<br />';
-        print $this->elasticemail_api_key_callback();
+        $this->elasticemail_api_key_callback();
         print '</section>';
     }
 

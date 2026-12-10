@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $warning = __( 'Warning', 'post-smtp' );
 
 return array(

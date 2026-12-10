@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
 * Plugin Name: No localhost emails
 * Description: Overwrites WP pluggable function wp_mail

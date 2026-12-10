@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if( !function_exists( 'post_smtp_mobile_validate' ) ):
 function post_smtp_mobile_validate( $fcm_token ) {
     

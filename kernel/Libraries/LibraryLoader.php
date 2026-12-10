@@ -40,17 +40,40 @@ final class LibraryLoader {
 		}
 
 		if ( ! class_exists( 'HTMLPurifier_Bootstrap', false ) ) {
-			$htmlpurifier        = $kernel . '/kernel/Libraries/htmlpurifier/HTMLPurifier.auto.php';
-			$legacy_htmlpurifier = $kernel . '/includes/libs/HTMLPurifier/HTMLPurifier.auto.php';
+			$htmlpurifier = $kernel . '/kernel/Libraries/htmlpurifier/HTMLPurifier.auto.php';
 
-			if ( file_exists( $htmlpurifier ) ) {
+			if ( is_readable( $htmlpurifier ) ) {
 				require_once $htmlpurifier;
-			} elseif ( file_exists( $legacy_htmlpurifier ) ) {
-				require_once $legacy_htmlpurifier;
 			}
 		}
 
 		self::$loaded = true;
+	}
+
+	/**
+	 * Writable directory for HTMLPurifier serializer cache (not inside the plugin package).
+	 */
+	public static function htmlpurifierSerializerPath(): string {
+		if ( function_exists( 'wp_upload_dir' ) ) {
+			$upload = wp_upload_dir( null, false );
+			if ( empty( $upload['error'] ) && ! empty( $upload['basedir'] ) ) {
+				$dir = trailingslashit( $upload['basedir'] ) . 'post-smtp/htmlpurifier';
+				if ( function_exists( 'wp_mkdir_p' ) ) {
+					wp_mkdir_p( $dir );
+				}
+				if ( is_dir( $dir ) && is_writable( $dir ) ) {
+					return $dir;
+				}
+			}
+		}
+
+		$kernel = defined( 'POST_SMTP_PATH' ) ? POST_SMTP_PATH : dirname( __DIR__, 2 );
+		$fallback = $kernel . '/kernel/Libraries/htmlpurifier/HTMLPurifier/DefinitionCache/Serializer';
+		if ( function_exists( 'wp_mkdir_p' ) ) {
+			wp_mkdir_p( $fallback );
+		}
+
+		return $fallback;
 	}
 
 	/**

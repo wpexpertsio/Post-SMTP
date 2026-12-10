@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! class_exists( 'PostmanEmailReportSending' ) ) :
 
 	class PostmanEmailReportSending {
@@ -196,9 +200,9 @@ if ( ! class_exists( 'PostmanEmailReportSending' ) ) :
 				$prepare_args[] = (int) $limit;
 			}
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Placeholders are filled via prepare() on the next line.
-			$prepared_query = $wpdb->prepare( $query_sql, ...$prepare_args );
-			$response       = $wpdb->get_results( $prepared_query );
+			$response = $wpdb->get_results(
+				$wpdb->prepare( $query_sql, ...$prepare_args )
+			);
 
 			return $response ? $response : false;
 		}
