@@ -47,7 +47,8 @@ final class TestEmailService {
 			}
 		}
 
-		$user = wp_get_current_user();
+		$user              = wp_get_current_user();
+		$global_recipients = $this->getGeneralForcedCcBcc();
 
 		return array(
 			'connections'           => $connections,
@@ -56,12 +57,14 @@ final class TestEmailService {
 			'defaults'              => array(
 				'subject' => TestEmailMessageBuilder::defaultSubject(),
 			),
+			'global_recipients'     => $global_recipients,
 			'copy'                  => array(
 				'success' => __( 'Test email sent successfully. Check your recipient inbox.', 'post-smtp' ),
 			),
 			'links'                 => array(
-				'connections' => admin_url( 'admin.php?page=postman#/connections' ),
-				'docs'          => 'https://postmansmtp.com/documentation/',
+				'connections'       => admin_url( 'admin.php?page=postman#/connections' ),
+				'general_settings'  => admin_url( 'admin.php?page=postman#/settings/general' ),
+				'docs'              => 'https://postmansmtp.com/documentation/',
 			),
 			'current_user_email'    => $user instanceof \WP_User ? sanitize_email( (string) $user->user_email ) : '',
 		);
@@ -105,6 +108,26 @@ final class TestEmailService {
 			return $validate;
 		}
 
+		$forced  = $this->getGeneralForcedCcBcc();
+		$cc_raw  = $forced['forced_cc'];
+		$bcc_raw = $forced['forced_bcc'];
+
+		$cc_list = $this->sanitizeOptionalRecipientList( $cc_raw );
+		if ( is_wp_error( $cc_list ) ) {
+			return array(
+				'success' => false,
+				'message' => $cc_list->get_error_message(),
+			);
+		}
+
+		$bcc_list = $this->sanitizeOptionalRecipientList( $bcc_raw );
+		if ( is_wp_error( $bcc_list ) ) {
+			return array(
+				'success' => false,
+				'message' => $bcc_list->get_error_message(),
+			);
+		}
+
 		$header = 'Content-Type: text/html; charset=UTF-8';
 		$body   = TestEmailMessageBuilder::buildHtmlEmail( $message );
 
@@ -141,24 +164,18 @@ final class TestEmailService {
 				'subject'             => $subject,
 				'message'             => $body,
 				'header'              => $header,
+				'cc'                  => $cc_list,
+				'bcc'                 => $bcc_list,
 				'connection_provider' => $provider,
 				'connection_id'       => $connection_id,
 			)
 		);
 
-		$mail_headers = $email_args['header'] ?? $header;
-		if ( is_array( $mail_headers ) ) {
-			$mail_headers = array_values(
-				array_filter(
-					array_map( 'trim', $mail_headers ),
-					static function ( $line ) {
-						return is_string( $line ) && '' !== $line;
-					}
-				)
-			);
-		} else {
-			$mail_headers = (string) $mail_headers;
-		}
+		$mail_headers = $this->buildTestMailHeaders(
+			$email_args['header'] ?? $header,
+			(string) ( $email_args['cc'] ?? $cc_list ),
+			(string) ( $email_args['bcc'] ?? $bcc_list )
+		);
 
 		$wp_mail_failed_message = '';
 		$capture_wp_mail_failed = static function ( $error ) use ( &$wp_mail_failed_message ) {
@@ -674,6 +691,109 @@ final class TestEmailService {
 		}
 
 		return '';
+	}
+
+	/**
+	 * CC/BCC from Settings → General (forced recipients on every email).
+	 *
+	 * @return array{forced_cc:string,forced_bcc:string}
+	 */
+	private function getGeneralForcedCcBcc(): array {
+		if ( ! class_exists( '\PostmanOptions', false ) ) {
+			require_once POST_SMTP_PATH . '/Postman/PostmanOptions.php';
+		}
+
+		$options = \PostmanOptions::getInstance();
+
+		return array(
+			'forced_cc'  => trim( (string) ( $options->getForcedCcRecipients() ?? '' ) ),
+			'forced_bcc' => trim( (string) ( $options->getForcedBccRecipients() ?? '' ) ),
+		);
+	}
+
+	/**
+	 * @return string|\WP_Error Comma-separated emails, or empty string when input is empty.
+	 */
+	private function sanitizeOptionalRecipientList( string $raw ) {
+		if ( '' === $raw ) {
+			return '';
+		}
+
+		$parts = array_filter( array_map( 'trim', explode( ',', $raw ) ) );
+		if ( empty( $parts ) ) {
+			return '';
+		}
+
+		$valid = array();
+		foreach ( $parts as $part ) {
+			$email = sanitize_email( $part );
+			if ( ! is_email( $email ) ) {
+				return new \WP_Error(
+					'post_smtp_invalid_test_recipient',
+					sprintf(
+						/* translators: %s: invalid email address */
+						__( 'Invalid email address in recipient list: %s', 'post-smtp' ),
+						sanitize_text_field( $part )
+					)
+				);
+			}
+			$valid[] = $email;
+		}
+
+		return implode( ', ', array_unique( $valid ) );
+	}
+
+	/**
+	 * @param string|array<int,string> $base_headers Content-Type and other base lines.
+	 * @return array<int,string>|string
+	 */
+	private function buildTestMailHeaders( $base_headers, string $cc, string $bcc ) {
+		if ( is_string( $base_headers ) ) {
+			$lines = array_filter( array_map( 'trim', explode( "\n", str_replace( array( "\r\n", "\r" ), "\n", $base_headers ) ) ) );
+		} elseif ( is_array( $base_headers ) ) {
+			$lines = array_values(
+				array_filter(
+					array_map( 'trim', $base_headers ),
+					static function ( $line ) {
+						return is_string( $line ) && '' !== $line;
+					}
+				)
+			);
+		} else {
+			$lines = array();
+		}
+
+		$lines = $this->mergeRecipientHeaderLine( $lines, 'cc', $cc );
+		$lines = $this->mergeRecipientHeaderLine( $lines, 'bcc', $bcc );
+
+		return $lines;
+	}
+
+	/**
+	 * @param list<string> $lines Existing header lines.
+	 * @return list<string>
+	 */
+	private function mergeRecipientHeaderLine( array $lines, string $name, string $addresses ): array {
+		if ( '' === $addresses ) {
+			return $lines;
+		}
+
+		$lower = strtolower( $name );
+		$lines = array_values(
+			array_filter(
+				$lines,
+				static function ( $line ) use ( $lower ) {
+					if ( ! is_string( $line ) || false === strpos( $line, ':' ) ) {
+						return true;
+					}
+					list( $header_name ) = explode( ':', $line, 2 );
+					return strtolower( trim( $header_name ) ) !== $lower;
+				}
+			)
+		);
+
+		$lines[] = ucfirst( $lower ) . ': ' . $addresses;
+		return $lines;
 	}
 
 	private function extractServerResponse( string $transcript ): string {

@@ -181,7 +181,83 @@ final class Events {
 			}
 		}
 
+		$header_source = $atts['headers'] ?? ( $processed_data['headers'] ?? '' );
+		self::applyCcBccFromHeadersToMessage( $message, $header_source );
+
 		return $message;
+	}
+
+	/**
+	 * @param mixed $headers wp_mail headers argument.
+	 */
+	private static function applyCcBccFromHeadersToMessage( \PostmanMessage $message, $headers ): void {
+		foreach ( self::headerLines( $headers ) as $line ) {
+			if ( false === strpos( $line, ':' ) ) {
+				continue;
+			}
+			list( $name, $value ) = explode( ':', $line, 2 );
+			$name  = strtolower( trim( $name ) );
+			$value = trim( preg_replace( '/[\r\n]+/', ' ', (string) $value ) );
+			if ( '' === $value ) {
+				continue;
+			}
+
+			if ( 'cc' === $name ) {
+				foreach ( preg_split( '/[,;]/', $value ) as $address ) {
+					$address = trim( $address );
+					if ( '' !== $address ) {
+						$message->addCc( $address );
+					}
+				}
+				continue;
+			}
+
+			if ( 'bcc' === $name ) {
+				foreach ( preg_split( '/[,;]/', $value ) as $address ) {
+					$address = trim( $address );
+					if ( '' !== $address ) {
+						$message->addBcc( $address );
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * @param mixed $headers wp_mail headers argument.
+	 * @return list<string>
+	 */
+	private static function headerLines( $headers ): array {
+		if ( empty( $headers ) ) {
+			return array();
+		}
+
+		if ( is_string( $headers ) ) {
+			$headers = str_replace( array( "\r\n", "\r" ), "\n", $headers );
+			return array_values(
+				array_filter(
+					array_map( 'trim', explode( "\n", $headers ) ),
+					static function ( $line ) {
+						return '' !== $line;
+					}
+				)
+			);
+		}
+
+		if ( ! is_array( $headers ) ) {
+			return array();
+		}
+
+		$lines = array();
+		foreach ( $headers as $header ) {
+			if ( is_string( $header ) ) {
+				foreach ( self::headerLines( $header ) as $line ) {
+					$lines[] = $line;
+				}
+			}
+		}
+
+		return $lines;
 	}
 
 	/**

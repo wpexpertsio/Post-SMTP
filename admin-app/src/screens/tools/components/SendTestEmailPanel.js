@@ -65,6 +65,10 @@ const SendTestEmailPanel = () => {
 		[ connections, connectionId ]
 	);
 
+	const globalCc = ( data?.global_recipients?.forced_cc || '' ).trim();
+	const globalBcc = ( data?.global_recipients?.forced_bcc || '' ).trim();
+	const hasGlobalCcBcc = Boolean( globalCc || globalBcc );
+
 	const validate = () => {
 		const errors = {};
 		if ( ! selectedConnection?.is_usable ) {
@@ -242,6 +246,19 @@ const SendTestEmailPanel = () => {
 					/>
 					{ fieldErrors.recipient && (
 						<p className="ps-v2-field-error">{ fieldErrors.recipient }</p>
+					) }
+					{ hasGlobalCcBcc ? (
+						<p className="ps-v2-form-field__hint ps-v2-tools-send-global-recipients">
+							This test uses CC/BCC from{ ' ' }
+							<Link to="/settings/general">General settings</Link>
+							{ globalCc ? ` (Cc: ${ globalCc })` : '' }
+							{ globalBcc ? ` (Bcc: ${ globalBcc })` : '' }.
+						</p>
+					) : (
+						<p className="ps-v2-form-field__hint">
+							To add CC/BCC to every email (including tests), set them under{ ' ' }
+							<Link to="/settings/general">General settings</Link>.
+						</p>
 					) }
 				</div>
 
