@@ -133,12 +133,21 @@ final class Orchestrator {
 		 */
 		do_action( 'post_smtp_revamp_before_provider_send', $connection, $is_fallback, $connection_index );
 
-		$result = $provider->send(
-			$envelope->atts,
-			$log_id,
-			$connection,
-			$envelope->processed
-		);
+		try {
+			$result = $provider->send(
+				$envelope->atts,
+				$log_id,
+				$connection,
+				$envelope->processed
+			);
+		} catch ( \Throwable $exception ) {
+			$result = array(
+				'success'    => false,
+				'message'    => $exception->getMessage(),
+				'send'       => false,
+				'transcript' => $exception->getMessage(),
+			);
+		}
 
 		// Report & Tracking (and similar) may stage a log row during provider send (inner wp_mail).
 		if ( ! $is_fallback && ( null === $log_id || $log_id <= 0 ) ) {
@@ -156,6 +165,15 @@ final class Orchestrator {
 			$envelope->processed,
 			$is_fallback ? null : $log_id
 		);
+
+		if ( empty( $result['success'] ) && ! $is_fallback ) {
+			Events::dispatchOnFailedAction(
+				$envelope->atts,
+				$connection,
+				$result,
+				$envelope->processed
+			);
+		}
 
 		/**
 		 * @param array<string,mixed> $result           Provider result.

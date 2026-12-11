@@ -65,6 +65,51 @@ final class Events {
 	}
 
 	/**
+	 * Fires post_smtp_on_failed for revamp delivery (FailureNotificationBridge, mobile push, etc.).
+	 *
+	 * Matches legacy PostmanWpMail: notify after the primary attempt fails, before fallback.
+	 *
+	 * @param array<string,mixed> $atts           wp_mail arguments.
+	 * @param array<string,mixed> $connection     Connection row for the failed attempt.
+	 * @param array<string,mixed> $result         Provider send result.
+	 * @param array<string,mixed> $processed_data Normalized envelope data.
+	 */
+	public static function dispatchOnFailedAction(
+		array $atts,
+		array $connection,
+		array $result,
+		array $processed_data = array()
+	): void {
+		if ( ! empty( $result['success'] ) ) {
+			return;
+		}
+
+		$error_message = (string) ( $result['message'] ?? '' );
+		if ( '' === $error_message ) {
+			return;
+		}
+
+		/**
+		 * @param bool                $dispatch       Whether to fire post_smtp_on_failed for this revamp attempt.
+		 * @param array<string,mixed> $atts           wp_mail arguments.
+		 * @param array<string,mixed> $connection     Connection row.
+		 * @param array<string,mixed> $result         Provider send result.
+		 * @param array<string,mixed> $processed_data Envelope processed data.
+		 */
+		if ( ! apply_filters( 'post_smtp_revamp_dispatch_on_failed', true, $atts, $connection, $result, $processed_data ) ) {
+			return;
+		}
+
+		self::ensurePostmanClasses();
+
+		$log        = self::buildLog( $atts, $connection, $processed_data );
+		$message    = self::buildMessage( $atts, $connection, $processed_data );
+		$transcript = (string) ( $result['transcript'] ?? $result['message'] ?? '' );
+
+		do_action( 'post_smtp_on_failed', $log, $message, $transcript, null, $error_message );
+	}
+
+	/**
 	 * Primary failed — detach log-row reuse so fallback writes a new row (Pro Report & Tracking).
 	 *
 	 * @param array<string,mixed> $atts wp_mail arguments.

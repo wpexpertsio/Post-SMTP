@@ -15,6 +15,7 @@ use PostSMTP\Pro\Connections\Office365ConnectionTokens;
 use PostSMTP\Kernel\Data\ConnectionRepositoryFactory;
 use PostSMTP\Kernel\Data\SecretCodec;
 use PostSMTP\Kernel\Providers\ProviderRegistry;
+use PostSMTP\Mail\Modern\EmailLog\Events;
 use PostSMTP\Mail\Modern\Envelope\EnvelopeFactory;
 use PostSMTP\Mail\Modern\Legacy\RevampLegacyPostmanSend;
 use PostSMTP\Rollout\CohortResolver;
@@ -326,12 +327,29 @@ final class TestEmailService {
 		if ( $use_revamp && $has_native ) {
 			do_action( 'post_smtp_revamp_before_provider_send', $row, false, 0 );
 			$envelope    = EnvelopeFactory::fromWpMailArgs( $wp_atts );
-			$send_result = $registry->create( $slug )->send(
-				$envelope->atts,
-				null,
-				$row,
-				$envelope->processed
-			);
+			try {
+				$send_result = $registry->create( $slug )->send(
+					$envelope->atts,
+					null,
+					$row,
+					$envelope->processed
+				);
+			} catch ( \Throwable $exception ) {
+				$send_result = array(
+					'success'    => false,
+					'message'    => $exception->getMessage(),
+					'send'       => false,
+					'transcript' => $exception->getMessage(),
+				);
+			}
+			if ( empty( $send_result['success'] ) ) {
+				Events::dispatchOnFailedAction(
+					$envelope->atts,
+					$row,
+					is_array( $send_result ) ? $send_result : array(),
+					$envelope->processed
+				);
+			}
 		} elseif ( $use_revamp ) {
 			$send_result = RevampLegacyPostmanSend::send( $wp_atts, $failure_default );
 		} else {
