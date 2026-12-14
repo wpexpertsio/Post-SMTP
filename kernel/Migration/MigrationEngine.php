@@ -264,11 +264,6 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 			// Save the Postman Details In Transient.
 			$this->store_email_settings();
 
-			// Redirect to the same page or any other page with a success message.
-			if ( class_exists( '\PostSMTP\Rollout\CohortResolver' ) ) {
-				\PostSMTP\Rollout\CohortResolver::markMigrated();
-			}
-
 			wp_safe_redirect( admin_url( 'admin.php?page=postman&fallback_update=success' ) );
 
 			exit;

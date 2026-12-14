@@ -35,12 +35,32 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 	 * @return array<string,mixed>
 	 */
 	public function preview(): array {
+		$pro_gate = ProMigrationGate::getSnapshot();
+
 		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
-			return array(
-				'already_migrated' => true,
-				'connections'        => ConnectionSchema::maskSecrets(
-					(array) get_option( ConnectionSchema::OPTION_CONNECTIONS, array() )
+			if ( CohortResolver::current() === CohortResolver::COHORT_LEGACY ) {
+				return array_merge(
+					array(
+						'already_migrated' => false,
+						'revamp_only'      => true,
+						'connections'      => ConnectionSchema::maskSecrets(
+							(array) get_option( ConnectionSchema::OPTION_CONNECTIONS, array() )
+						),
+						'can_migrate'      => (bool) $this->invokePrivateGetter( 'can_update_fallback', array() ),
+						'pro_error'        => $pro_gate['pro_error'],
+					),
+					$pro_gate
+				);
+			}
+
+			return array_merge(
+				array(
+					'already_migrated' => true,
+					'connections'      => ConnectionSchema::maskSecrets(
+						(array) get_option( ConnectionSchema::OPTION_CONNECTIONS, array() )
+					),
 				),
+				$pro_gate
 			);
 		}
 
@@ -50,7 +70,6 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 		}
 
 		$transport = $options['transport_type'] ?? 'default';
-		$pro_gate = ProMigrationGate::getSnapshot();
 
 		$preview   = array(
 			'already_migrated' => false,
@@ -103,6 +122,16 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 		}
 
 		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
+			if ( CohortResolver::current() === CohortResolver::COHORT_LEGACY ) {
+				CohortResolver::markMigrated();
+
+				return array(
+					'success'     => true,
+					'message'     => __( 'Welcome to the new Post SMTP experience.', 'post-smtp' ),
+					'connections' => get_option( ConnectionSchema::OPTION_CONNECTIONS, array() ),
+				);
+			}
+
 			return array(
 				'success' => true,
 				'message' => __( 'Already on modern storage.', 'post-smtp' ),

@@ -7,7 +7,6 @@
 
 namespace PostSMTP\Admin;
 
-use PostSMTP\Kernel\Data\ConnectionRepositoryFactory;
 use PostSMTP\Rollout\CohortResolver;
 use PostSMTP\Rollout\ProMigrationGate;
 
@@ -24,11 +23,7 @@ final class MigrationPromoBanner {
 			return false;
 		}
 
-		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
-			return false;
-		}
-
-		if ( CohortResolver::current() === CohortResolver::COHORT_MIGRATED ) {
+		if ( ! CohortResolver::needsMigration() ) {
 			return false;
 		}
 
@@ -50,11 +45,7 @@ final class MigrationPromoBanner {
 			return false;
 		}
 
-		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
-			return false;
-		}
-
-		if ( CohortResolver::current() === CohortResolver::COHORT_MIGRATED ) {
+		if ( ! CohortResolver::needsMigration() ) {
 			return false;
 		}
 

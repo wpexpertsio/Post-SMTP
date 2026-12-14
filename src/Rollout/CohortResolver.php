@@ -19,6 +19,8 @@ final class CohortResolver {
 	public const COHORT_NEW_INSTALL = 'new_install';
 	public const COHORT_MIGRATED    = 'migrated';
 
+	public const OPTION_REVAMP_MIGRATION_COMPLETE = 'post_smtp_revamp_migration_complete';
+
 	/**
 	 * Detect cohort on first bootstrap.
 	 */
@@ -33,24 +35,43 @@ final class CohortResolver {
 			update_option( 'post_smtp_cohort', self::COHORT_LEGACY );
 		}
 
+		self::reconcileRevampCohort();
 		self::syncCohortFromStorage();
 	}
 
 	/**
-	 * Sites already on modern storage should use the new admin experience.
+	 * Undo auto-promotion to migrated when guided revamp was never completed.
+	 */
+	public static function reconcileRevampCohort(): void {
+		if ( self::hasCompletedRevampMigration() ) {
+			return;
+		}
+
+		if ( self::current() === self::COHORT_MIGRATED ) {
+			update_option( 'post_smtp_cohort', self::COHORT_LEGACY );
+		}
+	}
+
+	/**
+	 * Only promote legacy → migrated when revamp migration was explicitly completed.
 	 */
 	public static function syncCohortFromStorage(): void {
 		if ( self::current() !== self::COHORT_LEGACY ) {
 			return;
 		}
 
-		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
+		if ( self::hasCompletedRevampMigration() ) {
 			self::markMigrated();
 		}
 	}
 
 	public static function markMigrated(): void {
 		update_option( 'post_smtp_cohort', self::COHORT_MIGRATED );
+		update_option( self::OPTION_REVAMP_MIGRATION_COMPLETE, '1', false );
+	}
+
+	public static function hasCompletedRevampMigration(): bool {
+		return (bool) get_option( self::OPTION_REVAMP_MIGRATION_COMPLETE, false );
 	}
 
 	public static function current(): string {
@@ -67,10 +88,10 @@ final class CohortResolver {
 	}
 
 	/**
-	 * Legacy cohort sites that still need schema migration.
+	 * Existing customers must finish guided revamp (and Pro checks) before the new admin.
 	 */
 	public static function needsMigration(): bool {
-		return self::current() === self::COHORT_LEGACY && ConnectionRepositoryFactory::isLegacyMode();
+		return self::current() === self::COHORT_LEGACY;
 	}
 
 	public static function usesLegacyAdmin(): bool {

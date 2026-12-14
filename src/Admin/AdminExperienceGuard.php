@@ -33,6 +33,8 @@ final class AdminExperienceGuard {
 
 		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 
+		CohortResolver::reconcileRevampCohort();
+
 		if ( CohortResolver::usesReactAdmin() ) {
 			self::guardMigratedExperience( $page );
 			return;

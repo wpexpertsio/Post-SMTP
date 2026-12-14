@@ -48,7 +48,7 @@ final class MultisiteAdminExperience {
 			return;
 		}
 
-		if ( self::childHasModernMailerStorage() ) {
+		if ( self::childHasModernMailerStorage() && CohortResolver::hasCompletedRevampMigration() ) {
 			CohortResolver::markMigrated();
 		}
 	}
