@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { formatShortRecipients } from '../../../utils/format';
 import Card, { CardHeader } from '../../../components/ui/Card';
 import QueryState from '../../../components/ui/QueryState';
 import { relativeTime } from '../../../utils/format';
@@ -36,7 +37,7 @@ const RecentEmailsCard = ( { logs, logsQuery } ) => {
 						<li key={ log.id } className="ps-email-row">
 							<div>
 								<strong>{ log.subject || '(No subject)' }</strong>
-								<span>{ log.sent_to }</span>
+								<span>{ log.recipients_short || formatShortRecipients( log.sent_to ) }</span>
 							</div>
 							<div className="ps-email-row__meta">
 								<span className={ `ps-status is-${ log.status }` }>

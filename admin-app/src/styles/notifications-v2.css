@@ -1253,6 +1253,12 @@
 	font-size: 14px;
 	padding: 10px 20px;
 	border-radius: 6px;
+	transition: background-color 0.15s ease;
+}
+
+.ps-v2-notify-form__save-row .ps-v2-btn--primary:hover:not(:disabled),
+.ps-v2-notify-form__save-row .ps-v2-btn--primary:focus-visible:not(:disabled) {
+	background: #4568b5;
 }
 
 .ps-v2-notify-form__actions-row .ps-v2-btn--ghost {
@@ -1263,6 +1269,17 @@
 	font-weight: 500;
 	font-size: 14px;
 	border-radius: 5px;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.ps-v2-notify-form__actions-row .ps-v2-btn--ghost:hover,
+.ps-v2-notify-form__actions-row .ps-v2-btn--ghost:focus-visible {
+	border-color: #e5e5e5;
+	color: #2d3340;
+	background: #fff;
 }
 
 .ps-v2-notify-webhook-row {

@@ -328,6 +328,13 @@
 	color: #fff;
 }
 
+#post-smtp-admin-root a.ps-v2-help-btn--primary:hover,
+#post-smtp-admin-root a.ps-v2-help-btn--primary:focus-visible {
+	background: #4568b5;
+	color: #fff;
+	text-decoration: none;
+}
+
 /* Expert card (672:9132) */
 .ps-v2-help-expert {
 	padding: 15px;

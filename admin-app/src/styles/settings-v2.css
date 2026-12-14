@@ -439,8 +439,10 @@
 	cursor: pointer;
 }
 
-.ps-v2-settings-save:hover:not(:disabled) {
+.ps-v2-settings-save:hover:not(:disabled),
+.ps-v2-settings-save:focus-visible:not(:disabled) {
 	background: #4568b5;
+	filter: brightness(1.02);
 }
 
 .ps-v2-settings-save:disabled {

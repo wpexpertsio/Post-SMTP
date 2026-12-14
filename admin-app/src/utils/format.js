@@ -1,3 +1,51 @@
+/**
+ * Match EmailLogNormalizer::parse_recipients / split_emails.
+ *
+ * @param {string} raw
+ * @return {string[]}
+ */
+export const parseEmailRecipientsList = ( raw ) => {
+	if ( ! raw || typeof raw !== 'string' ) {
+		return [];
+	}
+	return raw
+		.split( /[,;]/ )
+		.map( ( part ) => {
+			const trimmed = part.trim();
+			if ( ! trimmed ) {
+				return '';
+			}
+			const angle = trimmed.match( /<([^>]+)>/ );
+			return angle ? angle[ 1 ].trim() : trimmed;
+		} )
+		.filter( Boolean );
+};
+
+/**
+ * @param {{ recipients?: string[], sent_to?: string }} log
+ * @return {string[]}
+ */
+export const resolveLogRecipients = ( log ) => {
+	if ( log?.recipients?.length ) {
+		return log.recipients;
+	}
+	return parseEmailRecipientsList( log?.sent_to || '' );
+};
+
+/**
+ * Match EmailLogNormalizer::short_recipients — first address, then " +N" for additional.
+ */
+export const formatShortRecipients = ( raw ) => {
+	const parts = typeof raw === 'string' ? parseEmailRecipientsList( raw ) : [];
+	if ( parts.length === 0 ) {
+		return '';
+	}
+	if ( parts.length === 1 ) {
+		return parts[ 0 ];
+	}
+	return `${ parts[ 0 ] }, +${ parts.length - 1 }`;
+};
+
 export const formatTransportLabel = ( type ) =>
 	( type || 'default' )
 		.replace( /_/g, ' ' )

@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use PostSMTP\EmailLogs\EmailLogNormalizer;
+
 if ( ! class_exists( 'PSD_Rest_API' ) ) {
 	/**
 	 * class PSD_Rest_API
@@ -134,11 +136,14 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 			$data = array_slice( $data, 0, $limit );
 			$data = array_map(
 				function( $log ) {
+					$list_row = EmailLogNormalizer::normalize_list_row( $log );
 					$data = array(
-						'id'            => $log->id,
-						'subject'       => $log->original_subject,
-						'sent_to'       => $log->to_header,
-						'delivery_time' => gmdate( 'F d, Y h:i a', $log->time ),
+						'id'                => $log->id,
+						'subject'           => $log->original_subject,
+						'sent_to'           => $log->to_header,
+						'recipients_short'  => $list_row['recipients_short'],
+						'recipients'        => $list_row['recipients'],
+						'delivery_time'     => gmdate( 'F d, Y h:i a', $log->time ),
 					);
 
 					if ( 1 == absint( $log->success ) ||  $log->success === 'Sent ( ** Fallback ** )' ) {
@@ -414,13 +419,16 @@ if ( ! class_exists( 'PSD_Rest_API' ) ) {
 					$time_diff = $current_time - $log->time;
 					$time_diff = human_time_diff( $log->time, $current_time );
 					
+					$list_row = EmailLogNormalizer::normalize_list_row( $log );
 					$data = array(
-						'id'            => $log->id,
-						'subject'       => $log->original_subject,
-						'sent_to'       => $log->to_header,
-						'status'        => 1 === absint( $log->success ) ? 'success' : 'failed',
-						'delivery_time' => $time_diff,
-						'opened'        => 'yes' === postman_get_log_meta( $log->id, 'opened_in_dashboard' ),
+						'id'               => $log->id,
+						'subject'          => $log->original_subject,
+						'sent_to'          => $log->to_header,
+						'recipients_short' => $list_row['recipients_short'],
+						'recipients'       => $list_row['recipients'],
+						'status'           => 1 === absint( $log->success ) ? 'success' : 'failed',
+						'delivery_time'    => $time_diff,
+						'opened'           => 'yes' === postman_get_log_meta( $log->id, 'opened_in_dashboard' ),
 					);
 
 					if ( 1 !== absint( $log->success ) ) {

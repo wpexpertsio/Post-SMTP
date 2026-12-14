@@ -480,7 +480,7 @@ final class EmailLogNormalizer {
 		if ( count( $list ) === 1 ) {
 			return $list[0];
 		}
-		return $list[0] . ' +' . ( count( $list ) - 1 );
+		return $list[0] . ', +' . ( count( $list ) - 1 );
 	}
 
 	/**

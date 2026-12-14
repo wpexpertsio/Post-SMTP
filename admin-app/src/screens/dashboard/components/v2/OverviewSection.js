@@ -27,6 +27,25 @@ const METRICS = [
 	},
 ];
 
+/** Linked overview tiles + Figma hover variant nodes */
+const METRIC_LINKS = {
+	sent: {
+		to: '/email-logs',
+		modifier: 'ps-v2-metric--sent',
+		figmaNode: '2229:20858',
+	},
+	delivered: {
+		to: '/email-logs?status=success',
+		modifier: 'ps-v2-metric--delivered',
+		figmaNode: '2229:20873',
+	},
+	failed: {
+		to: '/email-logs?status=failed',
+		modifier: 'ps-v2-metric--failed',
+		figmaNode: '2229:20888',
+	},
+};
+
 /**
  * Figma: Post-SMTP-Dashboard-Revamp — node 672-4936
  */
@@ -63,12 +82,14 @@ const OverviewSection = ( { period, onPeriodChange, stats, statsQuery, isPro } )
 								<small className="ps-v2-metric__hint">{ metric.hint }</small>
 							</div>
 						);
-						if ( metric.id === 'failed' ) {
+						const link = METRIC_LINKS[ metric.id ];
+						if ( link ) {
 							return (
 								<Link
 									key={ metric.id }
-									to="/email-logs?status=failed"
-									className="ps-v2-metric ps-v2-metric--link"
+									to={ link.to }
+									className={ `ps-v2-metric ps-v2-metric--link ${ link.modifier }` }
+									data-figma-node={ link.figmaNode }
 								>
 									{ inner }
 								</Link>
@@ -80,7 +101,10 @@ const OverviewSection = ( { period, onPeriodChange, stats, statsQuery, isPro } )
 							</article>
 						);
 					} ) }
-					<article className="ps-v2-metric ps-v2-metric--opens">
+					<article
+						className="ps-v2-metric ps-v2-metric--opens"
+						data-figma-node="2229:20903"
+					>
 						<div className="ps-v2-metric__inner">
 							<div className="ps-v2-metric__head">
 								<span className="ps-v2-metric__dot ps-v2-metric__dot--amber" aria-hidden="true" />

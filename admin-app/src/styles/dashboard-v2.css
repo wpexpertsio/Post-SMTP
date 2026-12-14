@@ -433,9 +433,10 @@
 	white-space: nowrap;
 }
 
-.ps-v2-recent-view-all:hover {
+#post-smtp-admin-root a.ps-v2-recent-view-all:hover,
+#post-smtp-admin-root a.ps-v2-recent-view-all:focus-visible {
+	color: #5279cc;
 	text-decoration: underline;
-	color: #4a4a4a;
 }
 
 .ps-v2-panel__head {
@@ -534,6 +535,8 @@
 	align-items: stretch;
 	width: 100%;
 	min-height: 0;
+	/* Room for overview metric hover bars (Figma — 6px colored drop) */
+	padding-bottom: 8px;
 }
 
 .ps-v2-metric--link {
@@ -544,8 +547,61 @@
 	min-width: 0;
 }
 
-.ps-v2-metric--link:hover {
-	border-color: #c7d4ef;
+/* Overview metric hover — Figma 2229:20858, 20873, 20888, 20903 */
+.ps-v2-metric--link.ps-v2-metric--sent,
+.ps-v2-metric--link.ps-v2-metric--delivered,
+.ps-v2-metric--link.ps-v2-metric--failed,
+.ps-v2-metric.ps-v2-metric--opens {
+	position: relative;
+	z-index: 0;
+	overflow: visible;
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease;
+}
+
+.ps-v2-metric--link.ps-v2-metric--sent:hover,
+.ps-v2-metric--link.ps-v2-metric--sent:focus-visible {
+	z-index: 1;
+	border-color: #4d9be3;
+	box-shadow: 0 6px 0 0 #4d9be3;
+}
+
+.ps-v2-metric--link.ps-v2-metric--sent:focus-visible {
+	outline: 2px solid #4d9be3;
+	outline-offset: 2px;
+}
+
+.ps-v2-metric--link.ps-v2-metric--delivered:hover,
+.ps-v2-metric--link.ps-v2-metric--delivered:focus-visible {
+	z-index: 1;
+	border-color: #52cc73;
+	box-shadow: 0 6px 0 0 #52cc73;
+}
+
+.ps-v2-metric--link.ps-v2-metric--delivered:focus-visible {
+	outline: 2px solid #52cc73;
+	outline-offset: 2px;
+}
+
+.ps-v2-metric--link.ps-v2-metric--failed:hover,
+.ps-v2-metric--link.ps-v2-metric--failed:focus-visible {
+	z-index: 1;
+	border-color: #cc5252;
+	box-shadow: 0 6px 0 0 #cc5252;
+}
+
+.ps-v2-metric--link.ps-v2-metric--failed:focus-visible {
+	outline: 2px solid #cc5252;
+	outline-offset: 2px;
+}
+
+.ps-v2-metric.ps-v2-metric--opens:hover,
+.ps-v2-metric.ps-v2-metric--opens:focus-within {
+	z-index: 1;
+	border-color: #fbb21f;
+	box-shadow: 0 6px 0 0 #fbb21f;
 }
 
 .ps-v2-metric {
@@ -797,9 +853,10 @@
 	border-radius: 6px;
 }
 
-.ps-v2-gmail-bar__learn:hover {
+#post-smtp-admin-root a.ps-v2-gmail-bar__learn:hover,
+#post-smtp-admin-root a.ps-v2-gmail-bar__learn:focus-visible {
+	color: #5279cc;
 	text-decoration: underline;
-	color: #4a4a4a;
 }
 
 .ps-v2-gmail-bar__cta {
@@ -916,9 +973,79 @@
 }
 
 .ps-v2-recent-table__email {
+	overflow: visible;
+	white-space: nowrap;
+}
+
+.ps-v2-recent-recipients {
+	display: inline-flex;
+	max-width: 100%;
+	align-items: baseline;
+	min-width: 0;
+}
+
+.ps-v2-recent-recipients__first {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	min-width: 0;
+}
+
+.ps-v2-recent-recipients__more-wrap {
+	position: relative;
+	flex-shrink: 0;
+}
+
+.ps-v2-recent-recipients__more {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.ps-v2-recent-recipients__more:hover,
+.ps-v2-recent-recipients__more.is-open {
+	color: #5279cc;
+	text-decoration: underline;
+}
+
+.ps-v2-recent-recipients__popover {
+	position: absolute;
+	z-index: 5;
+	left: 0;
+	top: calc(100% + 6px);
+	display: none;
+	min-width: 180px;
+	max-width: 280px;
+	padding: 8px 10px;
+	border: 1px solid #e5e5e5;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.45;
+	color: #2d3340;
+	white-space: normal;
+	text-align: left;
+	pointer-events: none;
+}
+
+.ps-v2-recent-recipients__popover-line {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.ps-v2-recent-recipients__more-wrap:hover .ps-v2-recent-recipients__popover,
+.ps-v2-recent-recipients__more-wrap:focus-within .ps-v2-recent-recipients__popover,
+.ps-v2-recent-recipients__more.is-open + .ps-v2-recent-recipients__popover {
+	display: block;
 }
 
 .ps-v2-recent-table__date {
@@ -1273,9 +1400,10 @@
 	border-radius: 6px;
 }
 
-.ps-v2-pro-banner__compare:hover {
+#post-smtp-admin-root a.ps-v2-pro-banner__compare:hover,
+#post-smtp-admin-root a.ps-v2-pro-banner__compare:focus-visible {
+	color: #5279cc;
 	text-decoration: underline;
-	color: #4a4a4a;
 }
 
 /* —— Domain authentication (Figma 672:4945) —— */
@@ -1428,8 +1556,9 @@
 	white-space: nowrap;
 }
 
-.ps-v2-mailers-card__manage:hover {
-	color: #2d3340;
+#post-smtp-admin-root a.ps-v2-mailers-card__manage:hover,
+#post-smtp-admin-root a.ps-v2-mailers-card__manage:focus-visible {
+	color: #5279cc;
 	text-decoration: underline;
 }
 

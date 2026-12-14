@@ -298,6 +298,11 @@
 	text-decoration: none;
 }
 
+#post-smtp-admin-root.ps-app--setup-wizard a.ps-v2-configure-form__doc-link:hover span,
+#post-smtp-admin-root.ps-app--setup-wizard a.ps-v2-configure-form__doc-link:focus-visible span {
+	text-decoration: underline;
+}
+
 .ps-app--setup-wizard .ps-v2-configure-form--wizard .ps-v2-configure-form__api {
 	gap: 20px;
 }

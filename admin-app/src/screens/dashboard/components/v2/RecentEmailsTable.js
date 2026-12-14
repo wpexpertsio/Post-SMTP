@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { DASHBOARD_RECENT_LOGS_LIMIT } from '../../../../api/dashboard';
 import QueryState from '../../../../components/ui/QueryState';
 import { formatEmailLogDate } from '../../../../utils/format';
+import RecentEmailRecipientsCell from './RecentEmailRecipientsCell';
 import { statusCheck, statusFail, statusQueued } from './recentEmailsAssets';
 
 const STATUS = {
@@ -85,7 +86,9 @@ const RecentEmailsTable = ( { logs, logsQuery } ) => {
 							{ recent.map( ( log ) => (
 								<tr key={ log.id }>
 									<td className="ps-v2-recent-table__subject">{ log.subject || '(No subject)' }</td>
-									<td className="ps-v2-recent-table__email">{ log.sent_to }</td>
+									<td className="ps-v2-recent-table__email">
+										<RecentEmailRecipientsCell log={ log } />
+									</td>
 									<td>
 										<StatusBadge status={ log.status } />
 									</td>

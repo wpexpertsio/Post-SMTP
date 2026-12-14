@@ -1142,6 +1142,12 @@
 	flex-shrink: 0;
 }
 
+#post-smtp-admin-root a.ps-v2-configure-form__doc-link:hover span,
+#post-smtp-admin-root a.ps-v2-configure-form__doc-link:focus-visible span {
+	border-bottom-color: #5279cc;
+	text-decoration: underline;
+}
+
 .ps-v2-form-field {
 	margin-bottom: 0;
 }
@@ -1994,6 +2000,12 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 	flex-shrink: 0;
 }
 
+#post-smtp-admin-root a.ps-v2-conn-helper-card__doc-link:hover span,
+#post-smtp-admin-root a.ps-v2-conn-helper-card__doc-link:focus-visible span {
+	color: #5279cc;
+	text-decoration: underline;
+}
+
 .ps-v2-conn-helper-card__cta {
 	display: flex;
 	align-items: center;
@@ -2008,6 +2020,14 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 	font-weight: 700;
 	line-height: normal;
 	text-align: center;
+	text-decoration: none;
+	transition: background-color 0.15s ease;
+}
+
+#post-smtp-admin-root a.ps-v2-conn-helper-card__cta:hover,
+#post-smtp-admin-root a.ps-v2-conn-helper-card__cta:focus-visible {
+	background: #4568b5;
+	color: #fff;
 	text-decoration: none;
 }
 
@@ -2025,6 +2045,17 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 	font-weight: 400;
 	color: #4a4a4a;
 	border: 1px solid #e5e5e5;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.ps-v2-conn-form-actions .ps-v2-btn--ghost:hover,
+.ps-v2-conn-form-actions .ps-v2-btn--ghost:focus-visible {
+	border-color: #e5e5e5;
+	color: #2d3340;
+	background: #f8f9fc;
 }
 
 .ps-v2-conn-form-actions .ps-v2-btn--primary {
@@ -2033,6 +2064,13 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 	background: #5279cc;
 	color: #fff;
 	font-weight: 700;
+	transition: background-color 0.15s ease, filter 0.15s ease;
+}
+
+.ps-v2-conn-form-actions .ps-v2-btn--primary:hover:not(:disabled),
+.ps-v2-conn-form-actions .ps-v2-btn--primary:focus-visible:not(:disabled) {
+	background: #4568b5;
+	color: #fff;
 }
 
 .ps-v2-btn {
@@ -2051,12 +2089,30 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 .ps-v2-btn--primary {
 	background: #5279cc;
 	color: #fff;
+	transition: background-color 0.15s ease;
+}
+
+.ps-v2-btn--primary:hover:not(:disabled),
+.ps-v2-btn--primary:focus-visible:not(:disabled) {
+	background: #4568b5;
+	color: #fff;
 }
 
 .ps-v2-btn--ghost {
 	background: transparent;
 	color: #4a4a4a;
 	border: 1px solid #e5e5e5;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.ps-v2-btn--ghost:hover,
+.ps-v2-btn--ghost:focus-visible {
+	border-color: #e5e5e5;
+	color: #2d3340;
+	background: #f8f9fc;
 }
 
 .ps-v2-form-notice {
