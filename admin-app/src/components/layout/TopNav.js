@@ -113,7 +113,11 @@ const TopNav = () => {
 										const active =
 											isActive ||
 											( item.to?.startsWith( '/settings' ) &&
-												pathname.startsWith( '/settings' ) );
+												pathname.startsWith( '/settings' ) ) ||
+											( item.to?.startsWith( '/notifications' ) &&
+												pathname.startsWith( '/notifications' ) ) ||
+											( item.to?.startsWith( '/tools' ) &&
+												pathname.startsWith( '/tools' ) );
 										return `ps-topnav__link ps-topnav__link--v2${ active ? ' is-active' : '' }`;
 									} }
 								>
