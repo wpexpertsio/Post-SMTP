@@ -151,7 +151,17 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 					</button>
 					<?php if ( !$can_update_fallback ) : ?>
 						<p class="description" style="margin-top: 5px; color: #d63638;">
-							<?php esc_html_e( 'Please update Post SMTP Pro to version 1.6.0 or higher to enable fallback support.', 'post-smtp' ); ?>
+							<?php
+							printf(
+								/* translators: %s: Minimum Post SMTP Pro version required for migration. */
+								esc_html__( 'Please update Post SMTP Pro to version %s or higher, or remove the older Pro plugin, before migrating.', 'post-smtp' ),
+								esc_html(
+									class_exists( '\PostSMTP\Rollout\ProMigrationGate' )
+										? \PostSMTP\Rollout\ProMigrationGate::getRequiredVersion()
+										: '2.0.0'
+								)
+							);
+							?>
 						</p>
 					<?php endif; ?>
 				</form>
@@ -1774,16 +1784,11 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 * @return bool True if update is allowed, false otherwise
 		 */
 		private function can_update_fallback() {
-			// Always allow if Pro is not installed
-			if ( ! defined( 'POST_SMTP_PRO_VERSION' ) ) {
-				return true;
+			if ( class_exists( '\PostSMTP\Rollout\ProMigrationGate' ) ) {
+				return \PostSMTP\Rollout\ProMigrationGate::allowsMigration();
 			}
 
-			// Check if Pro version meets minimum requirement
-			$required_version = '1.6.0';
-			$current_version = POST_SMTP_PRO_VERSION;
-
-			return version_compare( $current_version, $required_version, '>=' );
+			return true;
 		}
 
 		/**
@@ -1794,23 +1799,11 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 * @return string|null Error message or null if no error
 		 */
 		private function get_pro_version_error() {
-			if ( ! defined( 'POST_SMTP_PRO_VERSION' ) ) {
-				return null; // No Pro plugin, no error
+			if ( class_exists( '\PostSMTP\Rollout\ProMigrationGate' ) ) {
+				return \PostSMTP\Rollout\ProMigrationGate::getBlockingMessage();
 			}
 
-			$required_version = '1.6.0';
-			$current_version = POST_SMTP_PRO_VERSION;
-
-			if ( version_compare( $current_version, $required_version, '<' ) ) {
-				return sprintf(
-					/* translators: 1: Detected Post SMTP Pro version. 2: Minimum required Pro version. */
-					__( 'Post SMTP Pro version %1$s detected. Version %2$s or higher is required for fallback support.', 'post-smtp' ),
-					$current_version,
-					$required_version
-				);
-			}
-
-			return null; // No error
+			return null;
 		}
 	}
 

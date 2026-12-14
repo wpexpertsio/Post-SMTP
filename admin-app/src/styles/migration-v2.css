@@ -373,6 +373,33 @@
 	box-sizing: border-box;
 }
 
+.ps-migration-modal__pro-gate-meta {
+	margin: 0 0 12px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: #f8f9fc;
+	border: 1px solid #e5e5e5;
+	font-size: 13px;
+	line-height: 1.45;
+	color: #2d3340;
+}
+
+.ps-migration-modal__pro-gate-meta p {
+	margin: 0;
+}
+
+.ps-migration-modal__pro-gate-meta p + p {
+	margin-top: 4px;
+}
+
+.ps-migration-modal__pro-gate-steps {
+	margin: 0 0 16px;
+	padding-left: 20px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: #2d3340;
+}
+
 .ps-migration-modal__actions {
 	display: flex;
 	flex-wrap: wrap;

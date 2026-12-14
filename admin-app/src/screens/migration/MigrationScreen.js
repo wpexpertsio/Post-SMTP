@@ -34,6 +34,7 @@ const MigrationScreen = () => {
 
 	const preview = previewQuery.data || {};
 	const connections = preview.connections || [];
+	const proBlocked = preview.pro_gate === 'upgrade_required';
 
 	return (
 		<div className="post-smtp-card">
@@ -55,12 +56,17 @@ const MigrationScreen = () => {
 							) ) }
 						</ul>
 					) }
+					{ proBlocked && (
+						<p className="post-smtp-error">
+							Update or remove Post SMTP Pro before migrating (required { preview.pro_required_version || '2.0.0' }).
+						</p>
+					) }
 					{ preview.pro_error && <p className="post-smtp-error">{ preview.pro_error }</p> }
 					<div className="post-smtp-actions">
 						<button
 							type="button"
 							className="ps-btn ps-btn--primary"
-							disabled={ preview.already_migrated || preview.can_migrate === false }
+							disabled={ preview.already_migrated || preview.can_migrate === false || proBlocked }
 							onClick={ () => setStep( 'confirm' ) }
 						>
 							Continue

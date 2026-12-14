@@ -7,7 +7,9 @@ import dashboardArrow from '../../assets/migration/dashboard-arrow.svg';
 
 const config = window.postSmtpAdmin || {};
 const dashboardUrl = config.adminUrls?.dashboard || '/wp-admin/admin.php?page=postman';
+const pluginsUrl = config.adminUrls?.plugins || '/wp-admin/plugins.php';
 const connectionsUrl = `${ dashboardUrl }#/connections`;
+const REQUIRED_PRO_VERSION = '2.0.0';
 
 const MIGRATE_PREVIEW_ITEMS = [
 	'Primary Connection',
@@ -70,7 +72,18 @@ const MigrationModal = () => {
 	const previewQuery = useQuery( {
 		queryKey: [ 'migration-preview' ],
 		queryFn: () => apiFetch( 'migration/preview' ),
+		refetchOnWindowFocus: true,
 	} );
+
+	useEffect( () => {
+		const onVisibility = () => {
+			if ( document.visibilityState === 'visible' ) {
+				previewQuery.refetch();
+			}
+		};
+		document.addEventListener( 'visibilitychange', onVisibility );
+		return () => document.removeEventListener( 'visibilitychange', onVisibility );
+	}, [ previewQuery ] );
 
 	const migrateMutation = useMutation( {
 		mutationFn: () => apiFetch( 'migration/start', { method: 'POST' } ),
@@ -122,7 +135,14 @@ const MigrationModal = () => {
 
 	const preview = previewQuery.data || {};
 	const alreadyMigrated = Boolean( preview.already_migrated );
-	const canMigrate = preview.can_migrate !== false && ! alreadyMigrated;
+	const proGate = preview.pro_gate || config.migrationPro?.pro_gate || 'none';
+	const proBlocked = proGate === 'upgrade_required';
+	const requiredPro =
+		preview.pro_required_version || config.migrationPro?.pro_required_version || REQUIRED_PRO_VERSION;
+	const detectedPro =
+		preview.pro_detected_version || config.migrationPro?.pro_detected_version || null;
+	const canMigrate =
+		! proBlocked && preview.can_migrate !== false && ! alreadyMigrated;
 
 	const startMigration = () => {
 		setStep( 'migrating' );
@@ -148,6 +168,48 @@ const MigrationModal = () => {
 				<p className="ps-migration-modal__body">Loading migration preview…</p>
 			</>,
 			'952:15291'
+		);
+	}
+
+	if ( proBlocked ) {
+		return modalShell(
+			<>
+				<div className="ps-migration-modal__header">
+					<Badge />
+					<h2 id="ps-migration-modal-title" className="ps-migration-modal__title">
+						Update Post SMTP Pro first
+					</h2>
+					<p className="ps-migration-modal__body">
+						Core 5.0 migration needs Post SMTP Pro { requiredPro } or newer. Remove an older Pro
+						package or upgrade it, then return here to migrate.
+					</p>
+				</div>
+				{ preview.pro_error && (
+					<p className="ps-migration-modal__error">{ preview.pro_error }</p>
+				) }
+				<div className="ps-migration-modal__pro-gate-meta">
+					<p>
+						<strong>Detected:</strong>{ ' ' }
+						{ detectedPro || 'unknown' }
+					</p>
+					<p>
+						<strong>Required:</strong> { requiredPro } or higher
+					</p>
+				</div>
+				<ul className="ps-migration-modal__pro-gate-steps">
+					<li>Deactivate and delete Post SMTP Pro 1.5.x from Plugins, or install Pro { requiredPro }.</li>
+					<li>Refresh this page after updating plugins.</li>
+				</ul>
+				<div className="ps-migration-modal__actions ps-migration-modal__actions--end">
+					<a href={ dashboardUrl } className="ps-migration-modal__btn-outline">
+						Back
+					</a>
+					<a href={ pluginsUrl } className="ps-migration-modal__btn-primary">
+						Manage plugins
+					</a>
+				</div>
+			</>,
+			'pro-gate'
 		);
 	}
 

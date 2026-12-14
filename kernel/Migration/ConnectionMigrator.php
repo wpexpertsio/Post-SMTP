@@ -12,6 +12,7 @@ use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Data\SecretCodec;
 use PostSMTP\Kernel\Data\SensitiveKeys;
 use PostSMTP\Rollout\CohortResolver;
+use PostSMTP\Rollout\ProMigrationGate;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,13 +50,17 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 		}
 
 		$transport = $options['transport_type'] ?? 'default';
+		$pro_gate = ProMigrationGate::getSnapshot();
+
 		$preview   = array(
 			'already_migrated' => false,
 			'transport_type'   => $transport,
 			'connections'      => array(),
 			'can_migrate'        => (bool) $this->invokePrivateGetter( 'can_update_fallback', array() ),
-			'pro_error'          => $this->invokePrivateGetter( 'get_pro_version_error', array() ),
+			'pro_error'          => $pro_gate['pro_error'],
 		);
+
+		$preview = array_merge( $preview, $pro_gate );
 
 		$primary = array(
 			'provider'     => $transport,

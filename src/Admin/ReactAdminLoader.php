@@ -9,6 +9,7 @@ namespace PostSMTP\Admin;
 
 use PostSMTP\Connections\ConnectionOAuthReturnBridge;
 use PostSMTP\Rollout\CohortResolver;
+use PostSMTP\Rollout\ProMigrationGate;
 use PostSMTP\SetupWizard\SetupWizardService;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -260,6 +261,7 @@ final class ReactAdminLoader {
 			'assetsUrl'      => esc_url_raw( POST_SMTP_URL . '/Postman/Dashboard/assets/images/' ),
 			'migrationWizard' => $migration_wizard,
 			'needsMigration'  => CohortResolver::needsMigration(),
+			'migrationPro'    => ProMigrationGate::getSnapshot(),
 			'canRevertLegacy' => \PostSMTP\Rollout\CohortResolver::current() === \PostSMTP\Rollout\CohortResolver::COHORT_MIGRATED,
 			'migrationOnly'   => false,
 			'gmailConfigure'     => GmailConfigureBootstrap::defaults(),
@@ -277,6 +279,7 @@ final class ReactAdminLoader {
 				'portTest'    => admin_url( 'admin.php?page=postman/port_test' ),
 				'diagnostics' => admin_url( 'admin.php?page=postman/diagnostics' ),
 				'migration'   => admin_url( 'admin.php?page=' . self::MIGRATION_PAGE_SLUG ),
+				'plugins'     => admin_url( 'plugins.php' ),
 				'revertLegacy' => admin_url( 'admin.php?page=postman#/tools/revert-legacy' ),
 				'legacyDashboard' => admin_url( 'admin.php?page=postman' ),
 				'pro'         => 'https://postmansmtp.com/pricing/',
