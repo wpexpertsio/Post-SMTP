@@ -123,6 +123,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 
 		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
 			if ( CohortResolver::current() === CohortResolver::COHORT_LEGACY ) {
+				$this->completeRevampWizardMigration();
 				CohortResolver::markMigrated();
 
 				return array(
@@ -271,6 +272,136 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 			'message' => __( 'Settings restored to legacy storage.', 'post-smtp' ),
 			'mode'    => 'full',
 		);
+	}
+
+	/**
+	 * Sites on storage 1.0.2 (fallback migration) must still clone `postman_options` → `postman_connections`
+	 * when the revamp wizard runs — completion must not skip `save_mail_connections()`.
+	 */
+	private function completeRevampWizardMigration(): void {
+		if ( $this->revampConnectionsLookComplete() ) {
+			return;
+		}
+
+		$this->restoreLegacyOptionsForConnectionMigrationIfNeeded();
+
+		$this->invokePrivate( 'save_mail_connections' );
+
+		if ( class_exists( '\PostmanOptions' ) ) {
+			\PostmanOptions::getInstance()->reload();
+		}
+
+		if ( $this->legacyOptionsStillHoldFlatMailCredentials() ) {
+			$this->invokePrivate( 'store_email_settings' );
+			if ( class_exists( '\PostmanOptions' ) ) {
+				\PostmanOptions::getInstance()->reload();
+			}
+		}
+	}
+
+	/**
+	 * @return bool True when `postman_connections` already has a usable primary (and fallback when configured).
+	 */
+	private function revampConnectionsLookComplete(): bool {
+		$connections = get_option( ConnectionSchema::OPTION_CONNECTIONS, array() );
+		if ( ! is_array( $connections ) || array() === $connections ) {
+			return false;
+		}
+
+		$options   = get_option( ConnectionSchema::OPTION_OPTIONS, array() );
+		$options   = is_array( $options ) ? $options : array();
+		$transport = isset( $options['transport_type'] ) ? (string) $options['transport_type'] : '';
+
+		$primary = isset( $connections[0] ) && is_array( $connections[0] ) ? $connections[0] : array();
+		$usable  = (bool) $this->invokePrivateGetter(
+			'migration_primary_connection_is_usable',
+			array( $primary, $transport )
+		);
+		if ( ! $usable ) {
+			return false;
+		}
+
+		if ( ! $this->should_migrate_fallback_smtp_connection( $options ) ) {
+			return true;
+		}
+
+		foreach ( $connections as $row ) {
+			if ( ! is_array( $row ) || 'smtp' !== (string) ( $row['provider'] ?? '' ) ) {
+				continue;
+			}
+			if ( ! empty( $row['hostname'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Rehydrate flat legacy credentials from the rollback snapshot when modern storage stripped `postman_options`.
+	 */
+	private function restoreLegacyOptionsForConnectionMigrationIfNeeded(): void {
+		if ( $this->legacyOptionsStillHoldFlatMailCredentials() ) {
+			return;
+		}
+
+		$backup = $this->invokePrivateGetter( 'get_expiring_option', array( ConnectionSchema::OPTION_ROLLBACK ) );
+		if ( ! is_array( $backup ) || array() === $backup ) {
+			return;
+		}
+
+		if ( class_exists( '\Postman_Connection_Resolver' ) ) {
+			\Postman_Connection_Resolver::prepare_postman_options_for_legacy_restore( $backup );
+		} else {
+			SecretCodec::repairOptionsEncoding( $backup );
+		}
+
+		update_option( ConnectionSchema::OPTION_OPTIONS, $backup );
+
+		if ( class_exists( '\PostmanOptions' ) ) {
+			\PostmanOptions::getInstance()->reload();
+		}
+	}
+
+	/**
+	 * Whether `postman_options` still contains flat mailer credentials worth migrating.
+	 */
+	private function legacyOptionsStillHoldFlatMailCredentials(): bool {
+		$options = get_option( ConnectionSchema::OPTION_OPTIONS, array() );
+		if ( ! is_array( $options ) ) {
+			return false;
+		}
+
+		if ( $this->should_migrate_fallback_smtp_connection( $options ) ) {
+			return true;
+		}
+
+		foreach ( SensitiveKeys::all() as $key ) {
+			if ( ! empty( $options[ $key ] ) ) {
+				return true;
+			}
+		}
+
+		if ( ! empty( $options['hostname'] ) || ! empty( $options['oauth_client_id'] ) ) {
+			return true;
+		}
+
+		$oauth_globals = array(
+			'postman_auth_token',
+			'postman_office365_oauth',
+			'postman_zohomail_oauth',
+		);
+		foreach ( $oauth_globals as $option_name ) {
+			$payload = get_option( $option_name, array() );
+			if ( ! is_array( $payload ) ) {
+				continue;
+			}
+			if ( ! empty( $payload['access_token'] ) || ! empty( $payload['refresh_token'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
