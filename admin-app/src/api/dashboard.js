@@ -1,10 +1,10 @@
 import { getAdminConfig } from '../config/admin';
-import { buildRestUrl } from './buildRestUrl';
 
 const config = getAdminConfig();
 
 async function dashboardFetch( path, options = {} ) {
-	const url = buildRestUrl( config.dashboardApi || '/wp-json/psd/v1/', path );
+	const base = ( config.dashboardApi || '/wp-json/psd/v1/' ).replace( /\/?$/, '/' );
+	const url = base + path.replace( /^\//, '' );
 	const headers = {
 		'Content-Type': 'application/json',
 		'X-WP-Nonce': config.nonce || '',
