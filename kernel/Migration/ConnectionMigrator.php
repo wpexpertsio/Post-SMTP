@@ -220,7 +220,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 
 		delete_option( ConnectionSchema::OPTION_CONNECTIONS );
 		update_option( ConnectionSchema::OPTION_DB_VERSION, ConnectionSchema::LEGACY_DB_VERSION );
-		update_option( 'post_smtp_cohort', CohortResolver::COHORT_LEGACY );
+		CohortResolver::revertToLegacyExperience();
 
 		if ( class_exists( '\PostmanOptions' ) ) {
 			\PostmanOptions::getInstance()->reload();
@@ -260,7 +260,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 		delete_option( ConnectionSchema::OPTION_CONNECTIONS );
 		delete_option( ConnectionSchema::OPTION_ROLLBACK );
 		update_option( ConnectionSchema::OPTION_DB_VERSION, ConnectionSchema::LEGACY_DB_VERSION );
-		update_option( 'post_smtp_cohort', CohortResolver::COHORT_LEGACY );
+		CohortResolver::revertToLegacyExperience();
 
 		if ( class_exists( '\PostmanOptions' ) ) {
 			\PostmanOptions::getInstance()->reload();

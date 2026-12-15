@@ -46,7 +46,7 @@ final class RevertLegacyToolService {
 			'copy'               => array(
 				'title'                => __( 'Revert back to Legacy', 'post-smtp' ),
 				'lead'                 => __( 'Switch back to the previous Post SMTP interface.', 'post-smtp' ),
-				'banner'               => __( 'Legacy Post SMTP Experience active', 'post-smtp' ),
+				'banner'               => __( 'You are on the New Post SMTP Experience', 'post-smtp' ),
 				'body'                 => __(
 					'Your settings, Connection, and Email Logs were moved to the New Post SMTP Experience. If something isn\'t working for you, you can revert back to the Legacy interface — your migrated settings stay saved and you can return to the New Post SMTP Experience anytime. Please note that the Legacy Experience will no longer receive new updates or improvements, and the option to switch back may eventually be retired.',
 					'post-smtp'

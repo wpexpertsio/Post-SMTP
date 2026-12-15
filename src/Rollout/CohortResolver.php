@@ -43,6 +43,11 @@ final class CohortResolver {
 	 * Undo auto-promotion to migrated when guided revamp was never completed.
 	 */
 	public static function reconcileRevampCohort(): void {
+		if ( ConnectionRepositoryFactory::isLegacyMode() && self::current() === self::COHORT_MIGRATED ) {
+			self::revertToLegacyExperience();
+			return;
+		}
+
 		if ( self::hasCompletedRevampMigration() ) {
 			return;
 		}
@@ -53,16 +58,31 @@ final class CohortResolver {
 	}
 
 	/**
-	 * Only promote legacy → migrated when revamp migration was explicitly completed.
+	 * Only promote legacy → migrated when revamp migration was explicitly completed and storage is modern.
 	 */
 	public static function syncCohortFromStorage(): void {
 		if ( self::current() !== self::COHORT_LEGACY ) {
 			return;
 		}
 
-		if ( self::hasCompletedRevampMigration() ) {
-			self::markMigrated();
+		if ( ! self::hasCompletedRevampMigration() ) {
+			return;
 		}
+
+		if ( ConnectionRepositoryFactory::isLegacyMode() ) {
+			delete_option( self::OPTION_REVAMP_MIGRATION_COMPLETE );
+			return;
+		}
+
+		self::markMigrated();
+	}
+
+	/**
+	 * User chose Tools → Revert: legacy PHP admin and clear revamp completion.
+	 */
+	public static function revertToLegacyExperience(): void {
+		update_option( 'post_smtp_cohort', self::COHORT_LEGACY );
+		delete_option( self::OPTION_REVAMP_MIGRATION_COMPLETE );
 	}
 
 	public static function markMigrated(): void {
