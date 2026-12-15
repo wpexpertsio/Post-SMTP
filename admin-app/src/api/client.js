@@ -1,9 +1,10 @@
 import { getAdminConfig } from '../config/admin';
+import { buildRestUrl } from './buildRestUrl';
 
 const config = getAdminConfig();
 
 export async function apiFetch( path, options = {} ) {
-	const url = ( config.apiRoot || '/wp-json/post-smtp/v2/' ) + path.replace( /^\//, '' );
+	const url = buildRestUrl( config.apiRoot || '/wp-json/post-smtp/v2/', path );
 	const headers = {
 		'Content-Type': 'application/json',
 		'X-WP-Nonce': config.nonce || '',

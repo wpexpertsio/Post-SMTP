@@ -19,6 +19,7 @@ final class ApiRegistrar {
 	public static function init(): void {
 		SettingsEmailLogsService::init();
 		EmailLogService::init();
+		self::bootstrapLegacyDashboardRest();
 
 		add_action(
 			'rest_api_init',
@@ -39,5 +40,19 @@ final class ApiRegistrar {
 				}
 			}
 		);
+	}
+
+	/**
+	 * psd/v1 stats/logs routes (revamp dashboard) — load even when Vue dashboard is skipped.
+	 */
+	private static function bootstrapLegacyDashboardRest(): void {
+		if ( class_exists( 'PSD_Rest_API', false ) ) {
+			return;
+		}
+
+		$file = POST_SMTP_PATH . '/Postman/Dashboard/includes/rest-api/v1/class-psd-rest-api.php';
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
 	}
 }
