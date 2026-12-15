@@ -11,7 +11,7 @@
  * - 4.0.4 → 5.0, active Pro 1.5.5: Pro gate.
  * - 4.0.4 → 5.0, Pro 2.0.0: migration promo + wizard; migrate succeeds.
  * - 4.4.0 → 5.0 with postman_db_version 1.0.2 (fallback migration already ran): stay legacy
- *   cohort until wizard completes; wizard must run save_mail_connections when rows are missing.
+ *   cohort until wizard completes; wizard copies primary + fallback only (not every legacy mailer).
  *   Pro 1.5.5 blocks via gate (no auto revamp UI).
  * - Revert to Legacy: clears post_smtp_revamp_migration_complete; legacy storage keeps cohort legacy.
  */

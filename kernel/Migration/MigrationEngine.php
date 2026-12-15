@@ -281,8 +281,11 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 *
 		 * @since 3.0.1
 		 * @version 1.0.0
+		 *
+		 * @param bool $primary_and_fallback_only When true (revamp wizard), only index 0 + optional fallback SMTP — no extra mailers.
 		 */
-		private function save_mail_connections() {
+		private function save_mail_connections( $primary_and_fallback_only = false ) {
+			$primary_and_fallback_only = (bool) $primary_and_fallback_only;
 			$postman_options = get_option( 'postman_options', array() );
 			if ( class_exists( 'PostmanOptions' ) ) {
 				PostmanOptions::getInstance()->reload();
@@ -318,7 +321,9 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 
 			// All API providers data
 			$api_keys = $this->get_api_keys( $postman_options );
-			$this->ensure_oauth_connections_exist( $api_keys, $postman_options, $current_transport_type );
+			if ( ! $primary_and_fallback_only ) {
+				$this->ensure_oauth_connections_exist( $api_keys, $postman_options, $current_transport_type );
+			}
 			$this->ensure_primary_transport_api_keys( $api_keys, $current_transport_type, $postman_options );
 
 			// Sensitive keys to decode before saving — single canonical list.
@@ -396,35 +401,37 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 				$connection_index++;
 			}
 
-			foreach ( $api_keys as $provider_key => $connection_data  ) {
-				if (
-					$provider_key === $current_transport_type ||
-					empty( $connection_data )
-				) {
-					continue;
+			if ( ! $primary_and_fallback_only ) {
+				foreach ( $api_keys as $provider_key => $connection_data  ) {
+					if (
+						$provider_key === $current_transport_type ||
+						empty( $connection_data )
+					) {
+						continue;
+					}
+					// Leftover flat `hostname` / SMTP fields are not a second mailer when primary is an API provider.
+					if ( 'smtp' === $provider_key && ! $this->transport_uses_primary_smtp( $current_transport_type ) ) {
+						continue;
+					}
+					$credential_row = array_merge( $connection_data, array( 'provider' => $provider_key ) );
+					if ( ! $this->saved_connection_row_has_credentials( $credential_row ) ) {
+						continue;
+					}
+					$mail_connections[ $connection_index ] = array_merge(
+						$connection_data,
+						array_filter( $sender_details )
+					);
+					$connection_index++;
 				}
-				// Leftover flat `hostname` / SMTP fields are not a second mailer when primary is an API provider.
-				if ( 'smtp' === $provider_key && ! $this->transport_uses_primary_smtp( $current_transport_type ) ) {
-					continue;
-				}
-				$credential_row = array_merge( $connection_data, array( 'provider' => $provider_key ) );
-				if ( ! $this->saved_connection_row_has_credentials( $credential_row ) ) {
-					continue;
-				}
-				$mail_connections[ $connection_index ] = array_merge(
-					$connection_data,
-					array_filter( $sender_details )
-				);
-				$connection_index++;
-			}
 
-			$this->append_additional_saved_connections(
-				$mail_connections,
-				$legacy_connections_snapshot,
-				$sender_details,
-				$current_transport_type,
-				$postman_options
-			);
+				$this->append_additional_saved_connections(
+					$mail_connections,
+					$legacy_connections_snapshot,
+					$sender_details,
+					$current_transport_type,
+					$postman_options
+				);
+			}
 
 			$this->ensure_connection_zero_is_primary( $mail_connections, $current_transport_type );
 

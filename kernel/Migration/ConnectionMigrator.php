@@ -139,7 +139,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 			);
 		}
 
-		$this->invokePrivate( 'save_mail_connections' );
+		$this->invokePrivate( 'save_mail_connections', array( true ) );
 		$this->invokePrivate( 'update_db_version' );
 		$this->invokePrivate( 'store_email_settings' );
 
@@ -275,8 +275,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 	}
 
 	/**
-	 * Sites on storage 1.0.2 (fallback migration) must still clone `postman_options` → `postman_connections`
-	 * when the revamp wizard runs — completion must not skip `save_mail_connections()`.
+	 * Revamp wizard: primary transport + optional fallback SMTP only (no inactive / multi-mailer rows).
 	 */
 	private function completeRevampWizardMigration(): void {
 		if ( $this->revampConnectionsLookComplete() ) {
@@ -285,7 +284,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 
 		$this->restoreLegacyOptionsForConnectionMigrationIfNeeded();
 
-		$this->invokePrivate( 'save_mail_connections' );
+		$this->invokePrivate( 'save_mail_connections', array( true ) );
 
 		if ( class_exists( '\PostmanOptions' ) ) {
 			\PostmanOptions::getInstance()->reload();
@@ -405,12 +404,13 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 	}
 
 	/**
-	 * @param string $method Method name.
+	 * @param string               $method Method name.
+	 * @param array<int,mixed>     $args   Optional arguments.
 	 */
-	private function invokePrivate( string $method ): void {
+	private function invokePrivate( string $method, array $args = array() ): void {
 		$ref = new \ReflectionMethod( \PostmanFallbackMigration::class, $method );
 		$ref->setAccessible( true );
-		$ref->invoke( $this );
+		$ref->invoke( $this, ...$args );
 	}
 
 	/**
