@@ -345,6 +345,10 @@ class PostmanSuggestProSocket {
     public function add_menu() {
         global $submenu;
 
+        if ( ! class_exists( 'PostmanViewController' ) ) {
+            return;
+        }
+
         $parent_slug = PostmanViewController::POSTMAN_MENU_SLUG;
 
         if ( ! current_user_can( 'manage_options' ) || ! isset( $submenu[ $parent_slug ] ) ) {

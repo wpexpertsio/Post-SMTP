@@ -86,6 +86,10 @@ class Post_SMTP_Mobile {
      */
     public function add_menu() {
 
+        if ( ! class_exists( 'PostmanViewController' ) ) {
+            return;
+        }
+
         if( postman_is_bfcm() ) {
 
             $menu_text = sprintf( 
