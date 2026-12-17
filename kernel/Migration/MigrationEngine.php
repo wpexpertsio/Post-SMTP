@@ -1179,7 +1179,7 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 		 * @param array  $postman_options        Options before this migration run (may include `primary_connection`).
 		 * @param array  $existing_connections   Pre-migration `postman_connections` snapshot (same source as append step).
 		 */
-		private function hydrate_api_keys_from_saved_connections( array &$api_keys, $current_transport_type, array $postman_options, array $existing_connections = null ) {
+		private function hydrate_api_keys_from_saved_connections( array &$api_keys, $current_transport_type, array $postman_options, ?array $existing_connections = null ) {
 			$fields = $this->get_connection_hydration_fields( $current_transport_type );
 			if ( empty( $fields ) ) {
 				return;
