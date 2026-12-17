@@ -221,9 +221,15 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 			return $allowed && $enabled;
 		}
 		public function getTempDirectory() {
-			if ( isset( $this->options [ self::TEMPORARY_DIRECTORY ] ) ) {
-				return $this->options [ self::TEMPORARY_DIRECTORY ];
-			} else { 				return self::DEFAULT_TEMP_DIRECTORY; }
+			if ( isset( $this->options[ self::TEMPORARY_DIRECTORY ] ) && '' !== (string) $this->options[ self::TEMPORARY_DIRECTORY ] ) {
+				return (string) $this->options[ self::TEMPORARY_DIRECTORY ];
+			}
+
+			if ( function_exists( 'get_temp_dir' ) ) {
+				return rtrim( get_temp_dir(), '/\\' );
+			}
+
+			return self::DEFAULT_TEMP_DIRECTORY;
 		}
 		public function isMailLoggingAllowed() {
 			return true;

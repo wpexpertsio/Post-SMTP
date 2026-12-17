@@ -285,7 +285,12 @@ class PostmanUtils {
 				} else {
 					$attempts ++;
 					if ( $attempts >= 10 ) {
-						throw new Exception( sprintf( 'Could not create lockfile %s', '/tmp' . '/.postman.lock' ) );
+						throw new Exception(
+							sprintf(
+								'Could not create lockfile %s',
+								self::calculateTemporaryLockPath( null )
+							)
+						);
 					}
 					sleep( 1 );
 				}
@@ -296,13 +301,13 @@ class PostmanUtils {
 	static function lockFileExists() {
 		$path = PostmanUtils::calculateTemporaryLockPath( null );
 
-		return file_exists($path);
+		return self::safeLockPathFileExists( $path );
 	}
 
 	static function deleteLockFile( $tempDirectory = null ) {
 		$path = PostmanUtils::calculateTemporaryLockPath( $tempDirectory );
 
-		if ( file_exists( $path ) ) {
+		if ( self::safeLockPathFileExists( $path ) ) {
 			$success = @unlink( $path );
 			if (PostmanUtils::$logger->isTrace()) {
 				PostmanUtils::$logger->trace( sprintf( 'Deleting file %s : %s', $path, $success ) );
@@ -334,12 +339,102 @@ class PostmanUtils {
 	 * @return string
 	 */
 	private static function calculateTemporaryLockPath( $tempDirectory ) {
-		if ( empty( $tempDirectory ) ) {
-			$options = PostmanOptions::getInstance();
-			$tempDirectory = $options->getTempDirectory();
-		}
-		$fullPath = sprintf( '%s/.postman_%s.lock', $tempDirectory, self::generateUniqueLockKey() );
+		$tempDirectory = self::resolveLockTempDirectory( $tempDirectory );
+		$fullPath      = sprintf( '%s/.postman_%s.lock', $tempDirectory, self::generateUniqueLockKey() );
+
 		return $fullPath;
+	}
+
+	/**
+	 * Directory for lock files, respecting open_basedir on shared hosts.
+	 *
+	 * @param string|null $tempDirectory Explicit override from settings sanitizer.
+	 * @return string
+	 */
+	private static function resolveLockTempDirectory( $tempDirectory = null ) {
+		if ( null !== $tempDirectory && '' !== (string) $tempDirectory ) {
+			$dir = rtrim( (string) $tempDirectory, '/\\' );
+		} else {
+			$dir = rtrim( (string) PostmanOptions::getInstance()->getTempDirectory(), '/\\' );
+		}
+
+		if ( ! self::isPathAllowedForLockFiles( $dir ) ) {
+			$dir = self::wordpressTempDirectory();
+		}
+
+		if ( ! self::isPathAllowedForLockFiles( $dir ) && defined( 'WP_CONTENT_DIR' ) ) {
+			$dir = rtrim( WP_CONTENT_DIR, '/\\' );
+		}
+
+		$filtered = apply_filters( 'postman_lock_temp_directory', $dir );
+
+		return is_string( $filtered ) && '' !== $filtered ? rtrim( $filtered, '/\\' ) : $dir;
+	}
+
+	/**
+	 * @return string
+	 */
+	private static function wordpressTempDirectory() {
+		if ( function_exists( 'get_temp_dir' ) ) {
+			return rtrim( get_temp_dir(), '/\\' );
+		}
+
+		return rtrim( sys_get_temp_dir(), '/\\' );
+	}
+
+	/**
+	 * Avoid file_exists() warnings when PHP open_basedir excludes the configured path.
+	 *
+	 * @param string $directory Directory path (no trailing lock filename).
+	 * @return bool
+	 */
+	private static function isPathAllowedForLockFiles( $directory ) {
+		$directory = (string) $directory;
+		if ( '' === $directory ) {
+			return false;
+		}
+
+		if ( function_exists( 'wp_normalize_path' ) ) {
+			$directory = wp_normalize_path( $directory );
+		} else {
+			$directory = str_replace( '\\', '/', $directory );
+		}
+
+		$open_basedir = ini_get( 'open_basedir' );
+		if ( ! is_string( $open_basedir ) || '' === $open_basedir ) {
+			return true;
+		}
+
+		foreach ( preg_split( '/[:;]/', $open_basedir ) as $allowed_root ) {
+			$allowed_root = trim( $allowed_root );
+			if ( '' === $allowed_root ) {
+				continue;
+			}
+			if ( function_exists( 'wp_normalize_path' ) ) {
+				$allowed_root = wp_normalize_path( $allowed_root );
+			} else {
+				$allowed_root = str_replace( '\\', '/', $allowed_root );
+			}
+			$allowed_root = rtrim( $allowed_root, '/' );
+			if ( 0 === strpos( $directory, $allowed_root ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * @param string $path Full lock file path.
+	 * @return bool
+	 */
+	private static function safeLockPathFileExists( $path ) {
+		$dir = dirname( $path );
+		if ( ! self::isPathAllowedForLockFiles( $dir ) ) {
+			return false;
+		}
+
+		return file_exists( $path );
 	}
 
 	/**
