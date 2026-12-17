@@ -59,6 +59,10 @@ if ( ! class_exists( 'PostmanInputSanitizer' ) ) {
 			$this->sanitizePassword( 'Mandrill API Key', PostmanOptions::MANDRILL_API_KEY, $input, $new_input, $this->options->getMandrillApiKey() );
 			$this->sanitizePassword( 'SendGrid API Key', PostmanOptions::SENDGRID_API_KEY, $input, $new_input, $this->options->getSendGridApiKey() );
 			$this->sanitizePassword( 'Resend API Key', PostmanOptions::RESEND_API_KEY, $input, $new_input, $this->options->getResendApiKey() );
+			$this->sanitizePassword( 'Cloudflare API Token', PostmanOptions::CLOUDFLARE_API_TOKEN, $input, $new_input, $this->options->getCloudflareApiToken() );
+			$this->sanitizePassword( 'SMTP.com API Key', PostmanOptions::SMTPCOM_API_KEY, $input, $new_input, $this->options->getSmtpcomApiKey() );
+			$this->sanitizeString( 'Cloudflare Account ID', PostmanOptions::CLOUDFLARE_ACCOUNT_ID, $input, $new_input );
+			$this->sanitizeString( 'SMTP.com Channel Name', PostmanOptions::SMTPCOM_CHANNEL, $input, $new_input );
 			$this->sanitizePassword( 'Emailit API Key', PostmanOptions::EMAILIT_API_KEY, $input, $new_input, $this->options->getEmailitApiKey() );
 			$this->sanitizePassword( 'Maileroo API Key', PostmanOptions::MAILEROO_API_KEY, $input, $new_input, $this->options->getMailerooApiKey() );
 			$this->sanitizePassword( 'Mailtrap API Key', PostmanOptions::MAILTRAP_API_KEY, $input, $new_input, $this->options->getMailtrapApiKey() );
