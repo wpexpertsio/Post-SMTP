@@ -103,6 +103,7 @@ class PostmanEmailLogs {
 	public function purify_html( $html_content ) {
 		// Configure HTMLPurifier.
 		$config = HTMLPurifier_Config::createDefault();
+		$this->configure_htmlpurifier_cache( $config );
 		$config->set('Core.Encoding', 'UTF-8');
 		$config->set('HTML.Doctype', 'XHTML 1.0 Transitional');
 		
@@ -138,6 +139,108 @@ class PostmanEmailLogs {
 
 		// Purify the dirty HTML.
 		return $purifier->purify( $html_content );
+	}
+
+	/**
+	 * Points HTMLPurifier's serializer cache outside the plugin tree (WP-CLI checksum hygiene).
+	 *
+	 * By default HTMLPurifier writes compiled definition .ser files under its bundled
+	 * DefinitionCache/Serializer directory. Those files are generated at runtime when email
+	 * logs are purified and are not part of the plugin.org distribution, so wp plugin verify-checksums
+	 * reports them as unexpected additions. The cache holds serialized HTMLPurifier definition
+	 * objects (schema/rules), not log content or other user-supplied data.
+	 *
+	 * @param HTMLPurifier_Config $config HTMLPurifier configuration instance.
+	 */
+	private function configure_htmlpurifier_cache( $config ) {
+		$cache_path = $this->get_htmlpurifier_serializer_base_path();
+		if ( null !== $cache_path ) {
+			$config->set( 'Cache.SerializerPath', $cache_path );
+			return;
+		}
+
+		// Avoid falling back to the bundled library path inside the plugin directory.
+		$config->set( 'Cache.DefinitionImpl', null );
+	}
+
+	/**
+	 * Resolves and prepares a writable HTMLPurifier serializer base directory.
+	 *
+	 * @return string|null Absolute path without trailing slash, or null if unavailable.
+	 */
+	private function get_htmlpurifier_serializer_base_path() {
+		$candidates = array();
+
+		$upload_dir = wp_upload_dir();
+		if ( empty( $upload_dir['error'] ) && ! empty( $upload_dir['basedir'] ) ) {
+			$candidates[] = $upload_dir['basedir'] . '/post-smtp/htmlpurifier';
+		}
+
+		if ( defined( 'WP_CONTENT_DIR' ) ) {
+			$candidates[] = WP_CONTENT_DIR . '/cache/post-smtp/htmlpurifier';
+		}
+
+		$candidates[] = trailingslashit( sys_get_temp_dir() ) . 'post-smtp-htmlpurifier-' . md5( ABSPATH );
+
+		/**
+		 * Filters candidate directories used for HTMLPurifier serializer cache files.
+		 *
+		 * @param string[] $candidates Absolute paths without trailing slashes.
+		 */
+		$candidates = apply_filters( 'post_smtp_htmlpurifier_cache_path_candidates', $candidates );
+
+		foreach ( $candidates as $path ) {
+			$path = wp_normalize_path( $path );
+			if ( $this->ensure_htmlpurifier_cache_directory( $path ) ) {
+				/**
+				 * Filters the HTMLPurifier serializer cache base directory.
+				 *
+				 * @param string $path Absolute path without trailing slash.
+				 */
+				return apply_filters( 'post_smtp_htmlpurifier_cache_path', $path );
+			}
+		}
+
+		if ( isset( $this->logger ) ) {
+			$this->logger->warning(
+				'HTMLPurifier cache directory could not be created or is not writable; definition caching disabled for this request.'
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Creates the cache directory if needed and adds minimal hardening files.
+	 *
+	 * @param string $path Absolute path without trailing slash.
+	 * @return bool True when the directory exists and is writable.
+	 */
+	private function ensure_htmlpurifier_cache_directory( $path ) {
+		if ( ! is_dir( $path ) && ! wp_mkdir_p( $path ) ) {
+			return false;
+		}
+
+		if ( ! is_writable( $path ) ) {
+			return false;
+		}
+
+		$index_file = $path . '/index.php';
+		if ( ! file_exists( $index_file ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents( $index_file, "<?php\n// Silence is golden.\n" );
+		}
+
+		$htaccess_file = $path . '/.htaccess';
+		if ( ! file_exists( $htaccess_file ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			file_put_contents(
+				$htaccess_file,
+				"<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n"
+			);
+		}
+
+		return true;
 	}
 
     /**
