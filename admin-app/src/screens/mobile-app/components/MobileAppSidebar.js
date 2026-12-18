@@ -19,19 +19,26 @@ const MobileAppSidebar = ( { qr, features = SIDEBAR_FEATURES } ) => {
 			<h2 className="ps-v2-mobile-sidebar__heading">Scan &amp; Download Now!</h2>
 
 			<div className="ps-v2-mobile-sidebar__scan" data-figma-node="1624:20423">
-				<img
-					className="ps-v2-mobile-sidebar__illustration"
-					src={ sidebarIllustration }
-					alt=""
-					width="141"
-					height="119"
-					aria-hidden="true"
-				/>
-				{ qr ? (
-					<div className="ps-v2-mobile-sidebar__qr" data-figma-node="1624:20542">
-						<img src={ qr } alt="QR code to download and connect the Post SMTP app" width="113" height="113" />
-					</div>
-				) : null }
+				<div className="ps-v2-mobile-sidebar__scan-inner">
+					<img
+						className="ps-v2-mobile-sidebar__illustration"
+						src={ sidebarIllustration }
+						alt=""
+						width="141"
+						height="119"
+						aria-hidden="true"
+					/>
+					{ qr ? (
+						<div className="ps-v2-mobile-sidebar__qr" data-figma-node="1624:20542">
+							<img
+								src={ qr }
+								alt="QR code to download and connect the Post SMTP app"
+								width="113"
+								height="113"
+							/>
+						</div>
+					) : null }
+				</div>
 			</div>
 
 			<div className="ps-v2-mobile-sidebar__body" data-figma-node="1624:20544">
