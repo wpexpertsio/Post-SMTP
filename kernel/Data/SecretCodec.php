@@ -33,10 +33,29 @@ final class SecretCodec {
 			if ( base64_encode( $decoded ) !== $current ) {
 				break;
 			}
+			// Maileroo and similar providers use hex keys that are valid base64; a second
+			// unwrap yields binary garbage. Legacy getters only apply one base64_decode.
+			if ( self::isPrintableSecret( $current ) && ! self::isPrintableSecret( $decoded ) ) {
+				break;
+			}
 			$current = $decoded;
 		}
 
 		return $current;
+	}
+
+	/**
+	 * Whether a decoded credential is plausible plaintext (printable ASCII).
+	 *
+	 * @param mixed $value Candidate secret.
+	 */
+	public static function isPrintableSecret( $value ): bool {
+		$value = trim( (string) $value );
+		if ( '' === $value || strlen( $value ) > 2048 ) {
+			return false;
+		}
+
+		return (bool) preg_match( '/\A[\x20-\x7E]+\z/', $value );
 	}
 
 	/**

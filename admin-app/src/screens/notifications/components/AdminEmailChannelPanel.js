@@ -84,7 +84,7 @@ const AdminEmailChannelPanel = ( { adminEmail, wpAdminEmail, onSaved } ) => {
 					className="ps-v2-notify-field__input"
 					type="email"
 					value={ email }
-					placeholder="Placeholder"
+					placeholder=""
 					onChange={ ( e ) => setEmail( e.target.value ) }
 				/>
 			</div>

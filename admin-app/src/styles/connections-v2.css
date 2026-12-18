@@ -1207,6 +1207,41 @@
 	flex-shrink: 0;
 }
 
+.ps-v2-secret-input {
+	position: relative;
+	width: 100%;
+}
+
+.ps-v2-secret-input__field {
+	padding-right: 40px !important;
+}
+
+.ps-v2-secret-input__toggle {
+	position: absolute;
+	top: 50%;
+	right: 10px;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	border-radius: 4px;
+}
+
+.ps-v2-secret-input__toggle:hover:not(:disabled) {
+	background: rgba(45, 51, 64, 0.06);
+}
+
+.ps-v2-secret-input__toggle:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
 .ps-v2-field-input,
 .ps-v2-form-field input:not([type='checkbox']),
 .ps-v2-form-field select {

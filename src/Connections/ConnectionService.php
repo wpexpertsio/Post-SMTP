@@ -10,6 +10,7 @@ namespace PostSMTP\Connections;
 use PostSMTP\Kernel\Data\ConnectionRepositoryFactory;
 use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Data\SecretCodec;
+use PostSMTP\Kernel\Data\SensitiveKeys;
 use PostSMTP\Kernel\Providers\ProviderRegistry;
 use PostSMTP\Multisite\MultisitePolicy;
 
@@ -849,5 +850,44 @@ final class ConnectionService {
 			$row['office365_oauth_user_email']
 		);
 		return $row;
+	}
+
+	/**
+	 * Decode a single sensitive connection field for admin reveal (POSTSMTP-615).
+	 *
+	 * @return array{success:bool,message?:string,value?:string}
+	 */
+	public function revealField( int $index, string $field ): array {
+		$field = sanitize_key( $field );
+		if ( ! in_array( $field, SensitiveKeys::maskKeys(), true ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Invalid field.', 'post-smtp' ),
+			);
+		}
+
+		$repo        = ConnectionRepositoryFactory::make();
+		$connections = $repo->getConnections();
+		if ( ! isset( $connections[ $index ] ) || ! is_array( $connections[ $index ] ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Connection not found.', 'post-smtp' ),
+			);
+		}
+
+		$row = $connections[ $index ];
+		if ( empty( $row[ $field ] ) ) {
+			return array(
+				'success' => true,
+				'value'   => '',
+			);
+		}
+
+		$decoded = SecretCodec::decodeConnectionRow( array( $field => $row[ $field ] ) );
+
+		return array(
+			'success' => true,
+			'value'   => (string) ( $decoded[ $field ] ?? '' ),
+		);
 	}
 }

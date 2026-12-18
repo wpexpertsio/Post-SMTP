@@ -44,14 +44,14 @@ final class SendpulseProvider extends AbstractApiProvider implements ProviderInt
 					'label'       => __( 'Connection title', 'post-smtp' ),
 					'description' => __( 'Use a unique title, such as “Website emails” or “Backup delivery”, even when both connections use the same mailer.', 'post-smtp' ),
 					'input_type'  => 'text',
-					'placeholder' => __( 'e.g Website email', 'post-smtp' ),
+					'placeholder' => '',
 				),
 				'from_name'                     => array(
 					'required'    => false,
 					'label'       => __( 'From name', 'post-smtp' ),
 					'description' => __( 'The name people see in their inbox.', 'post-smtp' ),
 					'input_type'  => 'text',
-					'placeholder' => __( 'Placeholder', 'post-smtp' ),
+					'placeholder' => '',
 				),
 				'prevent_sender_name_override'  => array(
 					'required'   => false,
@@ -64,7 +64,7 @@ final class SendpulseProvider extends AbstractApiProvider implements ProviderInt
 					'label'       => __( 'From email address', 'post-smtp' ),
 					'description' => __( 'Use an email on your own domain.', 'post-smtp' ),
 					'input_type'  => 'email',
-					'placeholder' => __( 'Placeholder', 'post-smtp' ),
+					'placeholder' => '',
 				),
 				'prevent_sender_email_override' => array(
 					'required'   => false,
@@ -77,7 +77,7 @@ final class SendpulseProvider extends AbstractApiProvider implements ProviderInt
 					'label'       => __( 'API key', 'post-smtp' ),
 					'input_type'  => 'password',
 					'encrypt'     => true,
-					'placeholder' => __( 'Enter your API key', 'post-smtp' ),
+					'placeholder' => '',
 					'section'     => 'api_credentials',
 				),
 				'sendpulse_secret_key'          => array(

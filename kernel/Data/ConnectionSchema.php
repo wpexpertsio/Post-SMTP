@@ -115,6 +115,27 @@ final class ConnectionSchema {
 	}
 
 	/**
+	 * Masked placeholder sent to the revamp UI (length matches the stored secret).
+	 *
+	 * @param string $plaintext Decoded credential.
+	 */
+	public static function maskSecretValue( string $plaintext ): string {
+		$plaintext = trim( $plaintext );
+		if ( '' === $plaintext ) {
+			return '';
+		}
+
+		$length = strlen( $plaintext );
+
+		return str_repeat( '•', max( 8, $length ) );
+	}
+
+	public static function isMaskedPlaceholder( string $value ): bool {
+		$value = trim( $value );
+		return '' !== $value && (bool) preg_match( '/^•+$/u', $value );
+	}
+
+	/**
 	 * Mask sensitive values for migration preview API responses.
 	 *
 	 * @param array<string,mixed> $row Connection row.
@@ -123,9 +144,15 @@ final class ConnectionSchema {
 	public static function maskSecrets( array $row ): array {
 		$masked = $row;
 		foreach ( SensitiveKeys::maskKeys() as $key ) {
-			if ( ! empty( $masked[ $key ] ) ) {
-				$masked[ $key ] = '••••••••';
+			if ( empty( $masked[ $key ] ) ) {
+				continue;
 			}
+			$current = (string) $masked[ $key ];
+			if ( self::isMaskedPlaceholder( $current ) ) {
+				continue;
+			}
+			$plain            = SecretCodec::decode( $current );
+			$masked[ $key ] = self::maskSecretValue( $plain );
 		}
 		return $masked;
 	}

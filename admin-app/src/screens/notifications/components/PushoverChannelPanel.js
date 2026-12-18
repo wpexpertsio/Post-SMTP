@@ -2,6 +2,8 @@ import { useEffect, useState } from '@wordpress/element';
 import FormNotice from '../../connections/components/FormNotice';
 import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
+import MaskedSecretInput from '../../../components/MaskedSecretInput';
+import { revealNotificationSecret } from '../../../api/secrets';
 
 const PushoverChannelPanel = ( { settings, onSaved } ) => {
 	const [ enabled, setEnabled ] = useState( false );
@@ -69,14 +71,13 @@ const PushoverChannelPanel = ( { settings, onSaved } ) => {
 					</label>
 					<p className="ps-v2-notify-field__hint">From your Pushover dashboard.</p>
 				</div>
-				<input
+				<MaskedSecretInput
 					id="ps-notify-pushover-user"
 					className="ps-v2-notify-field__input"
-					type="password"
 					value={ user }
-					placeholder="Placeholder"
-					onChange={ ( e ) => setUser( e.target.value ) }
-					autoComplete="off"
+					alwaysMaskable={ Boolean( settings?.has_user ) }
+					onReveal={ () => revealNotificationSecret( 'pushover', 'user' ) }
+					onChange={ setUser }
 				/>
 			</div>
 
@@ -87,14 +88,13 @@ const PushoverChannelPanel = ( { settings, onSaved } ) => {
 					</label>
 					<p className="ps-v2-notify-field__hint">From your Pushover application.</p>
 				</div>
-				<input
+				<MaskedSecretInput
 					id="ps-notify-pushover-token"
 					className="ps-v2-notify-field__input"
-					type="password"
 					value={ token }
-					placeholder="Placeholder"
-					onChange={ ( e ) => setToken( e.target.value ) }
-					autoComplete="off"
+					alwaysMaskable={ Boolean( settings?.has_token ) }
+					onReveal={ () => revealNotificationSecret( 'pushover', 'token' ) }
+					onChange={ setToken }
 				/>
 			</div>
 

@@ -394,22 +394,11 @@ if ( ! class_exists( 'Postman_Connection_Resolver' ) ) :
 		 * @return string Plaintext secret for SMTP/API use.
 		 */
 		public static function decode_stored_option_secret( $stored ) {
-			$current = (string) $stored;
-			if ( '' === $current ) {
-				return '';
-			}
-			while ( true ) {
-				$decoded = base64_decode( $current, true );
-				if ( false === $decoded || '' === $decoded ) {
-					break;
-				}
-				if ( base64_encode( $decoded ) !== $current ) {
-					break;
-				}
-				$current = $decoded;
+			if ( class_exists( '\PostSMTP\Kernel\Data\SecretCodec', false ) ) {
+				return \PostSMTP\Kernel\Data\SecretCodec::decode( $stored );
 			}
 
-			return $current;
+			return (string) $stored;
 		}
 
 		/**

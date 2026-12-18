@@ -1,4 +1,15 @@
-const FieldInput = ( { field, fieldKey, values, onChange, invalid } ) => {
+import MaskedSecretInput from '../MaskedSecretInput';
+import { revealConnectionSecret } from '../../api/secrets';
+import { isSensitiveFormField } from '../../utils/maskedSecret';
+
+const FieldInput = ( {
+	field,
+	fieldKey,
+	values,
+	onChange,
+	invalid,
+	connectionId,
+} ) => {
 	const type = field.input_type || 'text';
 	const value = values[ fieldKey ] ?? '';
 
@@ -37,7 +48,32 @@ const FieldInput = ( { field, fieldKey, values, onChange, invalid } ) => {
 		);
 	}
 
-	const inputType = type === 'password' ? 'password' : type === 'email' ? 'email' : type === 'number' ? 'number' : 'text';
+	if ( isSensitiveFormField( field ) ) {
+		const connectionIndex =
+			connectionId !== undefined && connectionId !== null
+				? parseInt( connectionId, 10 )
+				: NaN;
+		const canReveal = ! Number.isNaN( connectionIndex ) && connectionIndex >= 0;
+
+		return (
+			<MaskedSecretInput
+				id={ `field-${ fieldKey }` }
+				className="ps-v2-field-input"
+				value={ value }
+				placeholder={ field.placeholder ?? '' }
+				alwaysMaskable
+				ariaInvalid={ invalid ? 'true' : undefined }
+				onChange={ ( next ) => onChange( { ...values, [ fieldKey ]: next } ) }
+				onReveal={
+					canReveal
+						? () => revealConnectionSecret( connectionIndex, fieldKey )
+						: undefined
+				}
+			/>
+		);
+	}
+
+	const inputType = type === 'email' ? 'email' : type === 'number' ? 'number' : 'text';
 
 	return (
 		<input
@@ -53,7 +89,14 @@ const FieldInput = ( { field, fieldKey, values, onChange, invalid } ) => {
 	);
 };
 
-const FormFieldBlock = ( { fieldKey, field, values, onChange, fieldError } ) => {
+const FormFieldBlock = ( {
+	fieldKey,
+	field,
+	values,
+	onChange,
+	fieldError,
+	connectionId,
+} ) => {
 	if ( ! field || field.input_type === 'oauth_button' ) {
 		return null;
 	}
@@ -62,7 +105,13 @@ const FormFieldBlock = ( { fieldKey, field, values, onChange, fieldError } ) => 
 		return (
 			<div className="ps-v2-form-field ps-v2-form-field--inline-check" key={ fieldKey }>
 				<label className="ps-v2-form-field__check" htmlFor={ `field-${ fieldKey }` }>
-					<FieldInput field={ field } fieldKey={ fieldKey } values={ values } onChange={ onChange } />
+					<FieldInput
+						field={ field }
+						fieldKey={ fieldKey }
+						values={ values }
+						onChange={ onChange }
+						connectionId={ connectionId }
+					/>
 					<span className="ps-v2-form-field__check-label">{ field.label || fieldKey }</span>
 				</label>
 			</div>
@@ -92,13 +141,14 @@ const FormFieldBlock = ( { fieldKey, field, values, onChange, fieldError } ) => 
 				values={ values }
 				onChange={ onChange }
 				invalid={ invalid }
+				connectionId={ connectionId }
 			/>
 			{ fieldError && <p className="ps-v2-form-field__error">{ fieldError }</p> }
 		</div>
 	);
 };
 
-const FormGenerator = ( { schema, values, onChange, fieldErrors = {} } ) => {
+const FormGenerator = ( { schema, values, onChange, fieldErrors = {}, connectionId } ) => {
 	if ( ! schema?.fields ) {
 		return null;
 	}
@@ -117,6 +167,7 @@ const FormGenerator = ( { schema, values, onChange, fieldErrors = {} } ) => {
 						values={ values }
 						onChange={ onChange }
 						fieldError={ fieldErrors[ key ] }
+						connectionId={ connectionId }
 					/>
 				);
 			} ) }

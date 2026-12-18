@@ -217,12 +217,9 @@ final class ConnectionLegacySendBridge {
 		}
 
 		foreach ( self::credential_field_map() as $connection_key => $options_key ) {
-			if ( ! array_key_exists( $connection_key, $row ) || '' === (string) $row[ $connection_key ] ) {
+			$value = self::resolve_credential_patch_value( $connection_key, $options_key, $row );
+			if ( null === $value ) {
 				continue;
-			}
-			$value = (string) $row[ $connection_key ];
-			if ( in_array( $options_key, \Postman_Connection_Resolver::get_postman_options_base64_secret_keys(), true ) ) {
-				$value = \Postman_Connection_Resolver::normalize_stored_option_secret_to_single_base64( $value );
 			}
 			$patch[ $options_key ] = $value;
 		}
@@ -342,12 +339,9 @@ final class ConnectionLegacySendBridge {
 		// Non-SMTP fallback mailers: legacy registry uses primary transport_type during fallback send.
 		$patch[ PostmanOptions::TRANSPORT_TYPE ] = $legacy_transport;
 		foreach ( self::credential_field_map() as $connection_key => $options_key ) {
-			if ( ! array_key_exists( $connection_key, $row ) || '' === (string) $row[ $connection_key ] ) {
+			$value = self::resolve_credential_patch_value( $connection_key, $options_key, $row );
+			if ( null === $value ) {
 				continue;
-			}
-			$value = (string) $row[ $connection_key ];
-			if ( in_array( $options_key, \Postman_Connection_Resolver::get_postman_options_base64_secret_keys(), true ) ) {
-				$value = \Postman_Connection_Resolver::normalize_stored_option_secret_to_single_base64( $value );
 			}
 			$patch[ $options_key ] = $value;
 		}
@@ -386,12 +380,78 @@ final class ConnectionLegacySendBridge {
 			'elasticemail_api_key'     => PostmanOptions::ELASTICEMAIL_API_KEY,
 			'smtp2go_api_key'          => PostmanOptions::SMTP2GO_API_KEY,
 			'mailersend_api_key'       => PostmanOptions::MAILERSEND_API_KEY,
+			'maileroo_api_key'         => PostmanOptions::MAILEROO_API_KEY,
+			'sweego_api_key'           => PostmanOptions::SWEEGO_API_KEY,
 			'resend_api_key'           => PostmanOptions::RESEND_API_KEY,
+			'emailit_api_key'          => PostmanOptions::EMAILIT_API_KEY,
 			'mailtrap_api_key'         => PostmanOptions::MAILTRAP_API_KEY,
 			'oauth_client_id'          => PostmanOptions::CLIENT_ID,
 			'oauth_client_secret'      => PostmanOptions::CLIENT_SECRET,
 			'office365_app_id'         => 'office365_app_id',
 			'office365_app_password'   => 'office365_app_password',
 		);
+	}
+
+	/**
+	 * Build a legacy postman_options value for one credential field (runtime send patch).
+	 *
+	 * @param array<string,mixed> $row Connection row (decoded secrets).
+	 */
+	private static function resolve_credential_patch_value( string $connection_key, string $options_key, array $row ): ?string {
+		$base64_keys = class_exists( '\Postman_Connection_Resolver', false )
+			? \Postman_Connection_Resolver::get_postman_options_base64_secret_keys()
+			: array();
+		$is_secret   = in_array( $options_key, $base64_keys, true );
+
+		$from_row = '';
+		if ( array_key_exists( $connection_key, $row ) && '' !== (string) $row[ $connection_key ] ) {
+			$from_row = (string) $row[ $connection_key ];
+		}
+		if ( preg_match( '/^•+$/u', $from_row ) ) {
+			$from_row = '';
+		}
+
+		$plain = '';
+		if ( '' !== $from_row ) {
+			$plain = $is_secret ? SecretCodec::decode( $from_row ) : $from_row;
+		}
+
+		if ( $is_secret ) {
+			if ( '' === $plain || ! self::is_plausible_http_api_secret( $plain ) ) {
+				$plain = self::read_persisted_option_secret( $options_key );
+			}
+			if ( '' === $plain || ! self::is_plausible_http_api_secret( $plain ) ) {
+				return null;
+			}
+
+			return \Postman_Connection_Resolver::normalize_stored_option_secret_to_single_base64( $plain );
+		}
+
+		if ( '' === $plain ) {
+			return null;
+		}
+
+		return $plain;
+	}
+
+	/**
+	 * Read a secret from persisted postman_options (not in-memory runtime patch).
+	 */
+	private static function read_persisted_option_secret( string $options_key ): string {
+		$options = get_option( PostmanOptions::POSTMAN_OPTIONS, array() );
+		if ( ! is_array( $options ) || ! isset( $options[ $options_key ] ) || '' === (string) $options[ $options_key ] ) {
+			return '';
+		}
+
+		return class_exists( '\Postman_Connection_Resolver', false )
+			? \Postman_Connection_Resolver::decode_stored_option_secret( $options[ $options_key ] )
+			: SecretCodec::decode( $options[ $options_key ] );
+	}
+
+	/**
+	 * @param mixed $key Candidate API/SMTP secret.
+	 */
+	private static function is_plausible_http_api_secret( $key ): bool {
+		return SecretCodec::isPrintableSecret( $key );
 	}
 }

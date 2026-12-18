@@ -186,6 +186,7 @@ const ConfigureMailerForm = ( {
 				values={ values }
 				onChange={ onChange }
 				fieldErrors={ fieldErrors }
+				connectionId={ connectionId }
 			/>
 		);
 	};

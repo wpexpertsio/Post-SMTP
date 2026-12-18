@@ -65,6 +65,25 @@ final class NotificationsController extends BaseController {
 
 		register_rest_route(
 			$this->namespace,
+			'/notifications/channels/(?P<slug>[a-z_]+)/reveal-secret',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'revealChannelSecret' ),
+					'permission_callback' => array( $this, 'checkPermission' ),
+					'args'                => array(
+						'field' => array(
+							'required'          => true,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_key',
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/notifications/channels/(?P<slug>[a-z_]+)/test',
 			array(
 				array(
@@ -135,6 +154,25 @@ final class NotificationsController extends BaseController {
 				),
 			)
 		);
+	}
+
+	public function revealChannelSecret( WP_REST_Request $request ) {
+		$slug = sanitize_key( (string) $request->get_param( 'slug' ) );
+		if ( ! in_array( $slug, self::ALLOWED_SLUGS, true ) ) {
+			return new \WP_Error( 'rest_not_found', __( 'Unknown notification channel.', 'post-smtp' ), array( 'status' => 404 ) );
+		}
+
+		$field  = (string) $request->get_param( 'field' );
+		$result = $this->settings->revealChannelSecret( $slug, $field );
+		if ( empty( $result['success'] ) ) {
+			return new \WP_Error(
+				'post_smtp_notification_reveal_failed',
+				$result['message'] ?? __( 'Could not reveal field.', 'post-smtp' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return rest_ensure_response( $result );
 	}
 
 	public function saveChannel( WP_REST_Request $request ) {

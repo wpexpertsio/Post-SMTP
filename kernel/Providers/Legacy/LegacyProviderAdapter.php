@@ -8,6 +8,7 @@
 namespace PostSMTP\Kernel\Providers\Legacy;
 
 use PostSMTP\Kernel\Providers\ProviderInterface;
+use PostSMTP\Mail\Modern\Legacy\RevampLegacyPostmanSend;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -38,14 +39,13 @@ final class LegacyProviderAdapter implements ProviderInterface {
 
 	public function send( array $atts, ?int $log_id, array $connection, array $processed_data ): array {
 		if ( ! empty( $GLOBALS['post_smtp_revamp_mail_in_progress'] ) ) {
-			return array(
-				'success' => false,
-				'message' => sprintf(
+			return RevampLegacyPostmanSend::send(
+				$atts,
+				sprintf(
 					/* translators: %s: provider slug */
-					__( 'Revamp mail has no native provider for "%s". Register a ProviderInterface implementation.', 'post-smtp' ),
+					__( 'The email could not be sent using mailer "%s". Check your connection settings.', 'post-smtp' ),
 					$this->slug
-				),
-				'send'    => false,
+				)
 			);
 		}
 

@@ -7,6 +7,8 @@ import chromeStepArrow from '../../../assets/notifications/chrome-step-arrow.svg
 import chromeAddExternal from '../../../assets/notifications/chrome-add-external.svg';
 import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
+import MaskedSecretInput from '../../../components/MaskedSecretInput';
+import { revealNotificationSecret } from '../../../api/secrets';
 
 const ChromeChannelPanel = ( { settings, onSaved } ) => {
 	const [ enabled, setEnabled ] = useState( false );
@@ -123,14 +125,13 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 					</label>
 					<p className="ps-v2-notify-field__hint">Paste the UID from the Post SMTP Chrome extension.</p>
 				</div>
-				<input
+				<MaskedSecretInput
 					id="ps-notify-chrome-uid"
 					className="ps-v2-notify-field__input"
-					type="text"
 					value={ uid }
-					placeholder="Placeholder"
-					onChange={ ( e ) => setUid( e.target.value ) }
-					autoComplete="off"
+					alwaysMaskable={ Boolean( settings?.has_uid ) }
+					onReveal={ () => revealNotificationSecret( 'chrome', 'uid' ) }
+					onChange={ setUid }
 				/>
 			</div>
 

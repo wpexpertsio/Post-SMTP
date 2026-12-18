@@ -3,6 +3,8 @@ import FormNotice from '../../connections/components/FormNotice';
 import { iconExternalLink } from '../../connections/components/connectionHelperAssets';
 import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
+import MaskedSecretInput from '../../../components/MaskedSecretInput';
+import { revealNotificationSecret } from '../../../api/secrets';
 
 const TwilioChannelPanel = ( { settings, onSaved } ) => {
 	const locked = Boolean( settings?.panel_locked );
@@ -95,15 +97,14 @@ const TwilioChannelPanel = ( { settings, onSaved } ) => {
 					</label>
 					<p className="ps-v2-notify-field__hint">From your Twilio account dashboard.</p>
 				</div>
-				<input
+				<MaskedSecretInput
 					id="ps-notify-twilio-sid"
 					className="ps-v2-notify-field__input"
-					type="password"
 					value={ sid }
-					placeholder="Placeholder"
 					disabled={ locked }
-					onChange={ ( e ) => setSid( e.target.value ) }
-					autoComplete="off"
+					alwaysMaskable={ Boolean( settings?.has_sid ) }
+					onReveal={ () => revealNotificationSecret( 'twilio', 'sid' ) }
+					onChange={ setSid }
 				/>
 			</div>
 
@@ -114,15 +115,14 @@ const TwilioChannelPanel = ( { settings, onSaved } ) => {
 					</label>
 					<p className="ps-v2-notify-field__hint">Your Twilio auth token.</p>
 				</div>
-				<input
+				<MaskedSecretInput
 					id="ps-notify-twilio-token"
 					className="ps-v2-notify-field__input"
-					type="password"
 					value={ token }
-					placeholder="Placeholder"
 					disabled={ locked }
-					onChange={ ( e ) => setToken( e.target.value ) }
-					autoComplete="off"
+					alwaysMaskable={ Boolean( settings?.has_token ) }
+					onReveal={ () => revealNotificationSecret( 'twilio', 'token' ) }
+					onChange={ setToken }
 				/>
 			</div>
 
@@ -138,7 +138,7 @@ const TwilioChannelPanel = ( { settings, onSaved } ) => {
 					className="ps-v2-notify-field__input"
 					type="text"
 					value={ sendTo }
-					placeholder="Placeholder"
+					placeholder=""
 					disabled={ locked }
 					onChange={ ( e ) => setSendTo( e.target.value ) }
 					autoComplete="off"
@@ -157,7 +157,7 @@ const TwilioChannelPanel = ( { settings, onSaved } ) => {
 					className="ps-v2-notify-field__input"
 					type="text"
 					value={ msgServiceSid }
-					placeholder="Placeholder"
+					placeholder=""
 					disabled={ locked }
 					onChange={ ( e ) => setMsgServiceSid( e.target.value ) }
 					autoComplete="off"

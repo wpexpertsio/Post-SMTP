@@ -10,6 +10,7 @@ namespace PostSMTP\Tools;
 use PostSMTP\Connections\ConnectionService;
 use PostSMTP\Connections\MailerCatalog;
 use PostSMTP\Kernel\Data\ConnectionRepositoryFactory;
+use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Data\SensitiveKeys;
 use PostSMTP\Kernel\Providers\ProviderRegistry;
 
@@ -256,7 +257,7 @@ final class CheckConnectionService {
 		}
 
 		foreach ( SensitiveKeys::all() as $key ) {
-			if ( empty( $row[ $key ] ) || '••••••••' === $row[ $key ] ) {
+			if ( empty( $row[ $key ] ) || ConnectionSchema::isMaskedPlaceholder( (string) $row[ $key ] ) ) {
 				continue;
 			}
 			$value = (string) $row[ $key ];

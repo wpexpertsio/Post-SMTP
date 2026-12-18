@@ -3,6 +3,8 @@ import FormNotice from '../../connections/components/FormNotice';
 import { iconExternalLink } from '../../connections/components/connectionHelperAssets';
 import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
+import MaskedSecretInput from '../../../components/MaskedSecretInput';
+import { revealNotificationSecret } from '../../../api/secrets';
 
 const SlackChannelPanel = ( { settings, onSaved } ) => {
 	const [ enabled, setEnabled ] = useState( false );
@@ -69,14 +71,13 @@ const SlackChannelPanel = ( { settings, onSaved } ) => {
 					</label>
 					<p className="ps-v2-notify-field__hint">Paste your Slack incoming webhook URL.</p>
 				</div>
-				<input
+				<MaskedSecretInput
 					id="ps-notify-slack-webhook"
 					className="ps-v2-notify-field__input"
-					type="password"
 					value={ webhook }
-					placeholder="Placeholder"
-					onChange={ ( e ) => setWebhook( e.target.value ) }
-					autoComplete="off"
+					alwaysMaskable={ Boolean( settings?.has_webhook ) }
+					onReveal={ () => revealNotificationSecret( 'slack', 'webhook' ) }
+					onChange={ setWebhook }
 				/>
 				<a
 					href={ helperUrl }

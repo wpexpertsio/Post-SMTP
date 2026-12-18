@@ -20,6 +20,67 @@ final class NotificationSettingsRepository {
 	public const OPTION_CHANNELS = 'post_smtp_notification_channels';
 
 	/**
+	 * Decode a masked notification credential for admin reveal (POSTSMTP-615).
+	 *
+	 * @return array{success:bool,message?:string,value?:string}
+	 */
+	public function revealChannelSecret( string $slug, string $field ): array {
+		$slug  = sanitize_key( $slug );
+		$field = sanitize_key( $field );
+
+		/**
+		 * Allow Pro/extensions to reveal masked notification secrets.
+		 *
+		 * @param string|null $value  Plaintext secret when known.
+		 * @param string      $slug   Channel slug.
+		 * @param string      $field  Field key from the revamp UI.
+		 */
+		$filtered = apply_filters( 'post_smtp_notification_reveal_secret', null, $slug, $field );
+		if ( is_string( $filtered ) ) {
+			return array(
+				'success' => true,
+				'value'   => $filtered,
+			);
+		}
+
+		switch ( $slug ) {
+			case NotificationChannelRegistry::SLUG_SLACK:
+				if ( 'webhook' === $field ) {
+					return $this->revealSecretValue( NotificationLegacyOptions::getSlackWebhookUrl() );
+				}
+				break;
+			case NotificationChannelRegistry::SLUG_PUSHOVER:
+				if ( 'user' === $field ) {
+					return $this->revealSecretValue( NotificationLegacyOptions::getPushoverUser() );
+				}
+				if ( 'token' === $field ) {
+					return $this->revealSecretValue( NotificationLegacyOptions::getPushoverToken() );
+				}
+				break;
+			case NotificationChannelRegistry::SLUG_CHROME:
+				if ( 'uid' === $field ) {
+					return $this->revealSecretValue( NotificationLegacyOptions::getChromeUid() );
+				}
+				break;
+		}
+
+		return array(
+			'success' => false,
+			'message' => __( 'Invalid field.', 'post-smtp' ),
+		);
+	}
+
+	/**
+	 * @return array{success:bool,value:string}
+	 */
+	private function revealSecretValue( string $value ): array {
+		return array(
+			'success' => true,
+			'value'   => $value,
+		);
+	}
+
+	/**
 	 * @return array<string,mixed>
 	 */
 	public function getStoredChannels(): array {

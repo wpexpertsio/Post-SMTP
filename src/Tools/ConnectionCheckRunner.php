@@ -7,6 +7,7 @@
 
 namespace PostSMTP\Tools;
 
+use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Providers\ProviderRegistry;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -588,7 +589,10 @@ final class ConnectionCheckRunner {
 		);
 
 		foreach ( $keys as $key ) {
-			if ( ! empty( $connection[ $key ] ) && '••••••••' !== $connection[ $key ] ) {
+			if (
+				! empty( $connection[ $key ] )
+				&& ! ConnectionSchema::isMaskedPlaceholder( (string) $connection[ $key ] )
+			) {
 				return (string) $connection[ $key ];
 			}
 		}

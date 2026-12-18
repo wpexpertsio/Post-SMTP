@@ -43,14 +43,14 @@ final class ResendProvider extends AbstractApiProvider implements ProviderInterf
 					'label'       => __( 'Connection title', 'post-smtp' ),
 					'description' => __( 'Use a unique title, such as “Website emails” or “Backup delivery”, even when both connections use the same mailer.', 'post-smtp' ),
 					'input_type'  => 'text',
-					'placeholder' => __( 'e.g Website email', 'post-smtp' ),
+					'placeholder' => '',
 				),
 				'from_name'                     => array(
 					'required'    => false,
 					'label'       => __( 'From name', 'post-smtp' ),
 					'description' => __( 'The name people see in their inbox.', 'post-smtp' ),
 					'input_type'  => 'text',
-					'placeholder' => __( 'Placeholder', 'post-smtp' ),
+					'placeholder' => '',
 				),
 				'prevent_sender_name_override'  => array(
 					'required'   => false,
@@ -63,7 +63,7 @@ final class ResendProvider extends AbstractApiProvider implements ProviderInterf
 					'label'       => __( 'From email address', 'post-smtp' ),
 					'description' => __( 'Use an email on your own domain.', 'post-smtp' ),
 					'input_type'  => 'email',
-					'placeholder' => __( 'Placeholder', 'post-smtp' ),
+					'placeholder' => '',
 				),
 				'prevent_sender_email_override' => array(
 					'required'   => false,

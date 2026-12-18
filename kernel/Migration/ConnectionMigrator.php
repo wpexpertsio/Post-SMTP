@@ -90,11 +90,13 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 
 		foreach ( SensitiveKeys::all() as $key ) {
 			if ( ! empty( $options[ $key ] ) ) {
-				$primary[ $key ] = '••••••••';
+				$primary[ $key ] = ConnectionSchema::maskSecretValue(
+					SecretCodec::decode( $options[ $key ] )
+				);
 			}
 		}
 
-		$preview['connections'][] = ConnectionSchema::maskSecrets( $primary );
+		$preview['connections'][] = $primary;
 
 		if ( $this->should_migrate_fallback_smtp_connection( $options ) ) {
 			$preview['connections'][] = array(

@@ -104,6 +104,25 @@ final class ConnectionsController extends BaseController {
 
 		register_rest_route(
 			$this->namespace,
+			'/connections/(?P<index>\d+)/reveal-secret',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'revealConnectionSecret' ),
+					'permission_callback' => array( $this, 'checkPermission' ),
+					'args'                => array(
+						'field' => array(
+							'required'          => true,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_key',
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/connections/(?P<index>\d+)/fallback',
 			array(
 				array(
@@ -153,6 +172,20 @@ final class ConnectionsController extends BaseController {
 
 	public function getConnections() {
 		return rest_ensure_response( $this->service->listForAdmin() );
+	}
+
+	public function revealConnectionSecret( WP_REST_Request $request ) {
+		$index = (int) $request['index'];
+		$field = (string) $request->get_param( 'field' );
+		$result = $this->service->revealField( $index, $field );
+		if ( empty( $result['success'] ) ) {
+			return new \WP_Error(
+				'connection_reveal_failed',
+				$result['message'] ?? __( 'Could not reveal field.', 'post-smtp' ),
+				array( 'status' => 400 )
+			);
+		}
+		return rest_ensure_response( $result );
 	}
 
 	public function getMailerCatalog() {
