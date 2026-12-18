@@ -117,97 +117,7 @@
 	width: auto;
 }
 
-/* Promo (672:9177 / 936:12986) */
-.ps-v2-mobile-promo-wrap {
-	padding: 10px;
-}
-
-.ps-v2-mobile-promo {
-	background: #e5f3fe;
-	border-radius: 6px;
-	padding: 25px;
-	width: 100%;
-	box-sizing: border-box;
-}
-
-.ps-v2-mobile-promo__inner {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-}
-
-.ps-v2-mobile-promo__copy {
-	flex: 1 1 auto;
-	max-width: 553px;
-	display: flex;
-	flex-direction: column;
-	gap: 30px;
-	min-width: 0;
-}
-
-.ps-v2-mobile-promo__headline {
-	margin: 0;
-	font-size: 40px;
-	font-weight: 700;
-	line-height: 1.2;
-	color: #2d3340;
-}
-
-.ps-v2-mobile-promo__features {
-	display: flex;
-	gap: 20px;
-	align-items: flex-start;
-	flex-wrap: wrap;
-}
-
-.ps-v2-mobile-promo__features ul {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.ps-v2-mobile-promo__features li {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	font-size: 16px;
-	font-weight: 500;
-	line-height: 1.3;
-	color: #2d3340;
-}
-
-.ps-v2-mobile-promo__features li img {
-	flex: 0 0 14px;
-	width: 14px;
-	height: 14px;
-}
-
-.ps-v2-mobile-promo__qr {
-	flex: 0 0 230px;
-	width: 230px;
-	height: 230px;
-	box-sizing: border-box;
-	background: #fff;
-	border: 1.106px solid #e5e5e5;
-	border-radius: 6.635px;
-	padding: 16.587px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.ps-v2-mobile-promo__qr img {
-	display: block;
-	width: 212px;
-	height: 212px;
-	object-fit: contain;
-}
-
-/* Connect (1271:17969) */
+/* Connect — Figma 1624:20350 / 1624:20394 */
 .ps-v2-mobile-connect {
 	padding: 15px;
 	display: flex;
@@ -216,18 +126,62 @@
 	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
 }
 
-.ps-v2-mobile-connect__body {
+.ps-v2-mobile-connect__row {
+	display: flex;
+	align-items: flex-start;
+	gap: 15px;
+	width: 100%;
+}
+
+.ps-v2-mobile-connect__qr {
+	flex: 0 0 291px;
+	width: 291px;
+	height: 291px;
+	box-sizing: border-box;
+	background: #fff;
+	border: 1.399px solid #e5e5e5;
+	border-radius: 8.394px;
+	padding: 20.986px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ps-v2-mobile-connect__qr img {
+	display: block;
+	width: 268.615px;
+	height: 268.615px;
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+.ps-v2-mobile-connect__details {
+	flex: 1 1 0;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	gap: 15px;
+	align-self: stretch;
+	justify-content: flex-start;
+}
+
+.ps-v2-mobile-connect__field-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 	width: 100%;
+}
+
+.ps-v2-mobile-connect__block--field {
+	gap: 8px;
 }
 
 .ps-v2-mobile-connect__title {
 	margin: 0;
 	font-size: 16px;
 	font-weight: 700;
-	line-height: normal;
+	line-height: 22px;
 	color: #2d3340;
 }
 
@@ -358,62 +312,164 @@
 	height: 15px;
 }
 
-.ps-v2-mobile-connect > .ps-v2-mobile-connect__block + .ps-v2-mobile-connect__block {
+.ps-v2-mobile-connect__details .ps-v2-mobile-connect__block + .ps-v2-mobile-connect__block {
 	margin-top: 0;
 }
 
-.ps-v2-mobile-connect__body .ps-v2-mobile-connect__block + .ps-v2-mobile-connect__block {
-	margin-top: 0;
+.ps-v2-mobile-connect__qr--inactive {
+	pointer-events: none;
+	user-select: none;
 }
 
-.ps-v2-mobile-devices {
+.ps-v2-mobile-connect__qr-fade-wrap {
+	flex: 0 0 268.615px;
+	width: 268.615px;
+	height: 268.615px;
+	filter: blur(7.5px);
+	pointer-events: none;
+}
+
+.ps-v2-mobile-connect__qr-faded {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.3;
+	pointer-events: none;
+}
+
+/* Connected — Figma 1624:20622 (row items-start: QR + panel align to top) */
+.ps-v2-mobile-connect--connected .ps-v2-mobile-connect__row {
+	align-items: flex-start;
+}
+
+.ps-v2-mobile-connect__details--connected {
+	gap: 15px;
+	justify-content: flex-start;
+	align-self: flex-start;
+}
+
+.ps-v2-mobile-connected-device {
 	display: flex;
 	flex-direction: column;
+	gap: 15px;
+	width: 100%;
+	max-width: 100%;
+}
+
+.ps-v2-mobile-connected-device + .ps-v2-mobile-connected-device {
+	padding-top: 15px;
+	border-top: 1px solid #e5e5e5;
+}
+
+.ps-v2-mobile-connected-banner {
+	display: flex;
+	align-items: flex-start;
 	gap: 12px;
 	width: 100%;
+	padding: 16px;
+	box-sizing: border-box;
+	background: #ecfdf3;
+	border: 1px solid #abefc6;
+	border-radius: 8px;
 }
 
-.ps-v2-mobile-device {
-	padding: 12px;
-	border: 1px solid #e5e5e5;
-	border-radius: 6px;
-	background: #fafafa;
+.ps-v2-mobile-connected-banner__icon {
+	flex: 0 0 20px;
+	width: 20px;
+	height: 20px;
 }
 
-.ps-v2-mobile-device__head {
+.ps-v2-mobile-connected-banner__text {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 8px;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	flex: 1 1 auto;
 }
 
-.ps-v2-mobile-device__head strong {
+.ps-v2-mobile-connected-banner__title {
+	margin: 0;
+	font-family: Inter, Satoshi, sans-serif;
 	font-size: 14px;
+	font-weight: 600;
+	line-height: normal;
+	color: #067647;
+}
+
+.ps-v2-mobile-connected-banner__device {
+	margin: 0;
+	font-family: Inter, Satoshi, sans-serif;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: normal;
 	color: #2d3340;
 }
 
-.ps-v2-mobile-device__disconnect {
+.ps-v2-mobile-connected-notify {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	color: #2d3340;
+	cursor: pointer;
+	margin: 0;
+}
+
+.ps-v2-mobile-connected-notify__input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.ps-v2-mobile-connected-notify__box {
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border: 1px solid #e5e5e5;
+	border-radius: 3.2px;
+	box-sizing: border-box;
+}
+
+.ps-v2-mobile-connected-notify__box:has(img) {
 	border: none;
 	background: transparent;
-	color: #c0392b;
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-	padding: 0;
 }
 
-.ps-v2-mobile-device__disconnect:hover:not(:disabled) {
-	text-decoration: underline;
+.ps-v2-mobile-disconnect-btn {
+	align-self: flex-start;
+	height: auto;
+	padding: 8px 16px;
+	border-radius: 5px;
+	background: #5279cc;
+	border: 1px solid #5279cc;
+	font-size: 14px;
+	font-weight: 500;
+	color: #fff;
+	box-shadow: none;
 }
 
-.ps-v2-mobile-device__notify {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	color: #2d3340;
-	cursor: pointer;
+.ps-v2-mobile-disconnect-btn:hover:not(:disabled) {
+	background: #456bb8;
+	border-color: #456bb8;
+	color: #fff;
+}
+
+.ps-v2-mobile-disconnect-btn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
 }
 
 /* Sidebar — Scan & Download (1624:20421) */
@@ -434,52 +490,53 @@
 	width: 100%;
 }
 
+/* Figma 1624:20423 — scan strip: QR left (16px), illustration right (-18px) */
 .ps-v2-mobile-sidebar__scan {
+	position: relative;
 	width: 100%;
-	min-height: 145px;
+	height: 145px;
 	background: #e5f3fe;
 	border-radius: 6.635px;
 	overflow: hidden;
 	box-sizing: border-box;
-}
-
-.ps-v2-mobile-sidebar__scan-inner {
-	display: flex;
-	flex-direction: row;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: 8px;
-	width: 100%;
-	min-height: 145px;
-	padding: 16px 12px 0;
-	box-sizing: border-box;
-}
-
-.ps-v2-mobile-sidebar__illustration {
-	flex: 1 1 auto;
-	width: auto;
-	max-width: min(141px, 46%);
-	height: auto;
-	max-height: 119px;
-	object-fit: contain;
-	object-position: left bottom;
-	pointer-events: none;
-	user-select: none;
-	margin-left: -6px;
-	align-self: flex-end;
+	direction: ltr;
 }
 
 .ps-v2-mobile-sidebar__qr {
-	flex: 0 0 auto;
+	position: absolute;
+	top: 16px;
+	left: 16px;
 	width: 113px;
 	height: 113px;
+	z-index: 2;
 	background: #fff;
 	border-radius: 5.65px;
 	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	align-self: flex-start;
+}
+
+.ps-v2-mobile-sidebar__illustration-wrap {
+	position: absolute;
+	right: 10px;
+	bottom: 0;
+	left: auto;
+	width: 128px;
+	height: 108px;
+	padding-left: 8px;
+	box-sizing: content-box;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.ps-v2-mobile-sidebar__illustration {
+	display: block;
+	width: 128px;
+	height: 108px;
+	object-fit: contain;
+	object-position: right bottom;
+	user-select: none;
 }
 
 .ps-v2-mobile-sidebar__qr img {
@@ -489,6 +546,17 @@
 	max-width: 113px;
 	max-height: 113px;
 	object-fit: contain;
+}
+
+.ps-v2-mobile-sidebar__qr--inactive {
+	pointer-events: none;
+	user-select: none;
+}
+
+.ps-v2-mobile-sidebar__qr-faded {
+	opacity: 0.3;
+	filter: blur(7.5px);
+	pointer-events: none;
 }
 
 .ps-v2-mobile-sidebar__body {
@@ -555,6 +623,14 @@
 		flex: 1 1 auto;
 		max-width: 100%;
 		width: 100%;
+		display: flex;
+		justify-content: center;
+	}
+
+	/* Keep Figma 1624:20421 card width when the column stacks */
+	.ps-v2-mobile-aside .ps-v2-mobile-sidebar {
+		width: 100%;
+		max-width: 308px;
 	}
 }
 
@@ -567,18 +643,6 @@
 		padding: 12px;
 	}
 
-	.ps-v2-mobile-promo {
-		padding: 16px;
-	}
-
-	.ps-v2-mobile-promo__copy {
-		gap: 20px;
-	}
-
-	.ps-v2-mobile-promo__features {
-		flex-direction: column;
-		gap: 14px;
-	}
 }
 
 @media (max-width: 768px) {
@@ -591,30 +655,6 @@
 		justify-content: flex-start;
 	}
 
-	.ps-v2-mobile-promo__inner {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.ps-v2-mobile-promo__headline {
-		font-size: 28px;
-	}
-
-	.ps-v2-mobile-promo__qr {
-		align-self: center;
-		flex: 0 0 auto;
-		width: min(230px, 100%);
-		height: auto;
-		aspect-ratio: 1;
-	}
-
-	.ps-v2-mobile-promo__qr img {
-		width: 100%;
-		height: auto;
-		max-width: 212px;
-		max-height: 212px;
-	}
-
 	.ps-v2-mobile-secret-row {
 		flex-wrap: wrap;
 	}
@@ -624,44 +664,48 @@
 		justify-content: center;
 	}
 
-	.ps-v2-mobile-sidebar__scan-inner {
-		padding: 16px 10px 0;
+	.ps-v2-mobile-aside .ps-v2-mobile-sidebar {
+		max-width: 100%;
 	}
 
-	.ps-v2-mobile-sidebar__qr {
-		width: min(113px, 40vw);
-		height: min(113px, 40vw);
+	.ps-v2-mobile-connect__row {
+		flex-direction: column;
+	}
+
+	.ps-v2-mobile-connect__qr {
+		flex: 0 0 auto;
+		width: min(291px, 100%);
+		height: auto;
+		aspect-ratio: 1;
+		padding: min(21px, 4vw);
+	}
+
+	.ps-v2-mobile-connect__qr img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: contain;
 	}
 }
 
 @media (max-width: 400px) {
-	.ps-v2-mobile-sidebar__scan-inner {
-		flex-direction: column;
-		align-items: center;
-		min-height: auto;
-		padding: 16px;
-		gap: 12px;
-	}
-
-	.ps-v2-mobile-sidebar__scan {
-		min-height: auto;
-	}
-
-	.ps-v2-mobile-sidebar__illustration {
-		order: 2;
-		max-width: 200px;
-		width: 100%;
-		margin-left: 0;
-	}
-
 	.ps-v2-mobile-sidebar__qr {
-		order: 1;
-		width: 120px;
-		height: 120px;
+		left: 12px;
+		top: 14px;
+		width: 100px;
+		height: 100px;
 	}
 
-	.ps-v2-mobile-promo__headline {
-		font-size: 22px;
+	.ps-v2-mobile-sidebar__qr img {
+		max-width: 100px;
+		max-height: 100px;
+	}
+
+	.ps-v2-mobile-sidebar__illustration-wrap {
+		right: 8px;
+		padding-left: 4px;
+		transform: scale(0.92);
+		transform-origin: right bottom;
 	}
 
 	.ps-v2-mobile-secret-row {

@@ -11,7 +11,7 @@ const SIDEBAR_FEATURES = [
 /**
  * Figma 1624:20421 — Mobile App screen sidebar.
  */
-const MobileAppSidebar = ( { qr, features = SIDEBAR_FEATURES } ) => {
+const MobileAppSidebar = ( { qr, isConnected = false, features = SIDEBAR_FEATURES } ) => {
 	const list = features?.length ? features : SIDEBAR_FEATURES;
 
 	return (
@@ -19,25 +19,37 @@ const MobileAppSidebar = ( { qr, features = SIDEBAR_FEATURES } ) => {
 			<h2 className="ps-v2-mobile-sidebar__heading">Scan &amp; Download Now!</h2>
 
 			<div className="ps-v2-mobile-sidebar__scan" data-figma-node="1624:20423">
-				<div className="ps-v2-mobile-sidebar__scan-inner">
+				{ qr ? (
+					<div
+						className={
+							isConnected
+								? 'ps-v2-mobile-sidebar__qr ps-v2-mobile-sidebar__qr--inactive'
+								: 'ps-v2-mobile-sidebar__qr'
+						}
+						data-figma-node="1624:20542"
+						aria-hidden={ isConnected }
+					>
+						<img
+							src={ qr }
+							alt={
+								isConnected
+									? ''
+									: 'QR code to download and connect the Post SMTP app'
+							}
+							width="113"
+							height="113"
+							className={ isConnected ? 'ps-v2-mobile-sidebar__qr-faded' : undefined }
+						/>
+					</div>
+				) : null }
+				<div className="ps-v2-mobile-sidebar__illustration-wrap" data-figma-node="1624:20424" aria-hidden="true">
 					<img
 						className="ps-v2-mobile-sidebar__illustration"
 						src={ sidebarIllustration }
 						alt=""
 						width="141"
 						height="119"
-						aria-hidden="true"
 					/>
-					{ qr ? (
-						<div className="ps-v2-mobile-sidebar__qr" data-figma-node="1624:20542">
-							<img
-								src={ qr }
-								alt="QR code to download and connect the Post SMTP app"
-								width="113"
-								height="113"
-							/>
-						</div>
-					) : null }
 				</div>
 			</div>
 

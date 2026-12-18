@@ -59,17 +59,20 @@ final class MobileAppService {
 			return $payload;
 		}
 
-		if ( empty( $devices ) ) {
-			$qr = $this->buildQrPayload();
-			if ( empty( $qr['qr_data_url'] ) ) {
+		$qr = $this->buildQrPayload();
+		if ( empty( $qr['qr_data_url'] ) ) {
+			if ( empty( $devices ) ) {
 				$payload['qr_error'] = ! empty( $qr['error'] )
 					? (string) $qr['error']
 					: __(
 						'QR code is unavailable because another plugin loaded a conflicting QR library.',
 						'post-smtp'
 					);
-			} else {
-				$payload['qr']          = $qr['qr_data_url'];
+			}
+		} else {
+			// QR image is shown faded in the connected UI (Figma 1624:20622); secrets only when not connected.
+			$payload['qr'] = $qr['qr_data_url'];
+			if ( empty( $devices ) ) {
 				$payload['secret_key']  = $qr['secret_key'];
 				$payload['connect_url'] = $qr['connect_url'];
 			}
