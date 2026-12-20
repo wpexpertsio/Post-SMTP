@@ -98,6 +98,7 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 	const CLOUDFLARE_ACCOUNT_ID = 'cloudflare_account_id';
 	const SMTPCOM_API_KEY = 'smtpcom_api_key';
 	const SMTPCOM_CHANNEL = 'smtpcom_channel';
+	const SENDORA_API_KEY = 'sendora_api_key';
 	const MAILJET_API_KEY = 'mailjet_api_key';
 		const MAILJET_SECRET_KEY = 'mailjet_secret_key';
 		const SENDPULSE_API_KEY = 'sendpulse_api_key';
@@ -779,6 +780,24 @@ if ( ! class_exists( 'PostmanOptions' ) ) {
 		public function getSmtpcomChannel() {
 			if ( isset( $this->options[PostmanOptions::SMTPCOM_CHANNEL] ) ) {
 				return $this->options[PostmanOptions::SMTPCOM_CHANNEL];
+			}
+
+			return null;
+		}
+
+		/**
+		 * Get Sendora server key.
+		 *
+		 * @return string|null
+		 */
+		public function getSendoraApiKey() {
+
+			if ( defined( 'POST_SMTP_API_KEY' ) ) {
+				return POST_SMTP_API_KEY;
+			}
+
+			if ( isset( $this->options[PostmanOptions::SENDORA_API_KEY] ) ) {
+				return base64_decode( $this->options[PostmanOptions::SENDORA_API_KEY] );
 			}
 
 			return null;

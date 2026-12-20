@@ -155,6 +155,8 @@ With Post SMTP, you get many SMTP mailer options, such as:
 
 * [Elastic Email SMTP](https://postmansmtp.com/documentation/sockets-addons/configure-post-smtp-with-elastic-email/?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_campaign=readme&utm_content=mailers_body)
 
+* [Sendora SMTP](https://sendora.se/docs/wordpress)
+
 * [Other SMTP](https://postmansmtp.com/documentation/sockets-addons/configure-post-smtp-with-other-smtp/?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_campaign=readme&utm_content=mailers_body) (To connect any SMTP server)
 
 You often need to install a different WordPress mail smtp plugin for each SMTP mailer setup. However, with Post SMTP, you can set up all popular SMTP providers, such as Gmail one-click setup, Microsoft Office 365, Mailgun, Amazon SES, Zoho Mail, etc.

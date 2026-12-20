@@ -82,6 +82,7 @@ class Post_SMTP_New_Wizard {
             'sparkpost_api',
             'mailjet_api',
             'sendpulse_api',
+            'sendora_api',
             
         );
         
@@ -219,7 +220,8 @@ class Post_SMTP_New_Wizard {
                                                 'smtpcom_api'       =>  POST_SMTP_URL . '/Postman/Wizard/assets/images/smtpcom.png',
                                                 'emailit_api'       =>  POST_SMTP_URL . '/Postman/Wizard/assets/images/emailit.png',
                                                 'maileroo_api'      =>  POST_SMTP_URL . '/Postman/Wizard/assets/images/maileroo.png',
-                                                'sweego_api'        =>  POST_SMTP_URL . '/Postman/Wizard/assets/images/sweego.png'
+                                                'sweego_api'        =>  POST_SMTP_URL . '/Postman/Wizard/assets/images/sweego.png',
+                                                'sendora_api'       =>  POST_SMTP_URL . '/Postman/Wizard/assets/images/sendora.svg'
 
                                             );
 
@@ -885,6 +887,9 @@ class Post_SMTP_New_Wizard {
             case 'smtpcom_api':
                 echo wp_kses( $this->render_smtpcom_settings(), $this->allowed_tags );
             break;
+            case 'sendora_api':
+                echo wp_kses( $this->render_sendora_settings(), $this->allowed_tags );
+            break;
             case 'postmark_api':
                 echo wp_kses( $this->render_postmark_settings(), $this->allowed_tags );
             break;
@@ -1506,6 +1511,35 @@ class Post_SMTP_New_Wizard {
         return $html;
     }
 
+    /**
+     * Render Sendora Settings
+     */
+    public function render_sendora_settings() {
+
+        $api_key = null !== $this->options->getSendoraApiKey() ? esc_attr( $this->options->getSendoraApiKey() ) : '';
+
+        $html = '<p>' . sprintf(
+            /* translators: %s: linked "documentation" */
+            esc_html__( 'It is easy to integrate Sendora mailer to your WordPress website. We recommend you to check the %s for a successful integration.', 'post-smtp' ),
+            '<a href="https://sendora.se/docs/wordpress" target="_blank">' . esc_html__( 'documentation', 'post-smtp' ) . '</a>'
+        ) . '</p>';
+        $html .= '<div class="ps-wizard-divider"></div>';
+        $html .= '
+        <div class="ps-form-control">
+            <div><label>' . esc_html__( 'Server Key', 'post-smtp' ) . '</label></div>
+            <input type="text" class="ps-sendora-api-key" required data-error="' . esc_attr__( 'Please enter Server Key.', 'post-smtp' ) . '" name="postman_options[' . esc_attr( PostmanOptions::SENDORA_API_KEY ) . ']" value="' . $api_key . '" placeholder="">' .
+            '<div class="ps-form-control-info">' . sprintf(
+                /* translators: %s: link to the servers in Sendora's dashboard */
+                esc_html__( 'Create one on the API keys tab of your server at %s.', 'post-smtp' ),
+                '<a href="https://app.sendora.se/servers" target="_blank">app.sendora.se</a>'
+            ) . '</div>'
+            .
+        '</div>
+        ';
+
+        return $html;
+    }
+
 
     /**
      * Render Postmark Settings
@@ -2117,6 +2151,7 @@ class Post_SMTP_New_Wizard {
                 $sanitized[PostmanOptions::CLOUDFLARE_ACCOUNT_ID] = isset( $sanitized[PostmanOptions::CLOUDFLARE_ACCOUNT_ID] ) ? $sanitized[PostmanOptions::CLOUDFLARE_ACCOUNT_ID] : '';
                 $sanitized[PostmanOptions::SMTPCOM_API_KEY] = isset( $sanitized[PostmanOptions::SMTPCOM_API_KEY] ) ? $sanitized[PostmanOptions::SMTPCOM_API_KEY] : '';
                 $sanitized[PostmanOptions::SMTPCOM_CHANNEL] = isset( $sanitized[PostmanOptions::SMTPCOM_CHANNEL] ) ? $sanitized[PostmanOptions::SMTPCOM_CHANNEL] : '';
+                $sanitized[PostmanOptions::SENDORA_API_KEY] = isset( $sanitized[PostmanOptions::SENDORA_API_KEY] ) ? $sanitized[PostmanOptions::SENDORA_API_KEY] : '';
                 $sanitized[PostmanOptions::EMAILIT_API_KEY]  = isset( $sanitized[PostmanOptions::EMAILIT_API_KEY] ) ? $sanitized[PostmanOptions::EMAILIT_API_KEY] : '';
                 $sanitized[PostmanOptions::MAILEROO_API_KEY]  = isset( $sanitized[PostmanOptions::MAILEROO_API_KEY] ) ? $sanitized[PostmanOptions::MAILEROO_API_KEY] : '';
                 $sanitized[PostmanOptions::SWEEGO_API_KEY]  = isset( $sanitized[PostmanOptions::SWEEGO_API_KEY] ) ? $sanitized[PostmanOptions::SWEEGO_API_KEY] : '';
