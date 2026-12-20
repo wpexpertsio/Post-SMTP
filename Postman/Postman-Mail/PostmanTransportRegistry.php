@@ -80,6 +80,7 @@ class PostmanTransportRegistry {
 			require_once $pluginPath . '/Postman/Postman-Mail/PostmanEmailitTransport.php';
 			require_once $pluginPath . '/Postman/Postman-Mail/PostmanMailerooTransport.php';
 			require_once $pluginPath . '/Postman/Postman-Mail/PostmanSweegoTransport.php';
+			require_once $pluginPath . '/Postman/Postman-Mail/PostmanSendoraTransport.php';
 		}
 
 		$this->registerTransport( new PostmanDefaultModuleTransport( $rootPluginFilenameAndPath ) );
@@ -103,6 +104,7 @@ class PostmanTransportRegistry {
 		$this->registerTransport( new PostmanEmailitTransport( $rootPluginFilenameAndPath ) );
 		$this->registerTransport( new PostmanMailerooTransport( $rootPluginFilenameAndPath ) );
 		$this->registerTransport( new PostmanSweegoTransport( $rootPluginFilenameAndPath ) );
+		$this->registerTransport( new PostmanSendoraTransport( $rootPluginFilenameAndPath ) );
 
 		do_action( 'postsmtp_register_transport', $this );
 
