@@ -246,8 +246,11 @@ class PostmanTransportRegistry {
 	public function getReadyMessage() {
 		
 		$message = array();
+
+		$is_configured = $this->getCurrentTransport()->isConfiguredAndReady()
+			|| $this->isRevampMailerConfigured();
 		
-		if ( $this->getCurrentTransport()->isConfiguredAndReady() ) {
+		if ( $is_configured ) {
 			if ( PostmanOptions::getInstance()->getRunMode() != PostmanOptions::RUN_MODE_PRODUCTION ) {
 				$message = array(
 					'error' => true,
@@ -274,5 +277,22 @@ class PostmanTransportRegistry {
 		 */
 		return apply_filters( 'post_smtp_dashboard_notice', $message );
 	
+	}
+
+	/**
+	 * Modern connection storage can be ready while legacy postman_options still point at the default transport.
+	 */
+	private function isRevampMailerConfigured() {
+		if ( ! class_exists( '\PostSMTP\Kernel\Data\ConnectionRepositoryFactory', false ) ) {
+			return false;
+		}
+		if ( \PostSMTP\Kernel\Data\ConnectionRepositoryFactory::isLegacyMode() ) {
+			return false;
+		}
+		if ( ! class_exists( '\PostSMTP\Multisite\MultisiteSyncService', false ) ) {
+			return false;
+		}
+
+		return \PostSMTP\Multisite\MultisiteSyncService::isSiteMailerConfigured( get_current_blog_id() );
 	}
 }

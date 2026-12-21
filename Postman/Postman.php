@@ -468,8 +468,17 @@ class Postman {
 			}
 		}
 
+		// Revamp (5.x) admin surfaces setup state in the React UI — skip legacy global notices.
+		$uses_revamp_admin = class_exists( '\PostSMTP\Rollout\CohortResolver', false )
+			&& \PostSMTP\Rollout\CohortResolver::usesReactAdmin();
+
 		// on pages that are NOT Postman admin pages only, show this error message
-		if ( PostmanUtils::isAdmin() && ! PostmanUtils::isCurrentPagePostmanAdmin() && ! $transport->isConfiguredAndReady() ) {
+		if (
+			PostmanUtils::isAdmin()
+			&& ! PostmanUtils::isCurrentPagePostmanAdmin()
+			&& ! $transport->isConfiguredAndReady()
+			&& ! $uses_revamp_admin
+		) {
 			// on pages that are *NOT* Postman admin pages only....
 			// if the configuration is broken show this error message
 			add_action( 'admin_notices', array(

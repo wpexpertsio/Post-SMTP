@@ -208,12 +208,20 @@ final class ReactAdminLoader {
 		$synced_with_main = $is_multisite && class_exists( '\PostSMTP\Multisite\MultisitePolicy' )
 			&& \PostSMTP\Multisite\MultisitePolicy::isChildSyncedWithMain();
 
-		if ( class_exists( '\PostmanTransportRegistry' ) && class_exists( '\PostmanOptions' ) ) {
-			$registry  = \PostmanTransportRegistry::getInstance();
-			$active    = $registry->getActiveTransport();
+		if (
+			! \PostSMTP\Kernel\Data\ConnectionRepositoryFactory::isLegacyMode()
+			&& class_exists( '\PostSMTP\Multisite\MultisiteSyncService', false )
+		) {
+			$configured = \PostSMTP\Multisite\MultisiteSyncService::isSiteMailerConfigured( get_current_blog_id() );
+		} elseif ( class_exists( '\PostmanTransportRegistry' ) && class_exists( '\PostmanOptions' ) ) {
+			$registry   = \PostmanTransportRegistry::getInstance();
+			$active     = $registry->getActiveTransport();
 			$configured = $active && $active->isConfiguredAndReady();
-			$transport  = \PostmanOptions::getInstance()->getTransportType();
-			$sender     = \PostmanOptions::getInstance()->getMessageSenderEmail();
+		}
+
+		if ( class_exists( '\PostmanOptions' ) ) {
+			$transport = \PostmanOptions::getInstance()->getTransportType();
+			$sender    = \PostmanOptions::getInstance()->getMessageSenderEmail();
 		}
 
 		if ( ! $configured && $synced_with_main && class_exists( '\PostSMTP\Multisite\MultisiteSyncService' ) ) {
