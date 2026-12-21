@@ -510,11 +510,12 @@
 	height: 113px;
 	z-index: 2;
 	background: #fff;
-	border-radius: 5.65px;
+	border-radius: 10px;
 	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	overflow: hidden;
 }
 
 .ps-v2-mobile-sidebar__illustration-wrap {
@@ -545,18 +546,8 @@
 	height: 100%;
 	max-width: 113px;
 	max-height: 113px;
-	object-fit: contain;
-}
-
-.ps-v2-mobile-sidebar__qr--inactive {
-	pointer-events: none;
-	user-select: none;
-}
-
-.ps-v2-mobile-sidebar__qr-faded {
-	opacity: 0.3;
-	filter: blur(7.5px);
-	pointer-events: none;
+	object-fit: cover;
+	border-radius: 10px;
 }
 
 .ps-v2-mobile-sidebar__body {

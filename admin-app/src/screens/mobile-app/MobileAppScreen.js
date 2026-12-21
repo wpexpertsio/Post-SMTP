@@ -334,7 +334,7 @@ const MobileAppScreen = () => {
 				</div>
 
 				<aside className="ps-v2-mobile-aside" data-figma-node="1624:20421">
-					<MobileAppSidebar qr={ data?.qr } isConnected={ data?.is_connected } />
+					<MobileAppSidebar />
 				</aside>
 			</div>
 		</div>
