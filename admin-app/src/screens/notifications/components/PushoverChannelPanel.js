@@ -4,6 +4,7 @@ import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
 import MaskedSecretInput from '../../../components/MaskedSecretInput';
 import { revealNotificationSecret } from '../../../api/secrets';
+import { isMaskedSecretValue } from '../../../utils/maskedSecret';
 
 const PushoverChannelPanel = ( { settings, onSaved } ) => {
 	const [ enabled, setEnabled ] = useState( false );
@@ -19,10 +20,13 @@ const PushoverChannelPanel = ( { settings, onSaved } ) => {
 		setToken( settings?.token_masked || '' );
 	}, [ settings ] );
 
-	const canTest =
-		enabled &&
-		( ( Boolean( settings?.has_user ) && Boolean( settings?.has_token ) ) ||
-			( user.trim() !== '' && token.trim() !== '' ) );
+	const hasPushoverCredentials =
+		( Boolean( settings?.has_user ) && Boolean( settings?.has_token ) ) ||
+		( user.trim() !== '' &&
+			token.trim() !== '' &&
+			! isMaskedSecretValue( user ) &&
+			! isMaskedSecretValue( token ) );
+	const canTest = enabled && hasPushoverCredentials;
 
 	const handleSave = async () => {
 		setNotice( null );

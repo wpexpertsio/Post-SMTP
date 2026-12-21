@@ -9,6 +9,7 @@ import { useNotificationMutations } from '../hooks/useNotifications';
 import { iconTestSend } from '../notificationChannelAssets';
 import MaskedSecretInput from '../../../components/MaskedSecretInput';
 import { revealNotificationSecret } from '../../../api/secrets';
+import { isMaskedSecretValue } from '../../../utils/maskedSecret';
 
 const ChromeChannelPanel = ( { settings, onSaved } ) => {
 	const [ enabled, setEnabled ] = useState( false );
@@ -26,7 +27,10 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 		setUid( settings?.uid_masked || '' );
 	}, [ settings ] );
 
-	const canTest = false;
+	const hasUidCredential =
+		Boolean( settings?.has_uid ) ||
+		( uid.trim() !== '' && ! isMaskedSecretValue( uid ) );
+	const canTest = enabled && hasUidCredential;
 
 	const handleSave = async () => {
 		setNotice( null );
@@ -159,7 +163,6 @@ const ChromeChannelPanel = ( { settings, onSaved } ) => {
 				data-figma-node="1072:43957"
 				disabled={ ! canTest || testChannel.isPending }
 				onClick={ handleTest }
-				title="Test notifications are not available for the Chrome extension channel."
 			>
 				<img src={ iconTestSend } alt="" width="13" height="12" />
 				<span>{ testChannel.isPending ? 'Sending…' : 'Send test notification' }</span>
