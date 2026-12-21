@@ -342,6 +342,7 @@ class PostmanSendTestEmailAjaxController extends PostmanAbstractAjaxHandler {
 			$this,
 			'test_mode',
 		) );
+		add_filter( 'post_smtp_test_email_skip_fallback', '__return_true' );
 		
 		// this header specifies that there are many parts (one text part, one html part)
 		$header = 'Content-Type: multipart/alternative;' . "\r\n";
@@ -361,6 +362,7 @@ class PostmanSendTestEmailAjaxController extends PostmanAbstractAjaxHandler {
 			$this,
 			'test_mode',
 		) );
+		remove_filter( 'post_smtp_test_email_skip_fallback', '__return_true' );
 		
 		// Postman API: retrieve the result of sending this message from Postman.
 		$result = apply_filters( 'postman_wp_mail_result', null );

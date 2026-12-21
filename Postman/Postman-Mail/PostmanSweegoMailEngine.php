@@ -58,10 +58,11 @@ if ( ! class_exists( 'PostmanSweegoMailEngine' ) ) {
 			$htmlContent = '<p>(No content)</p>';
 		}
 
-		// Prepare content for Sweego API
+		// Prepare content for Sweego API (see https://learn.sweego.io — channel discriminator is required).
 		$content = [
-			'provider'      => 'string',
-			'campaign-type' => 'market',
+			'channel'       => 'email',
+			'provider'      => 'sweego',
+			'campaign-type' => 'transac',
 			'from'          => [
 				'email' => $senderEmail,
 				'name'  => $senderName,
@@ -107,7 +108,7 @@ if ( ! class_exists( 'PostmanSweegoMailEngine' ) ) {
 		// Add Reply-To if set
 		$replyTo = $message->getReplyTo();
 		if ( $replyTo ) {
-			$content['replyTo'] = [
+			$content['reply_to'] = [
 				'email' => $replyTo->getEmail(),
 				'name'  => $replyTo->getName() ?: '',
 			];
@@ -199,6 +200,17 @@ if ( ! class_exists( 'PostmanSweegoMailEngine' ) ) {
 		 */
 		private function extractErrorMessage( $decodedBody, $responseCode ) {
 			if ( is_array( $decodedBody ) ) {
+				if ( isset( $decodedBody['detail'] ) && is_array( $decodedBody['detail'] ) ) {
+					$parts = array();
+					foreach ( $decodedBody['detail'] as $item ) {
+						if ( is_array( $item ) && ! empty( $item['msg'] ) && is_string( $item['msg'] ) ) {
+							$parts[] = $item['msg'];
+						}
+					}
+					if ( ! empty( $parts ) ) {
+						return implode( ' ', $parts );
+					}
+				}
 				if ( isset( $decodedBody['message'] ) && is_string( $decodedBody['message'] ) ) {
 					return $decodedBody['message'];
 				}

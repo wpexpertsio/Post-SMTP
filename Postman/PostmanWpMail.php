@@ -282,11 +282,16 @@ if ( ! class_exists( 'PostmanWpMail' ) ) {
 			// create the Mail Engine
 			$engine = $transport->createMailEngine();
 
+			$testMode = apply_filters( 'postman_test_email', false );
+
 			// add plugin-specific attributes to PostmanMessage
 			$message->addHeaders( $options->getAdditionalHeaders() );
-			$message->addTo( $options->getForcedToRecipients() );
-			$message->addCc( $options->getForcedCcRecipients() );
-			$message->addBcc( $options->getForcedBccRecipients() );
+			// Forced To/Cc/Bcc break trial mailers (e.g. Elastic Email allows only the account email on test plans).
+			if ( ! $testMode ) {
+				$message->addTo( $options->getForcedToRecipients() );
+				$message->addCc( $options->getForcedCcRecipients() );
+				$message->addBcc( $options->getForcedBccRecipients() );
+			}
 
 			// Ensure originalTo reflects the final list of all \"To\" recipients,
 			// including any global \"To Recipient(s)\" configured in Settings.
@@ -301,8 +306,6 @@ if ( ! class_exists( 'PostmanWpMail' ) ) {
 				$message->createBodyParts();
 			}
 
-			// is this a test run?
-			$testMode = apply_filters( 'postman_test_email', false );
 			if ( $this->logger->isDebug() ) {
 				$this->logger->debug( 'testMode=' . $testMode );
 			}
