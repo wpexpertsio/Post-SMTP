@@ -151,12 +151,66 @@ final class ConnectionService {
 	}
 
 	/**
+	 * Enable fallback on connections sitting in a fallback slot (index 1..max), matching create() behavior.
+	 *
+	 * After reorder, a row moved out of the slot band may still have fallback_enabled set; clear that
+	 * before counting so the mailer that moved into index 1 can claim the fallback slot.
+	 *
+	 * @param array<int,array<string,mixed>> $connections Rows in list order.
+	 * @param array<string,mixed>            $limits      From ConnectionLimits::get().
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function autoEnableFallbackInSlots( array $connections, array $limits ): array {
+		$max_slot    = (int) ( $limits['max_fallback_slot_index'] ?? $limits['max_enabled_fallbacks'] ?? 1 );
+		$max_enabled = (int) ( $limits['max_enabled_fallbacks'] ?? 1 );
+
+		foreach ( $connections as $index => &$row ) {
+			if ( ! is_array( $row ) || $index <= 0 ) {
+				continue;
+			}
+			if ( $index > $max_slot ) {
+				$row['fallback_enabled'] = false;
+			}
+		}
+		unset( $row );
+
+		$enabled = 0;
+		foreach ( $connections as $index => $row ) {
+			if (
+				$index > 0
+				&& $index <= $max_slot
+				&& is_array( $row )
+				&& ! empty( $row['fallback_enabled'] )
+			) {
+				++$enabled;
+			}
+		}
+
+		for ( $index = 1; $index <= $max_slot; $index++ ) {
+			if ( ! isset( $connections[ $index ] ) || ! is_array( $connections[ $index ] ) ) {
+				continue;
+			}
+			if ( ! empty( $connections[ $index ]['fallback_enabled'] ) ) {
+				continue;
+			}
+			if ( $enabled >= $max_enabled ) {
+				break;
+			}
+			$connections[ $index ]['fallback_enabled'] = true;
+			++$enabled;
+		}
+
+		return $connections;
+	}
+
+	/**
 	 * Rows below the fallback slot band stay inactive until dragged up (Figma manage list).
 	 *
 	 * @param array<int,array<string,mixed>> $connections Rows.
 	 * @param array<string,mixed>            $limits      From ConnectionLimits::get().
 	 * @return array<int,array<string,mixed>>
 	 */
+
 	private static function enforceFallbackSlots( array $connections, array $limits ): array {
 		$max_slot     = (int) ( $limits['max_fallback_slot_index'] ?? $limits['max_enabled_fallbacks'] ?? 1 );
 		$max_enabled  = (int) ( $limits['max_enabled_fallbacks'] ?? 1 );
@@ -228,6 +282,9 @@ final class ConnectionService {
 			$seen[ $idx ] = true;
 			$new[]        = $connections[ $idx ];
 		}
+
+		$limits = ConnectionLimits::get();
+		$new    = self::autoEnableFallbackInSlots( $new, $limits );
 
 		$options = $repo->getOptions();
 		$options['primary_connection'] = 0;
