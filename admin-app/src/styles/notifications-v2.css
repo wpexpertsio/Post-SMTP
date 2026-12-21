@@ -931,11 +931,13 @@
 
 /* —— Pushover tab: Post SMTP Mobile App banner (1970:23849) —— */
 .ps-v2-notify-pushover-mobile {
+	position: relative;
 	background: #e5f3fe;
 	border-radius: 10px;
 	padding: 25px;
 	box-sizing: border-box;
 	width: 100%;
+	overflow: hidden;
 }
 
 .ps-v2-notify-pushover-mobile__inner {
@@ -1035,16 +1037,21 @@
 }
 
 .ps-v2-notify-pushover-mobile__scan {
+	position: absolute;
+	right: 124px;
+	top: 86px;
+	width: 132px;
+	height: 72px;
 	pointer-events: none;
 }
 
 .ps-v2-notify-pushover-mobile__scan-label {
 	position: absolute;
 	left: 0;
-	top: 52px;
+	top: 0;
 	transform: rotate(-7.24deg);
 	font-family: 'Segoe Script', 'Brush Script MT', cursive;
-	font-size: 13px;
+	font-size: 12.6px;
 	line-height: 1.3;
 	color: #000;
 	white-space: nowrap;
@@ -1053,7 +1060,7 @@
 .ps-v2-notify-pushover-mobile__scan-arrow {
 	position: absolute;
 	left: 44px;
-	top: 72px;
+	top: 21px;
 	width: 87px;
 	height: auto;
 	max-height: 41px;

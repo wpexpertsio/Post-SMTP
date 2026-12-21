@@ -1,6 +1,7 @@
 import badgeAppStore from '../../../assets/mobile-app/badge-app-store.png';
 import badgeGooglePlay from '../../../assets/mobile-app/badge-google-play.png';
 import iconCheck from '../../../assets/mobile-app/icon-check.svg';
+import sidebarDownloadQr from '../../../assets/mobile-app/sidebar-download-qr.png';
 import scanArrow from '../../../assets/notifications/mobile-promo-scan-arrow.svg';
 import useMobileApp from '../../mobile-app/hooks/useMobileApp';
 
@@ -26,7 +27,6 @@ const NotificationsPushoverMobilePromo = () => {
 	const data = bootstrapQuery.data;
 	const googlePlay = data?.store_links?.google_play || DEFAULT_STORE_LINKS.google_play;
 	const appStore = data?.store_links?.app_store || DEFAULT_STORE_LINKS.app_store;
-	const features = data?.promo_features?.length ? data.promo_features : PROMO_FEATURES;
 
 	return (
 		<section className="ps-v2-notify-pushover-mobile" data-figma-node="1970:23849">
@@ -37,7 +37,7 @@ const NotificationsPushoverMobilePromo = () => {
 						<p className="ps-v2-notify-pushover-mobile__lead">Manage Your WordPress Emails on the Go</p>
 					</div>
 					<ul className="ps-v2-notify-pushover-mobile__features">
-						{ features.map( ( item ) => (
+						{ PROMO_FEATURES.map( ( item ) => (
 							<li key={ item }>
 								<img src={ iconCheck } alt="" width="14" height="14" aria-hidden="true" />
 								<span>{ item }</span>
@@ -46,24 +46,17 @@ const NotificationsPushoverMobilePromo = () => {
 					</ul>
 				</div>
 				<div className="ps-v2-notify-pushover-mobile__qr-col">
-					{ data?.qr && (
-						<div className="ps-v2-notify-pushover-mobile__qr-wrap">
-							<div className="ps-v2-notify-pushover-mobile__qr">
-								<img src={ data.qr } alt="QR code to download the Post SMTP app" width="138" height="138" />
-							</div>
-							<div className="ps-v2-notify-pushover-mobile__scan" aria-hidden="true">
-								<span className="ps-v2-notify-pushover-mobile__scan-label">Scan Now!</span>
-								<img
-									className="ps-v2-notify-pushover-mobile__scan-arrow"
-									src={ scanArrow }
-									alt=""
-									width="87"
-									height="40"
-								/>
-							</div>
+					<div className="ps-v2-notify-pushover-mobile__qr-wrap">
+						<div className="ps-v2-notify-pushover-mobile__qr" data-figma-node="1970:23869">
+							<img
+								src={ sidebarDownloadQr }
+								alt="QR code to download the Post SMTP app on Google Play"
+								width="138"
+								height="138"
+							/>
 						</div>
-					) }
-					<div className="ps-v2-notify-pushover-mobile__stores">
+					</div>
+					<div className="ps-v2-notify-pushover-mobile__stores" data-figma-node="1970:23871">
 						<a href={ googlePlay } target="_blank" rel="noreferrer" className="ps-v2-notify-pushover-mobile__store">
 							<img src={ badgeGooglePlay } alt="Get it on Google Play" width="72" height="24" />
 						</a>
@@ -72,6 +65,16 @@ const NotificationsPushoverMobilePromo = () => {
 						</a>
 					</div>
 				</div>
+			</div>
+			<div className="ps-v2-notify-pushover-mobile__scan" aria-hidden="true" data-figma-node="1970:23922">
+				<span className="ps-v2-notify-pushover-mobile__scan-label">Scan Now!</span>
+				<img
+					className="ps-v2-notify-pushover-mobile__scan-arrow"
+					src={ scanArrow }
+					alt=""
+					width="87"
+					height="40"
+				/>
 			</div>
 		</section>
 	);
