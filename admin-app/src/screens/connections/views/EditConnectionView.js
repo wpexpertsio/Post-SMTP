@@ -117,7 +117,11 @@ const EditConnectionView = () => {
 	const handleSave = async () => {
 		setNotice( null );
 
-		const validation = validateConnectionForm( schema, formValues, { mode: 'edit' } );
+		const validation = validateConnectionForm(
+			schema,
+			{ ...formValues, provider: connection.provider },
+			{ mode: 'edit' }
+		);
 		if ( ! validation.valid ) {
 			setFieldErrors( validation.errors );
 			setNotice( { type: 'error', message: validation.summary } );

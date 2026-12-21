@@ -69,7 +69,7 @@ final class CatalogProviderSchema {
 						'input_type' => 'text',
 					),
 					'basic_auth_password' => array(
-						'required'   => false,
+						'required'   => true,
 						'label'      => __( 'SMTP Password', 'post-smtp' ),
 						'input_type' => 'password',
 						'encrypt'    => true,

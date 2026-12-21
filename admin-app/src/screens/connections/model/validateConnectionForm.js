@@ -75,6 +75,10 @@ export function validateConnectionForm( schema, values, options = {} ) {
 			continue;
 		}
 
+		if ( values?.provider === 'smtp' && fieldKey === 'basic_auth_username' ) {
+			continue;
+		}
+
 		if ( isFieldEmpty( values, field, fieldKey ) ) {
 			const label = field.label || fieldKey;
 			errors[ fieldKey ] = `${ label } is required.`;
@@ -101,6 +105,7 @@ const MESSAGE_FIELD_MAP = [
 	{ match: /api key/i, field: 'sendgrid_api_key' },
 	{ match: /hostname|smtp host/i, field: 'hostname' },
 	{ match: /\bport\b/i, field: 'port' },
+	{ match: /password|app password/i, field: 'basic_auth_password' },
 ];
 
 /**

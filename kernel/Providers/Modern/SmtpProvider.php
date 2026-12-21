@@ -7,6 +7,7 @@
 
 namespace PostSMTP\Kernel\Providers\Modern;
 
+use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Providers\ProviderInterface;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -98,7 +99,7 @@ final class SmtpProvider implements ProviderInterface {
 					'section'     => 'smtp_server_details',
 				),
 				'basic_auth_password'           => array(
-					'required'    => false,
+					'required'    => true,
 					'label'       => __( 'Password / app password', 'post-smtp' ),
 					'input_type'  => 'password',
 					'encrypt'     => true,
@@ -125,11 +126,31 @@ final class SmtpProvider implements ProviderInterface {
 			);
 		}
 
+		if ( ! $this->hasBasicAuthPassword( $connection ) ) {
+			return array(
+				'success'    => false,
+				'message'    => __( 'Password / app password is required.', 'post-smtp' ),
+				'error_code' => 400,
+			);
+		}
+
 		return array(
 			'success'    => true,
 			'message'    => __( 'SMTP connection saved.', 'post-smtp' ),
 			'error_code' => 200,
 		);
+	}
+
+	/**
+	 * @param array<string,mixed> $connection Connection row.
+	 */
+	private function hasBasicAuthPassword( array $connection ): bool {
+		$password = (string) ( $connection['basic_auth_password'] ?? '' );
+		if ( ConnectionSchema::isMaskedPlaceholder( $password ) ) {
+			return true;
+		}
+
+		return '' !== trim( $password );
 	}
 
 	public function send( array $atts, ?int $log_id, array $connection, array $processed_data ): array {

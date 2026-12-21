@@ -98,9 +98,11 @@ final class WordPressSmtpTransport {
 		$mailer->isSMTP();
 		$mailer->Host       = $hostname;
 		$mailer->Port       = $port;
-		$mailer->SMTPAuth   = ! empty( $connection['basic_auth_username'] );
-		$mailer->Username   = (string) ( $connection['basic_auth_username'] ?? '' );
-		$mailer->Password   = (string) ( $connection['basic_auth_password'] ?? '' );
+		$password           = (string) ( $connection['basic_auth_password'] ?? '' );
+		$username           = (string) ( $connection['basic_auth_username'] ?? '' );
+		$mailer->SMTPAuth   = '' !== trim( $password ) || '' !== trim( $username );
+		$mailer->Username   = $username;
+		$mailer->Password   = $password;
 		$mailer->SMTPSecure = $this->resolveEncryption( $connection, $port );
 		$mailer->Timeout    = 30;
 

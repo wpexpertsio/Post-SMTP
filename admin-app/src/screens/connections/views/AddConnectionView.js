@@ -85,7 +85,11 @@ const AddConnectionView = () => {
 	const handleSave = async () => {
 		setNotice( null );
 
-		const validation = validateConnectionForm( schema, formValues, { mode: 'create' } );
+		const validation = validateConnectionForm(
+			schema,
+			{ ...formValues, provider: selectedProvider },
+			{ mode: 'create' }
+		);
 		if ( ! validation.valid ) {
 			setFieldErrors( validation.errors );
 			setNotice( { type: 'error', message: validation.summary } );
