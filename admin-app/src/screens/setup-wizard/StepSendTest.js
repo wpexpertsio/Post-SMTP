@@ -7,6 +7,7 @@ import iconChevronBack from '../../assets/dashboard/connections/icon-chevron-bac
 import iconContinueArrow from '../../assets/setup-wizard/icon-continue-arrow.svg';
 import iconSendTest from '../../assets/tools/nav/send-test-email.svg';
 import FormNotice from '../connections/components/FormNotice';
+import { scrollSetupWizardToTop } from '../connections/model/validateConnectionForm';
 import WizardDomainAuth from './components/WizardDomainAuth';
 import { useSetupWizardContext } from './SetupWizardContext';
 
@@ -16,6 +17,16 @@ const StepSendTest = ( { onAdvance } ) => {
 	const [ recipient, setRecipient ] = useState( '' );
 	const [ subject, setSubject ] = useState( '' );
 	const [ notice, setNotice ] = useState( null );
+
+	useEffect( () => {
+		if ( notice?.type !== 'error' || ! notice?.message ) {
+			return undefined;
+		}
+		const frame = window.requestAnimationFrame( () => {
+			scrollSetupWizardToTop();
+		} );
+		return () => window.cancelAnimationFrame( frame );
+	}, [ notice ] );
 
 	const domainAuthQuery = useQuery( {
 		queryKey: [ 'setup-wizard', 'domain-auth', provider ],

@@ -1107,3 +1107,10 @@
 		flex: 1 1 100%;
 	}
 }
+
+/* Validation errors: keep notice / invalid fields below wizard + WP admin bar when scrolling */
+.ps-app--setup-wizard .ps-setup-wizard__notice-anchor,
+.ps-app--setup-wizard .ps-v2-form-notice,
+.ps-app--setup-wizard .ps-v2-form-field--error {
+	scroll-margin-top: calc(79px + 32px + 20px);
+}

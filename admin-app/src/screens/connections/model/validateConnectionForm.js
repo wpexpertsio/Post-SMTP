@@ -67,6 +67,14 @@ export function validateConnectionForm( schema, values, options = {} ) {
 			continue;
 		}
 
+		if (
+			values?.provider === 'gmail_api'
+			&& ( fieldKey === 'oauth_client_id' || fieldKey === 'oauth_client_secret' )
+			&& values?.gmail_connect_tab === 'one_click'
+		) {
+			continue;
+		}
+
 		if ( isFieldEmpty( values, field, fieldKey ) ) {
 			const label = field.label || fieldKey;
 			errors[ fieldKey ] = `${ label } is required.`;
@@ -122,10 +130,79 @@ export function mapConnectionSaveMessageToFieldErrors( message ) {
 	return errors;
 }
 
+function scrollDocumentToTop() {
+	const opts = { top: 0, behavior: 'smooth' };
+	window.scrollTo( opts );
+	document.documentElement?.scrollTo?.( opts );
+	document.body?.scrollTo?.( opts );
+	for ( const selector of [ '#wpcontent', '#wpbody-content', '#wpbody', '#post-smtp-admin-root' ] ) {
+		document.querySelector( selector )?.scrollTo?.( opts );
+	}
+}
+
+function wizardScrollOffsetPx() {
+	const header = document.querySelector( '.ps-setup-wizard__header' );
+	const wpAdminBar = document.getElementById( 'wpadminbar' );
+	return ( header?.offsetHeight || 79 ) + ( wpAdminBar?.offsetHeight || 0 ) + 16;
+}
+
+function scrollElementIntoWizardView( element ) {
+	if ( ! element || typeof element.getBoundingClientRect !== 'function' ) {
+		scrollDocumentToTop();
+		return;
+	}
+
+	const offset = wizardScrollOffsetPx();
+	const top = element.getBoundingClientRect().top + window.scrollY - offset;
+	window.scrollTo( { top: Math.max( 0, top ), behavior: 'smooth' } );
+	element.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+}
+
 export function scrollConnectionFormToTop() {
-	window.scrollTo( { top: 0, behavior: 'smooth' } );
+	scrollDocumentToTop();
 	const configure =
 		document.querySelector( '.ps-v2-conn-panel--configure' ) ||
 		document.querySelector( '.ps-v2-configure-form' );
 	configure?.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+}
+
+/**
+ * Setup wizard: scroll so the validation notice (or first invalid field) is visible below the header.
+ *
+ * @param {HTMLElement|null} [anchorEl] Optional element to scroll to (e.g. notice wrapper ref).
+ */
+export function scrollSetupWizardToTop( anchorEl = null ) {
+	const run = () => {
+		const noticeTarget =
+			anchorEl ||
+			document.querySelector( '.ps-app--setup-wizard .ps-v2-form-notice' ) ||
+			document.querySelector( '.ps-setup-wizard__step-intro' );
+
+		const firstInvalid = document.querySelector(
+			'.ps-app--setup-wizard .ps-v2-form-field--error, .ps-app--setup-wizard [aria-invalid="true"]'
+		);
+
+		// Prefer the banner; for tall Gmail forms also ensure the top invalid field is reachable.
+		if ( noticeTarget ) {
+			scrollElementIntoWizardView( noticeTarget );
+		} else {
+			scrollDocumentToTop();
+		}
+
+		if ( firstInvalid && firstInvalid !== noticeTarget ) {
+			const offset = wizardScrollOffsetPx();
+			const noticeTop = noticeTarget
+				? noticeTarget.getBoundingClientRect().top + window.scrollY - offset
+				: 0;
+			const fieldTop = firstInvalid.getBoundingClientRect().top + window.scrollY - offset;
+			window.scrollTo( {
+				top: Math.max( 0, Math.min( noticeTop, fieldTop ) ),
+				behavior: 'smooth',
+			} );
+		}
+	};
+
+	window.requestAnimationFrame( () => {
+		window.requestAnimationFrame( run );
+	} );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
+import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD } from '../../utils/oauthReturnRoute';
 import { useQuery } from '@tanstack/react-query';
 import apiFetch from '../../api/client';
@@ -9,6 +9,11 @@ import ConfigureMailerForm from '../connections/components/ConfigureMailerForm';
 import { buildGmailOAuthSaveRow } from '../connections/components/GmailConfigurePanel';
 import { buildOffice365OAuthSaveRow } from '../connections/components/Office365ConfigurePanel';
 import { normalizeConnectionSaveRow } from '../connections/model/normalizeConnectionSaveRow';
+import {
+	mapConnectionSaveMessageToFieldErrors,
+	scrollSetupWizardToTop,
+	validateConnectionForm,
+} from '../connections/model/validateConnectionForm';
 import { useSetupWizardContext, WIZARD_OAUTH_RETURN_KEY } from './SetupWizardContext';
 
 const wizardConfigureSubtitle = ( label, schema ) => {
@@ -32,6 +37,22 @@ const StepConfigure = () => {
 		clearOauthReturnNotice,
 	} = useSetupWizardContext();
 	const [ notice, setNotice ] = useState( null );
+	const [ fieldErrors, setFieldErrors ] = useState( {} );
+	const noticeAnchorRef = useRef( null );
+
+	const scrollToWizardError = useCallback( () => {
+		window.setTimeout( () => {
+			scrollSetupWizardToTop( noticeAnchorRef.current );
+		}, 80 );
+	}, [] );
+
+	useEffect( () => {
+		if ( notice?.type !== 'error' || ! notice?.message ) {
+			return undefined;
+		}
+		scrollToWizardError();
+		return undefined;
+	}, [ notice, scrollToWizardError ] );
 
 	useEffect( () => {
 		if ( oauthReturnNotice?.message ) {
@@ -76,6 +97,22 @@ const StepConfigure = () => {
 
 	const handleNext = async () => {
 		setNotice( null );
+		setFieldErrors( {} );
+
+		if ( schema ) {
+			const validation = validateConnectionForm(
+				schema,
+				{ ...formValues, provider },
+				{ mode: 'create' }
+			);
+			if ( ! validation.valid ) {
+				setFieldErrors( validation.errors );
+				setNotice( { type: 'error', message: validation.summary } );
+				scrollToWizardError();
+				return;
+			}
+		}
+
 		const row = buildPayload();
 		try {
 			await wizard.validateMutation.mutateAsync( { provider, row } );
@@ -89,7 +126,12 @@ const StepConfigure = () => {
 			bumpMaxStep( ( prev ) => Math.max( prev, 3 ) );
 			setStep( 3 );
 		} catch ( err ) {
-			setNotice( { type: 'error', message: err?.message || 'Could not save connection settings.' } );
+			const message = err?.message || 'Could not save connection settings.';
+			const mapped = mapConnectionSaveMessageToFieldErrors( message );
+			if ( Object.keys( mapped ).length > 0 ) {
+				setFieldErrors( mapped );
+			}
+			setNotice( { type: 'error', message } );
 		}
 	};
 
@@ -108,7 +150,9 @@ const StepConfigure = () => {
 					) }
 				</header>
 
-				<FormNotice type={ notice?.type } message={ notice?.message } onDismiss={ () => setNotice( null ) } />
+				<div ref={ noticeAnchorRef } className="ps-setup-wizard__notice-anchor">
+					<FormNotice type={ notice?.type } message={ notice?.message } onDismiss={ () => setNotice( null ) } />
+				</div>
 
 				{ schema && (
 					<div className="ps-setup-wizard__configure-form" data-figma-node="693:21784">
@@ -116,9 +160,14 @@ const StepConfigure = () => {
 							key={ provider }
 							schema={ schema }
 							values={ formValues }
-							onChange={ setFormValues }
+							onChange={ ( next ) => {
+								setFormValues( next );
+								setFieldErrors( {} );
+								setNotice( null );
+							} }
 							provider={ provider }
 							connectionId={ 0 }
+							fieldErrors={ fieldErrors }
 							layoutVariant="wizard"
 							oauthReturnRoute={ OAUTH_PS_RETURN_ROUTE_SETUP_WIZARD }
 							onBeforeOAuthSave={ onBeforeOAuthSave }
