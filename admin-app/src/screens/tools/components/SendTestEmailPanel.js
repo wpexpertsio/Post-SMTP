@@ -7,6 +7,10 @@ import useSendTestEmail from '../hooks/useSendTestEmail';
 import { connectionDisplayLabel } from '../connectionDisplayLabel';
 import { TOOLS_NAV_ICONS } from '../toolsNavAssets';
 import ToolsConnectionSelect from './ToolsConnectionSelect';
+import {
+	isValidTestRecipient,
+	TEST_RECIPIENT_ERROR,
+} from '../../../utils/testRecipientValidation';
 
 const connectionRolePhrase = ( connection ) => {
 	if ( ! connection ) {
@@ -28,6 +32,7 @@ const SendTestEmailPanel = () => {
 	const connections = data?.connections || [];
 	const defaultConnectionId = data?.default_connection_id ?? 0;
 	const hasUsable = Boolean( data?.has_usable_connection );
+	const disableEmailValidation = Boolean( data?.disable_email_validation );
 
 	const [ connectionId, setConnectionId ] = useState( defaultConnectionId );
 	const [ recipient, setRecipient ] = useState( '' );
@@ -74,8 +79,8 @@ const SendTestEmailPanel = () => {
 		if ( ! selectedConnection?.is_usable ) {
 			errors.connection = 'Select a configured connection.';
 		}
-		if ( ! recipient.trim() || ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( recipient.trim() ) ) {
-			errors.recipient = 'Enter a valid recipient email address.';
+		if ( ! isValidTestRecipient( recipient, disableEmailValidation ) ) {
+			errors.recipient = TEST_RECIPIENT_ERROR;
 		}
 		if ( ! subject.trim() ) {
 			errors.subject = 'Subject cannot be empty.';

@@ -16,6 +16,7 @@ use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Data\SecretCodec;
 use PostSMTP\Tools\TestEmailMessageBuilder;
 use PostSMTP\Tools\TestEmailService;
+use PostSMTP\Tools\TestRecipientValidation;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -61,7 +62,8 @@ final class SetupWizardService {
 			'draft'                  => $draft,
 			'setup_wizard_complete'  => $this->isWizardComplete(),
 			'current_user_email'     => $user instanceof \WP_User ? sanitize_email( (string) $user->user_email ) : '',
-			'default_test_subject'   => TestEmailMessageBuilder::defaultSubject(),
+			'default_test_subject'     => TestEmailMessageBuilder::defaultSubject(),
+			'disable_email_validation' => TestRecipientValidation::isPluginValidationDisabled(),
 		);
 	}
 

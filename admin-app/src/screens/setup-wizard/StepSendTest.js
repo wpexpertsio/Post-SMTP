@@ -10,6 +10,10 @@ import FormNotice from '../connections/components/FormNotice';
 import { scrollSetupWizardToTop } from '../connections/model/validateConnectionForm';
 import WizardDomainAuth from './components/WizardDomainAuth';
 import { useSetupWizardContext } from './SetupWizardContext';
+import {
+	isValidTestRecipient,
+	TEST_RECIPIENT_ERROR,
+} from '../../utils/testRecipientValidation';
 
 const StepSendTest = ( { onAdvance } ) => {
 	const { wizard, bootstrap, draftMeta, formValues, provider, refreshDraft, goToStep, setMaxStep } =
@@ -75,11 +79,12 @@ const StepSendTest = ( { onAdvance } ) => {
 	}, [ formValues?.from_email, formValues?.sender_email ] );
 
 	const testPassed = Boolean( draftMeta?.test_passed );
+	const disableEmailValidation = Boolean( bootstrap?.disable_email_validation );
 
 	const handleSend = async () => {
 		setNotice( null );
-		if ( ! recipient.trim() || ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( recipient.trim() ) ) {
-			setNotice( { type: 'error', message: 'Enter a valid recipient email address.' } );
+		if ( ! isValidTestRecipient( recipient, disableEmailValidation ) ) {
+			setNotice( { type: 'error', message: TEST_RECIPIENT_ERROR } );
 			return;
 		}
 		try {

@@ -7,7 +7,6 @@
 
 namespace PostSMTP\Settings;
 
-use PostmanInputSanitizer;
 use PostmanOptions;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,19 +40,17 @@ final class SettingsSecurityService {
 			$current = array();
 		}
 
-		$patch = $this->mapPayloadToOptions( $payload );
-		$input = array_merge( $current, $patch );
+		$patch           = $this->mapPayloadToOptions( $payload );
+		$sanitized_patch = $this->sanitizeSecurityPatch( $patch );
 
-		$sanitizer = new PostmanInputSanitizer();
-		$sanitized = $sanitizer->sanitize( $input );
-		if ( ! is_array( $sanitized ) ) {
+		if ( null === $sanitized_patch ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Could not save settings.', 'post-smtp' ),
 			);
 		}
 
-		$merged = array_merge( $current, $sanitized );
+		$merged = array_merge( $current, $sanitized_patch );
 		update_option( PostmanOptions::POSTMAN_OPTIONS, $merged );
 		PostmanOptions::getInstance()->reload();
 
@@ -110,6 +107,48 @@ final class SettingsSecurityService {
 		}
 
 		return $patch;
+	}
+
+	/**
+	 * Patch only security keys — avoids legacy PostmanInputSanitizer (needs PostmanSession).
+	 *
+	 * @param array<string,mixed> $patch
+	 * @return array<string,mixed>|null
+	 */
+	private function sanitizeSecurityPatch( array $patch ) {
+		if ( array() === $patch ) {
+			return array();
+		}
+
+		$out     = array();
+		$allowed = array(
+			PostmanOptions::RUN_MODE_PRODUCTION,
+			PostmanOptions::RUN_MODE_LOG_ONLY,
+			PostmanOptions::RUN_MODE_IGNORE,
+		);
+
+		if ( array_key_exists( PostmanOptions::RUN_MODE, $patch ) ) {
+			$mode = sanitize_text_field( (string) $patch[ PostmanOptions::RUN_MODE ] );
+			if ( ! in_array( $mode, $allowed, true ) ) {
+				return null;
+			}
+			$out[ PostmanOptions::RUN_MODE ] = $mode;
+		}
+
+		if ( array_key_exists( PostmanOptions::DISABLE_EMAIL_VALIDAITON, $patch ) ) {
+			$out[ PostmanOptions::DISABLE_EMAIL_VALIDAITON ] = 'true' === (string) $patch[ PostmanOptions::DISABLE_EMAIL_VALIDAITON ] ? 'true' : '';
+		}
+
+		if ( array_key_exists( PostmanOptions::STEALTH_MODE, $patch ) ) {
+			$out[ PostmanOptions::STEALTH_MODE ] = 'true' === (string) $patch[ PostmanOptions::STEALTH_MODE ] ? 'true' : '';
+		}
+
+		if ( array_key_exists( PostmanOptions::ENVELOPE_SENDER, $patch ) ) {
+			$email = sanitize_email( (string) $patch[ PostmanOptions::ENVELOPE_SENDER ] );
+			$out[ PostmanOptions::ENVELOPE_SENDER ] = $email;
+		}
+
+		return $out;
 	}
 
 	/**

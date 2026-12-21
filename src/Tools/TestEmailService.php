@@ -66,7 +66,8 @@ final class TestEmailService {
 				'general_settings'  => admin_url( 'admin.php?page=postman#/settings/general' ),
 				'docs'              => 'https://postmansmtp.com/documentation/',
 			),
-			'current_user_email'    => $user instanceof \WP_User ? sanitize_email( (string) $user->user_email ) : '',
+			'current_user_email'         => $user instanceof \WP_User ? sanitize_email( (string) $user->user_email ) : '',
+			'disable_email_validation'   => TestRecipientValidation::isPluginValidationDisabled(),
 		);
 	}
 
@@ -76,15 +77,16 @@ final class TestEmailService {
 	 */
 	public function send( array $payload ): array {
 		$connection_id = isset( $payload['connection_id'] ) ? (int) $payload['connection_id'] : 0;
-		$recipient_raw = $payload['recipient'] ?? $payload['email'] ?? '';
-		$recipient     = sanitize_email( (string) $recipient_raw );
-		$subject       = trim( (string) ( $payload['subject'] ?? '' ) );
-		$message       = (string) ( $payload['message'] ?? '' );
+		$recipient_raw = (string) ( $payload['recipient'] ?? $payload['email'] ?? '' );
+		$recipient_check = TestRecipientValidation::validateSingle( $recipient_raw );
+		$recipient       = $recipient_check['recipient'];
+		$subject         = trim( (string) ( $payload['subject'] ?? '' ) );
+		$message         = (string) ( $payload['message'] ?? '' );
 
-		if ( '' === $recipient || ! is_email( $recipient ) ) {
+		if ( ! $recipient_check['valid'] ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Enter a valid recipient email address.', 'post-smtp' ),
+				'message' => $recipient_check['message'] ?? __( 'Enter a valid recipient email address.', 'post-smtp' ),
 			);
 		}
 
@@ -245,15 +247,16 @@ final class TestEmailService {
 	 * @return array{success:bool,message:string,transcript?:string,time_ms?:int}
 	 */
 	public function sendWithDraftRow( array $connection_row, array $payload ): array {
-		$recipient_raw = $payload['recipient'] ?? $payload['email'] ?? '';
-		$recipient     = sanitize_email( (string) $recipient_raw );
-		$subject       = trim( (string) ( $payload['subject'] ?? '' ) );
-		$message       = (string) ( $payload['message'] ?? '' );
+		$recipient_raw   = (string) ( $payload['recipient'] ?? $payload['email'] ?? '' );
+		$recipient_check = TestRecipientValidation::validateSingle( $recipient_raw );
+		$recipient       = $recipient_check['recipient'];
+		$subject         = trim( (string) ( $payload['subject'] ?? '' ) );
+		$message         = (string) ( $payload['message'] ?? '' );
 
-		if ( '' === $recipient || ! is_email( $recipient ) ) {
+		if ( ! $recipient_check['valid'] ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Enter a valid recipient email address.', 'post-smtp' ),
+				'message' => $recipient_check['message'] ?? __( 'Enter a valid recipient email address.', 'post-smtp' ),
 			);
 		}
 
@@ -726,8 +729,8 @@ final class TestEmailService {
 
 		$valid = array();
 		foreach ( $parts as $part ) {
-			$email = sanitize_email( $part );
-			if ( ! is_email( $email ) ) {
+			$check = TestRecipientValidation::validateSingle( (string) $part );
+			if ( ! $check['valid'] ) {
 				return new \WP_Error(
 					'post_smtp_invalid_test_recipient',
 					sprintf(
@@ -737,7 +740,7 @@ final class TestEmailService {
 					)
 				);
 			}
-			$valid[] = $email;
+			$valid[] = $check['recipient'];
 		}
 
 		return implode( ', ', array_unique( $valid ) );
