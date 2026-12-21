@@ -196,6 +196,7 @@
  * clears #wpbody-content padding-bottom. Match dashboard flush inset on these routes.
  */
 #post-smtp-admin-root .ps-app__main--settings,
+#post-smtp-admin-root .ps-app__main--connections,
 #post-smtp-admin-root .ps-app__main--notifications,
 #post-smtp-admin-root .ps-app__main--tools,
 #post-smtp-admin-root .ps-app__main--reports,
@@ -1001,6 +1002,14 @@ a.ps-mailer:hover {
 
 @media (max-width: 640px) {
 	.ps-app__main { padding: 20px 16px 36px; }
+	#post-smtp-admin-root .ps-app__main--connections,
+	#post-smtp-admin-root .ps-app__main--settings,
+	#post-smtp-admin-root .ps-app__main--notifications,
+	#post-smtp-admin-root .ps-app__main--tools,
+	#post-smtp-admin-root .ps-app__main--reports,
+	#post-smtp-admin-root .ps-app__main--email-logs {
+		padding-bottom: var(--ps-wp-admin-footer-inset, 144px);
+	}
 	.ps-page-title h1 { font-size: 28px; }
 }
 
@@ -1089,4 +1098,15 @@ a.ps-mailer:hover {
 .ps-v2-notice.ps-v2-notice--warning.ps-multisite-notice {
 	border-color: #fcd34d;
 	background: #fffbeb;
+}
+
+/* Connections add/edit — .ps-app__main padding shorthand must not collapse footer clearance */
+#post-smtp-admin-root .ps-app__main.ps-app__main--connections {
+	--ps-wp-admin-footer-inset: 168px;
+	padding-bottom: var(--ps-wp-admin-footer-inset);
+	box-sizing: border-box;
+}
+
+#post-smtp-admin-root .ps-v2-conn-layout--aligned-sidebar {
+	padding-bottom: 16px;
 }

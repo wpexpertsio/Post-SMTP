@@ -2,7 +2,7 @@
 
 .ps-app__main--connections {
 	background: #f8fafe;
-	padding: 20px;
+	padding: 20px 20px var(--ps-wp-admin-footer-inset, 144px);
 	max-width: 100%;
 	width: 100%;
 	min-width: 0;
@@ -17,6 +17,7 @@
 	min-width: 0;
 	margin: 0 auto;
 	box-sizing: border-box;
+	padding-bottom: 32px;
 }
 
 .ps-v2-conn-layout {
@@ -735,6 +736,8 @@
 	min-width: 0;
 	box-sizing: border-box;
 	scroll-margin-top: 96px;
+	margin-bottom: 24px;
+	padding-bottom: 20px;
 }
 
 .ps-v2-conn-choose__head {
@@ -2070,6 +2073,7 @@ button.ps-v2-office365-configure__microsoft-btn:disabled {
 	display: flex;
 	gap: 10px;
 	margin-top: 20px;
+	margin-bottom: 12px;
 	align-items: flex-start;
 }
 
