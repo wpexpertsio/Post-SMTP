@@ -41,6 +41,7 @@
 	font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	color: var(--ps-text);
 	background: var(--ps-bg);
+	--ps-wp-admin-footer-inset: 144px;
 }
 
 .ps-v2-wp-admin-notices {
@@ -188,6 +189,19 @@
 	max-width: 1440px;
 	margin: 0 auto;
 	padding: 28px 24px 48px;
+}
+
+/*
+ * WordPress prints the Post SMTP version in in_admin_footer; hideLegacyChrome()
+ * clears #wpbody-content padding-bottom. Match dashboard flush inset on these routes.
+ */
+#post-smtp-admin-root .ps-app__main--settings,
+#post-smtp-admin-root .ps-app__main--notifications,
+#post-smtp-admin-root .ps-app__main--tools,
+#post-smtp-admin-root .ps-app__main--reports,
+#post-smtp-admin-root .ps-app__main--email-logs {
+	padding-bottom: var(--ps-wp-admin-footer-inset);
+	box-sizing: border-box;
 }
 
 .ps-page-title { margin-bottom: 12px; }

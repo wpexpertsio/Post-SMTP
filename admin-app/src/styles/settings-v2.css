@@ -16,7 +16,7 @@
 .ps-v2-settings-layout {
 	display: flex;
 	align-items: stretch;
-	min-height: calc(100vh - 79px);
+	min-height: calc(100vh - 79px - var(--ps-wp-admin-footer-inset, 144px));
 }
 
 .ps-v2-settings-layout__nav {
@@ -100,7 +100,7 @@
 	flex: 1 1 auto;
 	min-width: 0;
 	max-width: 1010px;
-	padding: 20px;
+	padding: 20px 20px 88px;
 	background: #f8fafe;
 	display: flex;
 	flex-direction: column;

@@ -2,8 +2,9 @@
 
 .ps-app__main--email-logs {
 	background: #f8fafe;
-	padding: 20px;
+	padding: 20px 20px 144px;
 	max-width: none;
+	box-sizing: border-box;
 }
 
 .ps-el-page {
