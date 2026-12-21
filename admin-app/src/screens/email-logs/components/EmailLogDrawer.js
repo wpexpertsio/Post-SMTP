@@ -1,14 +1,13 @@
 import EmailLogAccordion from './drawer/EmailLogAccordion';
-import EmailLogMailerCell from './EmailLogMailerCell';
-import EmailLogOpenedIndicator from './EmailLogOpenedIndicator';
+import EmailLogDrawerRecipients from './drawer/EmailLogDrawerRecipients';
 import EmailLogStatusBadge from './EmailLogStatusBadge';
+import iconDrawerDelete from '../../../assets/email-logs/icon-drawer-delete.svg';
+import iconDrawerResend from '../../../assets/email-logs/icon-drawer-resend.svg';
 
-const listBlock = ( label, values ) => (
-	<div className="ps-el-drawer__field">
-		<span className="ps-el-drawer__label">{ label }</span>
-		<div className="ps-el-drawer__value">
-			{ values?.length ? values.join( ', ' ) : '—' }
-		</div>
+const DetailRow = ( { label, value } ) => (
+	<div className="ps-el-drawer__row">
+		<span className="ps-el-drawer__row-label">{ label }</span>
+		<span className="ps-el-drawer__row-value">{ value || '—' }</span>
 	</div>
 );
 
@@ -28,6 +27,9 @@ const EmailLogDrawer = ( {
 	}
 
 	const showAttachments = Boolean( log?.attachments?.length );
+	const mailerLabel =
+		log?.mailer_label ||
+		( log?.mailer && log.mailer !== 'default' ? log.mailer : 'Default (PHP mail)' );
 
 	return (
 		<div className="ps-el-drawer-backdrop" role="presentation" onClick={ onClose }>
@@ -36,82 +38,100 @@ const EmailLogDrawer = ( {
 				role="dialog"
 				aria-modal="true"
 				aria-label="Email log details"
+				data-figma-node="1007:24674"
 				onClick={ ( e ) => e.stopPropagation() }
 			>
-				<header className="ps-el-drawer__header">
-					<button type="button" className="ps-el-drawer__close" onClick={ onClose } aria-label="Close">
+				<header className="ps-el-drawer__header" data-figma-node="1007:24675">
+					<button
+						type="button"
+						className="ps-el-drawer__close"
+						onClick={ onClose }
+						aria-label="Close"
+					>
 						×
 					</button>
 					{ loading || ! log ? (
-						<p>Loading…</p>
+						<p className="ps-el-drawer__loading">Loading…</p>
 					) : (
-						<>
-							<h2>{ log.subject || '(no subject)' }</h2>
-							<div className="ps-el-drawer__meta">
-								<EmailLogStatusBadge status={ log.status } />
-								<span>{ log.sent_at_display }</span>
-								<EmailLogMailerCell
-									mailer={ log.mailer }
-									mailerLabel={ log.mailer_label }
-									route={ log.route }
-									routeLabel={ log.route_label }
-								/>
+						<div className="ps-el-drawer__header-inner">
+							<div className="ps-el-drawer__header-copy">
+								<h2 className="ps-el-drawer__subject">{ log.subject || '(no subject)' }</h2>
+								<div className="ps-el-drawer__header-meta">
+									<span className="ps-el-drawer__sent">{ log.sent_at_display }</span>
+									<EmailLogStatusBadge status={ log.status } />
+								</div>
 							</div>
-							<div className="ps-el-drawer__actions">
+							<div className="ps-el-drawer__header-actions">
 								<button
 									type="button"
-									className="ps-el-btn ps-el-btn--primary"
+									className="ps-el-drawer__action ps-el-drawer__action--resend"
 									disabled={ ! log.resend_available || resendBusy }
 									onClick={ () => onResend( log.id ) }
 								>
+									<img src={ iconDrawerResend } alt="" width="12" height="15" aria-hidden="true" />
 									Resend
 								</button>
 								<button
 									type="button"
-									className="ps-el-btn ps-el-btn--danger"
+									className="ps-el-drawer__action ps-el-drawer__action--delete"
 									onClick={ () => onDelete( log.id ) }
 									disabled={ deleteBusy }
 								>
+									<img src={ iconDrawerDelete } alt="" width="13" height="15" aria-hidden="true" />
 									Delete
 								</button>
 							</div>
-						</>
+						</div>
 					) }
 				</header>
 				{ ! loading && log && (
 					<div className="ps-el-drawer__body">
-						<EmailLogAccordion title="Email details" defaultOpen>
-							{ listBlock( 'From', [ log.from ] ) }
-							{ listBlock( 'Message-ID', log.message_id ? [ log.message_id ] : [] ) }
-							{ log.initiator && (
-								<>
-									{ listBlock( 'Initiator', log.initiator.source ? [ log.initiator.source ] : [] ) }
-									{ listBlock( 'Source file', log.initiator.file ? [ log.initiator.file ] : [] ) }
-									{ listBlock( 'Source line', log.initiator.line ? [ log.initiator.line ] : [] ) }
-								</>
-							) }
-							{ settings?.show_opened_column && (
-								<div className="ps-el-drawer__field">
-									<span className="ps-el-drawer__label">Opened</span>
-									<div className="ps-el-drawer__value">
-										<EmailLogOpenedIndicator opened={ log.opened } />
-									</div>
-								</div>
-							) }
+						<EmailLogAccordion title="Email Details" defaultOpen figmaNode="1007:24695">
+							<div className="ps-el-drawer__rows">
+								<DetailRow label="From" value={ log.from } />
+								<DetailRow label="Subject" value={ log.subject } />
+								<DetailRow label="Mailer" value={ mailerLabel } />
+								<DetailRow label="Sent" value={ log.sent_at_display } />
+								<DetailRow label="Message ID" value={ log.message_id } />
+								{ settings?.show_opened_column && (
+									<DetailRow
+										label="Opened"
+										value={ log.opened ? 'Yes' : 'No' }
+									/>
+								) }
+								{ log.initiator?.source && (
+									<DetailRow label="Initiator" value={ log.initiator.source } />
+								) }
+								{ log.initiator?.file && (
+									<DetailRow label="Source file" value={ log.initiator.file } />
+								) }
+								{ log.initiator?.line && (
+									<DetailRow label="Source line" value={ log.initiator.line } />
+								) }
+							</div>
 						</EmailLogAccordion>
-						<EmailLogAccordion title="Recipients">
-							{ listBlock( 'To', log.to ) }
-							{ listBlock( 'Cc', log.cc ) }
-							{ listBlock( 'Bcc', log.bcc ) }
+						<EmailLogAccordion title="Recipients" figmaNode="1007:24696">
+							<EmailLogDrawerRecipients to={ log.to } cc={ log.cc } bcc={ log.bcc } />
 						</EmailLogAccordion>
-						<EmailLogAccordion title="Headers">
-							<pre className="ps-el-code">{ log.headers || '—' }</pre>
+						<EmailLogAccordion title="Headers" figmaNode="1007:24697">
+							<pre className="ps-el-drawer__mono-box">{ log.headers || '—' }</pre>
+						</EmailLogAccordion>
+						<EmailLogAccordion title="SMTP Transcript" figmaNode="1007:24699">
+							<pre className="ps-el-drawer__mono-box ps-el-drawer__mono-box--transcript">
+								{ log.transcript || '—' }
+							</pre>
+						</EmailLogAccordion>
+						<EmailLogAccordion title="Server Response" figmaNode="1007:24700">
+							<div className="ps-el-drawer__mono-box ps-el-drawer__mono-box--plain">
+								{ log.server_response || '—' }
+							</div>
 						</EmailLogAccordion>
 						{ showAttachments && (
 							<EmailLogAccordion title="Attachments">
-								<ul className="ps-el-list">
+								<ul className="ps-el-drawer__attachments">
 									{ log.attachments.map( ( file, index ) => {
-										const name = file?.name || ( typeof file === 'string' ? file : `Attachment ${ index + 1 }` );
+										const name =
+											file?.name || ( typeof file === 'string' ? file : `Attachment ${ index + 1 }` );
 										const url = file?.url;
 										return (
 											<li key={ index }>
@@ -128,22 +148,20 @@ const EmailLogDrawer = ( {
 								</ul>
 							</EmailLogAccordion>
 						) }
-						<EmailLogAccordion title="Transcript">
-							<pre className="ps-el-code ps-el-code--dark">{ log.transcript || '—' }</pre>
-						</EmailLogAccordion>
-						<EmailLogAccordion title="Server response">
-							<p>{ log.server_response || '—' }</p>
-						</EmailLogAccordion>
-						<EmailLogAccordion title="Preview" defaultOpen>
+						<EmailLogAccordion title="Email Preview" defaultOpen figmaNode="1007:24701">
 							{ log.preview_available ? (
-								<iframe
-									className="ps-el-preview"
-									title="Email preview"
-									sandbox=""
-									srcDoc={ log.preview_html }
-								/>
+								<div className="ps-el-drawer__preview-wrap">
+									<iframe
+										className="ps-el-drawer__preview-frame"
+										title="Email preview"
+										sandbox=""
+										srcDoc={ log.preview_html }
+									/>
+								</div>
 							) : (
-								<p>Preview not available — message body was not stored.</p>
+								<p className="ps-el-drawer__preview-empty">
+									Preview not available — message body was not stored.
+								</p>
 							) }
 						</EmailLogAccordion>
 					</div>

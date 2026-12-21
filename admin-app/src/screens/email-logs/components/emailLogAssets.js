@@ -6,6 +6,7 @@ import iconEye from '../../../assets/email-logs/icon-eye.svg';
 import iconResend from '../../../assets/email-logs/icon-resend.svg';
 import iconDeleteRow from '../../../assets/email-logs/icon-delete-row.svg';
 import iconRecipients from '../../../assets/email-logs/icon-recipients.svg';
+import iconRecipientAt from '../../../assets/email-logs/icon-recipient-at.svg';
 
 export {
 	iconSearch,
@@ -16,4 +17,5 @@ export {
 	iconResend,
 	iconDeleteRow,
 	iconRecipients,
+	iconRecipientAt,
 };
