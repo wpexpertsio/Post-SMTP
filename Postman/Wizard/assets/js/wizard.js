@@ -1034,7 +1034,9 @@ jQuery(document).ready(function () {
             e.preventDefault();
             var data = jQuery('#ps-one-click-data').val();
             var parsedData = JSON.parse(data);
-            jQuery('.ps-pro-for-img').attr('src', parsedData.url);
+            if (parsedData.url) {
+                jQuery('.ps-pro-for-img').attr('src', parsedData.url);
+            }
             jQuery('.ps-pro-product-url').attr('href', parsedData.product_url);
             jQuery('.ps-pro-for').html(parsedData.transport_name);
             jQuery('.ps-pro-popup-overlay').fadeIn();
@@ -1108,8 +1110,8 @@ jQuery(document).ready(function () {
 
     });
 
-    const gmail_icon = PostSMTPWizard.gmail_icon;
-    const office365_icon = PostSMTPWizard.office365_icon;
+    const gmail_icon = (typeof PostSMTPWizard !== 'undefined' && PostSMTPWizard.gmail_icon) ? PostSMTPWizard.gmail_icon : '';
+    const office365_icon = (typeof PostSMTPWizard !== 'undefined' && PostSMTPWizard.office365_icon) ? PostSMTPWizard.office365_icon : '';
 
     const css = `
       .ps-gmail-btn::before {
@@ -1315,6 +1317,9 @@ jQuery(document).ready(function ($) {
         }
     });
     jQuery(document).on('click', '.ps-gmail-btn', function (e) {
+        if (!jQuery('#ps-wizard-form').length) {
+            return;
+        }
         e.preventDefault();
         var redirectURI = jQuery(this).attr('href');
         jQuery.ajax({
@@ -1334,6 +1339,9 @@ jQuery(document).ready(function ($) {
     });
 
     jQuery(document).on('click', '.ps-office365-btn', function (e) {
+        if (!jQuery('#ps-wizard-form').length) {
+            return;
+        }
         e.preventDefault();
         var redirectURI = jQuery(this).attr('href');
         var $button = jQuery(this);

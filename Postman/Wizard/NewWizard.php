@@ -633,11 +633,6 @@ class Post_SMTP_New_Wizard {
             return;
         }
 
-        $page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
-        if ( 'postman/configuration_wizard' !== $page || apply_filters( 'post_smtp_legacy_wizard', true ) ) {
-            return;
-        }
-
         $localized = array(
             'Step1E1'           => __( 'Select a socket type to continue.', 'post-smtp' ),
             'Step2E2'           => __( 'Please enter From Email.', 'post-smtp' ),
