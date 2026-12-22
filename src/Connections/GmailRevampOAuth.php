@@ -24,6 +24,9 @@ final class GmailRevampOAuth {
 	/** Connection index to use for post-grant redirect (avoids repeated option reads). */
 	private static int $grant_redirect_connection_id = -1;
 
+	/** Prevents resolveConnectionId() from re-entering through GmailConnectionTokens. */
+	private static bool $resolving_connection_id = false;
+
 	/**
 	 * OAuth tokens captured before admin bootstrap (large query args exhaust PHP memory in object cache).
 	 *
@@ -1639,39 +1642,51 @@ final class GmailRevampOAuth {
 	}
 
 	public static function resolveConnectionId(): int {
-		$incoming_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['state'] ) ) : '';
-		if ( '' !== $incoming_state ) {
-			$bound = get_transient( self::grantBindingKey( $incoming_state ) );
-			if ( is_array( $bound ) && isset( $bound['connection_id'] ) && is_numeric( $bound['connection_id'] ) ) {
-				$from_state = (int) $bound['connection_id'];
-				if ( $from_state >= 0 ) {
-					return $from_state;
+		if ( self::$resolving_connection_id ) {
+			return class_exists( GmailConnectionTokens::class, false )
+				? GmailConnectionTokens::firstGmailConnectionIndex()
+				: -1;
+		}
+
+		self::$resolving_connection_id = true;
+
+		try {
+			$incoming_state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['state'] ) ) : '';
+			if ( '' !== $incoming_state ) {
+				$bound = get_transient( self::grantBindingKey( $incoming_state ) );
+				if ( is_array( $bound ) && isset( $bound['connection_id'] ) && is_numeric( $bound['connection_id'] ) ) {
+					$from_state = (int) $bound['connection_id'];
+					if ( $from_state >= 0 ) {
+						return $from_state;
+					}
 				}
 			}
-		}
 
-		$id = get_transient( 'post_smtp_gmail_oauth_connection_id' );
-		if ( is_numeric( $id ) && (int) $id >= 0 ) {
-			return (int) $id;
-		}
-
-		$user_id = get_current_user_id();
-		if ( $user_id > 0 ) {
-			$meta = get_user_meta( $user_id, 'post_smtp_gmail_oauth_connection_id', true );
-			if ( is_numeric( $meta ) && (int) $meta >= 0 ) {
-				return (int) $meta;
+			$id = get_transient( 'post_smtp_gmail_oauth_connection_id' );
+			if ( is_numeric( $id ) && (int) $id >= 0 ) {
+				return (int) $id;
 			}
-		}
 
-		if ( isset( $_GET['connection_id'] ) && is_numeric( $_GET['connection_id'] ) ) {
-			return (int) $_GET['connection_id'];
-		}
+			$user_id = get_current_user_id();
+			if ( $user_id > 0 ) {
+				$meta = get_user_meta( $user_id, 'post_smtp_gmail_oauth_connection_id', true );
+				if ( is_numeric( $meta ) && (int) $meta >= 0 ) {
+					return (int) $meta;
+				}
+			}
 
-		if ( class_exists( GmailConnectionTokens::class, false ) ) {
-			return GmailConnectionTokens::resolveIndexForOAuthCallback( -1 );
-		}
+			if ( isset( $_GET['connection_id'] ) && is_numeric( $_GET['connection_id'] ) ) {
+				return (int) $_GET['connection_id'];
+			}
 
-		return -1;
+			if ( class_exists( GmailConnectionTokens::class, false ) ) {
+				return GmailConnectionTokens::firstGmailConnectionIndex();
+			}
+
+			return -1;
+		} finally {
+			self::$resolving_connection_id = false;
+		}
 	}
 
 	public static function resolveConnectTab(): string {

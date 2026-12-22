@@ -435,6 +435,15 @@ final class GmailConnectionTokens {
 			return $resolved;
 		}
 
+		return self::firstGmailConnectionIndex();
+	}
+
+	/**
+	 * First stored Gmail connection index, or -1 when none exist.
+	 *
+	 * Used as a grant-context fallback. Must not call GmailRevampOAuth::resolveConnectionId().
+	 */
+	public static function firstGmailConnectionIndex(): int {
 		foreach ( self::getConnectionRows() as $index => $row ) {
 			if ( is_array( $row ) && 'gmail_api' === (string) ( $row['provider'] ?? '' ) ) {
 				return (int) $index;
