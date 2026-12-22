@@ -354,8 +354,18 @@ class PostmanSendTestEmailAjaxController extends PostmanAbstractAjaxHandler {
 		$email_args = apply_filters( 'postman_test_email_args', compact( 'email', 'subject', 'message', 'header' ) );
 		extract( $email_args );
 		
+		$wp_mail_failed_message = '';
+		$capture_wp_mail_failed = static function ( $error ) use ( &$wp_mail_failed_message ) {
+			if ( $error instanceof \WP_Error && '' === $wp_mail_failed_message ) {
+				$wp_mail_failed_message = sanitize_text_field( (string) $error->get_error_message() );
+			}
+		};
+		add_action( 'wp_mail_failed', $capture_wp_mail_failed, 10, 1 );
+
 		// send the message
 		$success = wp_mail( $email, $subject, $message, $header );
+
+		remove_action( 'wp_mail_failed', $capture_wp_mail_failed, 10 );
 		
 		// Postman API: remove the testing indicator
 		remove_filter( 'postman_test_email', array(
@@ -410,6 +420,8 @@ class PostmanSendTestEmailAjaxController extends PostmanAbstractAjaxHandler {
 			if ( isset( $result['exception'] ) && $result['exception'] instanceof Exception ) {
 				$exception_code    = $result['exception']->getCode();
 				$exception_message = $result['exception']->getMessage();
+			} elseif ( '' !== $wp_mail_failed_message ) {
+				$exception_message = $wp_mail_failed_message;
 			}
 
 			$this->logger->error( 'Test Email NOT delivered to server - ' . $exception_code );

@@ -207,6 +207,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 		$status = $this->rollbackStatus();
 
 		if ( $status['can_full_revert'] ) {
+			$this->restoreGmailGlobalAuthFromConnections();
 			return $this->restoreFromBackup();
 		}
 
@@ -221,6 +222,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 			);
 		}
 
+		$this->restoreGmailGlobalAuthFromConnections();
 		delete_option( ConnectionSchema::OPTION_CONNECTIONS );
 		update_option( ConnectionSchema::OPTION_DB_VERSION, ConnectionSchema::LEGACY_DB_VERSION );
 		CohortResolver::revertToLegacyExperience();
@@ -242,6 +244,12 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 	/**
 	 * @return array<string,mixed>
 	 */
+	private function restoreGmailGlobalAuthFromConnections(): void {
+		if ( class_exists( '\PostSMTP\Connections\GmailConnectionTokens' ) ) {
+			\PostSMTP\Connections\GmailConnectionTokens::copyConnectionTokensToGlobalAuthOption();
+		}
+	}
+
 	private function restoreFromBackup(): array {
 		$backup = $this->invokePrivateGetter( 'get_expiring_option', array( ConnectionSchema::OPTION_ROLLBACK ) );
 
@@ -260,6 +268,7 @@ final class ConnectionMigratorService extends \PostmanFallbackMigration {
 		}
 
 		update_option( ConnectionSchema::OPTION_OPTIONS, $backup );
+		$this->restoreGmailGlobalAuthFromConnections();
 		delete_option( ConnectionSchema::OPTION_CONNECTIONS );
 		delete_option( ConnectionSchema::OPTION_ROLLBACK );
 		update_option( ConnectionSchema::OPTION_DB_VERSION, ConnectionSchema::LEGACY_DB_VERSION );

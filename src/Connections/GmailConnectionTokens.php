@@ -42,6 +42,7 @@ final class GmailConnectionTokens {
 
 	public static function init(): void {
 		add_action( 'admin_init', array( self::class, 'migrateLegacyGlobalAuthOnce' ), 5 );
+		add_action( 'plugins_loaded', array( self::class, 'restoreLegacyGlobalAuthFromConnections' ), 21 );
 		add_filter( 'pre_option_postman_auth_token', array( self::class, 'filterPreOptionRead' ), 10, 1 );
 		add_filter( 'option_postman_auth_token', array( self::class, 'filterOptionRead' ), 10, 1 );
 		add_filter( 'pre_update_option_postman_auth_token', array( self::class, 'filterOptionWrite' ), 10, 2 );
@@ -111,6 +112,59 @@ final class GmailConnectionTokens {
 		if ( self::allGmailConnectionRowsHaveOAuthSecrets() ) {
 			self::clearGlobalAuthOption();
 		}
+	}
+
+	/**
+	 * Legacy admin reads Gmail OAuth from postman_auth_token. Copy tokens back
+	 * from a connection row when a previous revamp pass deleted the global option.
+	 */
+	public static function restoreLegacyGlobalAuthFromConnections(): void {
+		if ( class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin() ) {
+			return;
+		}
+
+		$raw = self::readRawGlobalAuthOptionFromDb();
+		if ( is_array( $raw ) && '' !== trim( (string) ( $raw['refresh_token'] ?? '' ) ) ) {
+			return;
+		}
+
+		self::copyConnectionTokensToGlobalAuthOption();
+	}
+
+	/**
+	 * Write Gmail connection-row tokens into postman_auth_token for legacy send/UI.
+	 */
+	public static function copyConnectionTokensToGlobalAuthOption(): bool {
+		foreach ( self::getConnectionRows() as $row ) {
+			if ( ! is_array( $row ) || 'gmail_api' !== (string) ( $row['provider'] ?? '' ) ) {
+				continue;
+			}
+			if ( ! self::connectionRowHasOAuthSecrets( $row ) ) {
+				continue;
+			}
+
+			$tokens = self::readTokensFromRow( $row );
+			$legacy = array(
+				'access_token'       => $tokens['access_token'],
+				'refresh_token'      => $tokens['refresh_token'],
+				'auth_token_expires' => $tokens['auth_token_expires'] > 0 ? $tokens['auth_token_expires'] : time() + HOUR_IN_SECONDS,
+				'user_email'         => $tokens['user_email'],
+				'vendor_name'        => 'google',
+			);
+
+			// Revamp write filters block postman_auth_token; legacy revert still needs this row.
+			remove_filter( 'pre_update_option_postman_auth_token', array( self::class, 'filterOptionWrite' ), 10 );
+			update_option( 'postman_auth_token', $legacy, false );
+			add_filter( 'pre_update_option_postman_auth_token', array( self::class, 'filterOptionWrite' ), 10, 2 );
+
+			if ( class_exists( '\PostmanOAuthToken', false ) && method_exists( '\PostmanOAuthToken', 'reloadFromOption' ) ) {
+				\PostmanOAuthToken::getInstance()->reloadFromOption();
+			}
+
+			return true;
+		}
+
+		return false;
 	}
 
 	public static function clearGlobalAuthOption(): void {

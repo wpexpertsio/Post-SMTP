@@ -122,6 +122,12 @@ final class CohortResolver {
 	 * Revamp sites send through ProviderInterface + DeliveryOrchestrator (not PostmanMailEngine).
 	 */
 	public static function usesRevampMailPipeline(): bool {
+		// Legacy admin stays on PostmanWpMail. postman_db_version 1.0.2 is also the
+		// email-log version, so isLegacyMode() is false on almost every existing site.
+		if ( self::usesLegacyAdmin() ) {
+			return false;
+		}
+
 		if ( ConnectionRepositoryFactory::isLegacyMode() ) {
 			return false;
 		}

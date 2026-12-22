@@ -63,6 +63,7 @@ final class Plugin {
 				ModernMailRegister::init();
 				if ( class_exists( GmailConnectionTokens::class ) ) {
 					GmailConnectionTokens::init();
+					GmailConnectionTokens::restoreLegacyGlobalAuthFromConnections();
 				}
 				NotificationTeamsPanelHooks::init();
 				NotificationTwilioPanelHooks::init();
