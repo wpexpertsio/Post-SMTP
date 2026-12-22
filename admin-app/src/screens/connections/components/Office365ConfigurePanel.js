@@ -663,11 +663,33 @@ const resolveOffice365ConnectTab = ( values = {}, office365 = {} ) => {
 	return office365.defaultConnectTab === 'one_click' ? 'one_click' : 'manual';
 };
 
-const office365CredentialFieldsPresent = ( values = {} ) => {
+const office365PlainFieldPresent = ( v ) =>
+	typeof v === 'string' && v.trim() !== '' && ! /^•+$/u.test( v.trim() );
+
+/** Masked API value means a client secret is already stored on this connection row. */
+const office365StoredSecretPresent = ( secret, connectionId ) => {
+	if ( office365PlainFieldPresent( secret ) ) {
+		return true;
+	}
+	const id = parseConnectionIndex( connectionId );
+	return (
+		null !== id &&
+		typeof secret === 'string' &&
+		/^•+$/u.test( secret.trim() )
+	);
+};
+
+const office365ManualOAuthPrerequisitesMet = ( values = {}, connectionId ) => {
 	const appId = values?.office365_app_id;
 	const secret = values?.office365_app_password;
-	const present = ( v ) => typeof v === 'string' && v.trim() !== '';
-	return present( appId ) && present( secret );
+	const fromEmail = values?.from_email || values?.sender_email;
+	const title = values?.connection_title || values?.title;
+	return (
+		office365PlainFieldPresent( appId ) &&
+		office365StoredSecretPresent( secret, connectionId ) &&
+		office365PlainFieldPresent( fromEmail ) &&
+		office365PlainFieldPresent( title )
+	);
 };
 
 const resolveOffice365ManualConnected = ( values = {}, office365 = {} ) => {
@@ -758,22 +780,12 @@ const Office365ManualConnectAction = ( {
 		return null;
 	}
 
-	if ( ! office365CredentialFieldsPresent( values ) ) {
+	if ( ! office365ManualOAuthPrerequisitesMet( values, connectionId ) ) {
 		return (
 			<p className="ps-v2-configure-form__section-hint">
-				Enter your Client ID and client secret, save the connection, then connect to the Microsoft API.
+				Fill in connection title, From email, Client ID, and client secret, then connect.
 			</p>
 		);
-	}
-
-	if ( connectionId === undefined || connectionId === null ) {
-		if ( typeof onBeforeOAuthSave !== 'function' ) {
-			return (
-				<p className="ps-v2-configure-form__section-hint">
-					Save the connection first, then use Connect to Microsoft API on the edit screen.
-				</p>
-			);
-		}
 	}
 
 	const connectTab = resolveOffice365ConnectTab( values, office365 );
