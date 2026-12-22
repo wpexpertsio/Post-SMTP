@@ -1065,7 +1065,25 @@ final class ConnectionOAuthGrantBridge {
 			)
 		);
 
-		wp_safe_redirect( $url );
+		self::redirectToEntraAuthorizeUrl( $url );
+	}
+
+	/**
+	 * wp_safe_redirect() only allows same-host URLs; Entra lives on login.microsoftonline.com.
+	 */
+	private static function redirectToEntraAuthorizeUrl( string $url ): void {
+		$sanitized = esc_url_raw( $url );
+		if ( '' === $sanitized || false === strpos( $sanitized, 'login.microsoftonline.com' ) ) {
+			return;
+		}
+
+		$host = wp_parse_url( $sanitized, PHP_URL_HOST );
+		if ( ! is_string( $host ) || 'login.microsoftonline.com' !== strtolower( $host ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- validated Entra authorize URL.
+		wp_redirect( $sanitized );
 		exit;
 	}
 
