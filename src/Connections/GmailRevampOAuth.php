@@ -7,8 +7,6 @@
 
 namespace PostSMTP\Connections;
 
-use PostSMTP\Kernel\Data\ConnectionRepositoryFactory;
-use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Rollout\CohortResolver;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,33 +32,17 @@ final class GmailRevampOAuth {
 	private static ?array $captured_oneclick_payload = null;
 
 	public static function isActive(): bool {
-		if ( class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin() ) {
-			return true;
-		}
-
-		return ! ConnectionRepositoryFactory::isLegacyMode();
+		return class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin();
 	}
 
 	public static function usesReactConnectionsAdmin(): bool {
-		if ( class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin() ) {
-			return true;
-		}
-
-		if ( ! ConnectionRepositoryFactory::isLegacyMode() ) {
-			return true;
-		}
-
-		return count( ConnectionSchema::readConnectionsOption() ) > 0;
+		return class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin();
 	}
 
 	/**
 	 * Whether post-grant redirects should land on the revamp Connections UI.
 	 */
 	public static function shouldUseRevampOAuthReturn(): bool {
-		if ( class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin() ) {
-			return true;
-		}
-
 		return self::usesReactConnectionsAdmin();
 	}
 

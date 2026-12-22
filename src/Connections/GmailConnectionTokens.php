@@ -10,6 +10,7 @@ namespace PostSMTP\Connections;
 use PostSMTP\Kernel\Data\ConnectionRepositoryFactory;
 use PostSMTP\Kernel\Data\ConnectionSchema;
 use PostSMTP\Kernel\Data\SecretCodec;
+use PostSMTP\Rollout\CohortResolver;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -89,34 +90,27 @@ final class GmailConnectionTokens {
 		}
 
 		$raw = self::readRawGlobalAuthOptionFromDb();
-		if ( ! is_array( $raw ) || 'google' !== (string) ( $raw['vendor_name'] ?? '' ) ) {
-			if ( null !== $raw ) {
+		if ( ! is_array( $raw ) ) {
+			return;
+		}
+
+		$auth = self::normalizeLegacyGlobalGoogleAuth( $raw );
+		if ( null === $auth ) {
+			if ( self::isDefinitelyNonGoogleGlobalAuth( $raw ) ) {
 				self::clearGlobalAuthOption();
 			}
 			return;
 		}
 
-		if ( '' === (string) ( $raw['access_token'] ?? '' ) || '' === (string) ( $raw['refresh_token'] ?? '' ) ) {
+		if ( ! self::allGmailConnectionRowsHaveOAuthSecrets() ) {
+			if ( ! self::persistFromIncomingAuthPayload( $auth ) ) {
+				return;
+			}
+		}
+
+		if ( self::allGmailConnectionRowsHaveOAuthSecrets() ) {
 			self::clearGlobalAuthOption();
-			return;
 		}
-
-		$needs_sync = false;
-		foreach ( self::getConnectionRows() as $row ) {
-			if ( ! is_array( $row ) || 'gmail_api' !== (string) ( $row['provider'] ?? '' ) ) {
-				continue;
-			}
-			if ( ! self::connectionRowHasOAuthSecrets( $row ) ) {
-				$needs_sync = true;
-				break;
-			}
-		}
-
-		if ( $needs_sync ) {
-			self::persistFromIncomingAuthPayload( $raw );
-		}
-
-		self::clearGlobalAuthOption();
 	}
 
 	public static function clearGlobalAuthOption(): void {
@@ -187,12 +181,12 @@ final class GmailConnectionTokens {
 	}
 
 	public static function usesPerConnectionTokenStore(): bool {
-		if ( class_exists( GmailRevampOAuth::class, false ) && GmailRevampOAuth::shouldUseRevampOAuthReturn() ) {
-			return true;
+		if ( ! self::revampOwnsGmailOAuthStorage() ) {
+			return false;
 		}
 
-		if ( ! class_exists( '\Postman_Connection_Resolver', false ) ) {
-			return false;
+		if ( class_exists( GmailRevampOAuth::class, false ) && GmailRevampOAuth::shouldUseRevampOAuthReturn() ) {
+			return true;
 		}
 
 		foreach ( self::getConnectionRows() as $row ) {
@@ -202,6 +196,79 @@ final class GmailConnectionTokens {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Per-connection Gmail tokens apply only on the React admin cohort.
+	 *
+	 * Existing sites already store postman_db_version 1.0.2 for email logs, so
+	 * ConnectionRepositoryFactory::isLegacyMode() is not a safe gate here.
+	 */
+	private static function revampOwnsGmailOAuthStorage(): bool {
+		return class_exists( CohortResolver::class, false ) && CohortResolver::usesReactAdmin();
+	}
+
+	private static function anyGmailConnectionHasOAuthSecrets(): bool {
+		foreach ( self::getConnectionRows() as $row ) {
+			if ( is_array( $row ) && 'gmail_api' === (string) ( $row['provider'] ?? '' )
+				&& self::connectionRowHasOAuthSecrets( $row ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * @param array<string,mixed> $raw postman_auth_token from the database.
+	 * @return array<string,mixed>|null Normalized Google payload suitable for migration.
+	 */
+	private static function normalizeLegacyGlobalGoogleAuth( array $raw ): ?array {
+		$refresh = trim( (string) ( $raw['refresh_token'] ?? '' ) );
+		$access  = trim( (string) ( $raw['access_token'] ?? '' ) );
+		if ( '' === $refresh || '' === $access ) {
+			return null;
+		}
+
+		$vendor = (string) ( $raw['vendor_name'] ?? '' );
+		if ( '' === $vendor ) {
+			$options = get_option( ConnectionSchema::OPTION_OPTIONS, array() );
+			$transport = is_array( $options ) ? (string) ( $options['transport_type'] ?? '' ) : '';
+			if ( 'gmail_api' !== $transport ) {
+				return null;
+			}
+			$raw['vendor_name'] = 'google';
+			return $raw;
+		}
+
+		if ( 'google' !== $vendor ) {
+			return null;
+		}
+
+		return $raw;
+	}
+
+	/**
+	 * @param array<string,mixed> $raw postman_auth_token from the database.
+	 */
+	private static function isDefinitelyNonGoogleGlobalAuth( array $raw ): bool {
+		$vendor = (string) ( $raw['vendor_name'] ?? '' );
+		return '' !== $vendor && 'google' !== $vendor;
+	}
+
+	private static function allGmailConnectionRowsHaveOAuthSecrets(): bool {
+		$found = false;
+		foreach ( self::getConnectionRows() as $row ) {
+			if ( ! is_array( $row ) || 'gmail_api' !== (string) ( $row['provider'] ?? '' ) ) {
+				continue;
+			}
+			$found = true;
+			if ( ! self::connectionRowHasOAuthSecrets( $row ) ) {
+				return false;
+			}
+		}
+
+		return $found;
 	}
 
 	/**
@@ -822,6 +889,11 @@ final class GmailConnectionTokens {
 
 		if ( self::isSendContextPrimed() ) {
 			return false;
+		}
+
+		// Keep legacy global tokens readable until they exist on a connection row.
+		if ( ! self::anyGmailConnectionHasOAuthSecrets() ) {
+			return $pre;
 		}
 
 		return array();
