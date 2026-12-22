@@ -31,6 +31,8 @@ final class GmailConnectionTokens {
 
 	private static $skip_global_cache = null;
 
+	private static $reading_global_auth = false;
+
 	private static $persisting_incoming = false;
 
 	/** @var array<string,mixed> In-flight send context (replaces global postman_auth_token on revamp). */
@@ -56,6 +58,8 @@ final class GmailConnectionTokens {
 			return self::$skip_global_cache;
 		}
 
+		// Mark computed before walking connections so a nested option read cannot recurse.
+		self::$skip_global_cache = false;
 		self::$skip_global_cache = self::usesPerConnectionTokenStore();
 
 		return self::$skip_global_cache;
@@ -152,10 +156,11 @@ final class GmailConnectionTokens {
 				'vendor_name'        => 'google',
 			);
 
-			// Revamp write filters block postman_auth_token; legacy revert still needs this row.
-			remove_filter( 'pre_update_option_postman_auth_token', array( self::class, 'filterOptionWrite' ), 10 );
-			update_option( 'postman_auth_token', $legacy, false );
-			add_filter( 'pre_update_option_postman_auth_token', array( self::class, 'filterOptionWrite' ), 10, 2 );
+			// Option API writes are blocked on revamp, and a masked read makes add_option()
+			// think a missing row already exists. Persist through $wpdb instead.
+			if ( ! self::writeGlobalAuthOptionToDb( $legacy ) ) {
+				return false;
+			}
 
 			if ( class_exists( '\PostmanOAuthToken', false ) && method_exists( '\PostmanOAuthToken', 'reloadFromOption' ) ) {
 				\PostmanOAuthToken::getInstance()->reloadFromOption();
@@ -366,6 +371,9 @@ final class GmailConnectionTokens {
 	 */
 	public static function ensureConnectionRowExists( int $index, string $provider = 'gmail_api' ): int {
 		if ( $index < 0 ) {
+			$index = 0;
+		}
+		if ( $index > 100 ) {
 			$index = 0;
 		}
 
@@ -937,20 +945,84 @@ final class GmailConnectionTokens {
 			return $pre;
 		}
 
-		if ( ! self::shouldSkipGlobalAuthOption() ) {
+		if ( self::$reading_global_auth ) {
 			return $pre;
 		}
 
-		if ( self::isSendContextPrimed() ) {
+		self::$reading_global_auth = true;
+
+		try {
+			if ( ! self::shouldSkipGlobalAuthOption() ) {
+				return $pre;
+			}
+
+			if ( self::isSendContextPrimed() ) {
+				return false;
+			}
+
+			// Keep legacy global tokens readable until they exist on a connection row.
+			if ( ! self::anyGmailConnectionHasOAuthSecrets() ) {
+				return $pre;
+			}
+
+			// Returning array() for a missing option makes add_option() believe the row exists.
+			if ( null === self::readRawGlobalAuthOptionFromDb() ) {
+				return $pre;
+			}
+
+			return array();
+		} finally {
+			self::$reading_global_auth = false;
+		}
+	}
+
+	/**
+	 * Write postman_auth_token without option filters (revamp masks and blocks that option).
+	 *
+	 * @param array<string,mixed> $auth Legacy token payload.
+	 */
+	private static function writeGlobalAuthOptionToDb( array $auth ): bool {
+		global $wpdb;
+		if ( ! isset( $wpdb ) ) {
 			return false;
 		}
 
-		// Keep legacy global tokens readable until they exist on a connection row.
-		if ( ! self::anyGmailConnectionHasOAuthSecrets() ) {
-			return $pre;
+		$serialized = maybe_serialize( $auth );
+		$exists     = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name = %s",
+				'postman_auth_token'
+			)
+		);
+
+		if ( $exists > 0 ) {
+			$wpdb->update(
+				$wpdb->options,
+				array( 'option_value' => $serialized ),
+				array( 'option_name' => 'postman_auth_token' ),
+				array( '%s' ),
+				array( '%s' )
+			);
+		} else {
+			$wpdb->insert(
+				$wpdb->options,
+				array(
+					'option_name'  => 'postman_auth_token',
+					'option_value' => $serialized,
+					'autoload'     => 'no',
+				),
+				array( '%s', '%s', '%s' )
+			);
 		}
 
-		return array();
+		wp_cache_delete( 'postman_auth_token', 'options' );
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+		if ( is_array( $notoptions ) && isset( $notoptions['postman_auth_token'] ) ) {
+			unset( $notoptions['postman_auth_token'] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+
+		return true;
 	}
 
 	/**

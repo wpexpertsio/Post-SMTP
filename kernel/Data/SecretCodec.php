@@ -25,7 +25,9 @@ final class SecretCodec {
 			return '';
 		}
 
-		while ( true ) {
+		$guard = 0;
+		while ( $guard < 32 ) {
+			$guard++;
 			$decoded = base64_decode( $current, true );
 			if ( false === $decoded || '' === $decoded ) {
 				break;

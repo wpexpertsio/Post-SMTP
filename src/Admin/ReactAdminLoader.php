@@ -210,7 +210,7 @@ final class ReactAdminLoader {
 
 		if (
 			! \PostSMTP\Kernel\Data\ConnectionRepositoryFactory::isLegacyMode()
-			&& class_exists( '\PostSMTP\Multisite\MultisiteSyncService', false )
+			&& class_exists( '\PostSMTP\Multisite\MultisiteSyncService' )
 		) {
 			$configured = \PostSMTP\Multisite\MultisiteSyncService::isSiteMailerConfigured( get_current_blog_id() );
 		} elseif ( class_exists( '\PostmanTransportRegistry' ) && class_exists( '\PostmanOptions' ) ) {
