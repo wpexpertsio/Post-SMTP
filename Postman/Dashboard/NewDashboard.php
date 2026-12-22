@@ -36,6 +36,11 @@ if ( ! class_exists( 'Post_SMTP_New_Dashboard' ) ) {
         }
 
 		private function include() {
+			if ( class_exists( '\PostSMTP\Dashboard\DashboardLegacyRestBootstrap' ) ) {
+				\PostSMTP\Dashboard\DashboardLegacyRestBootstrap::registerIfNeeded();
+				return;
+			}
+
 			require_once POST_SMTP_PATH . '/Postman/Dashboard/includes/rest-api/v1/class-psd-rest-api.php';
 		}
         

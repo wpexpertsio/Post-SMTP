@@ -15,6 +15,7 @@ use PostSMTP\Connections\ConnectionOAuthGrantBridge;
 use PostSMTP\Connections\ConnectionOAuthReturnBridge;
 use PostSMTP\Connections\GmailConnectionTokens;
 use PostSMTP\Connections\GmailRevampOAuth;
+use PostSMTP\Dashboard\DashboardLegacyRestBootstrap;
 use PostSMTP\Dashboard\DashboardReportsTrackingHooks;
 use PostSMTP\Kernel\Libraries\LibraryLoader;
 use PostSMTP\Notifications\FailureNotificationBridge;
@@ -40,6 +41,10 @@ final class Plugin {
 		LegacyBridge::init();
 		LibraryLoader::init();
 		CohortResolver::detectOnBootstrap();
+
+		if ( CohortResolver::usesReactAdmin() ) {
+			DashboardLegacyRestBootstrap::registerIfNeeded();
+		}
 
 		add_action(
 			'plugins_loaded',
