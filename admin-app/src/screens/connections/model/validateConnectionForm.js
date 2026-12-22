@@ -75,6 +75,14 @@ export function validateConnectionForm( schema, values, options = {} ) {
 			continue;
 		}
 
+		if (
+			values?.provider === 'office365_api'
+			&& ( fieldKey === 'office365_app_id' || fieldKey === 'office365_app_password' )
+			&& values?.office365_connect_tab !== 'manual'
+		) {
+			continue;
+		}
+
 		if ( values?.provider === 'smtp' && fieldKey === 'basic_auth_username' ) {
 			continue;
 		}

@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from '@wordpress/element';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import apiFetch from '../../../api/client';
 import { getAdminUrls } from '../../../config/admin';
+import useConnections from '../hooks/useConnections';
 import useConnectionMutations from '../hooks/useConnectionMutations';
 import MailerGrid from '../components/MailerGrid';
 import ConfigureMailerForm from '../components/ConfigureMailerForm';
@@ -21,17 +22,38 @@ import {
 
 const urls = getAdminUrls();
 
+const parseConnectionIndex = ( raw ) => {
+	if ( raw === undefined || raw === null || raw === '' ) {
+		return null;
+	}
+	const id = parseInt( raw, 10 );
+	return ! Number.isNaN( id ) && id >= 0 ? id : null;
+};
+
+const readAdminPhpConnectionId = () => {
+	try {
+		const params = new URLSearchParams( window.location.search );
+		return parseConnectionIndex( params.get( 'connection_id' ) );
+	} catch {
+		return null;
+	}
+};
+
 const AddConnectionView = () => {
 	const navigate = useNavigate();
 	const [ searchParams ] = useSearchParams();
 	const [ selectedProvider, setSelectedProvider ] = useState( null );
 	const [ formValues, setFormValues ] = useState( {} );
+	const [ draftConnectionId, setDraftConnectionId ] = useState( null );
 	const [ notice, setNotice ] = useState( null );
 	const [ fieldErrors, setFieldErrors ] = useState( {} );
 	const configurePanelRef = useRef( null );
+	const selectedProviderRef = useRef( null );
 
+	const queryClient = useQueryClient();
 	const catalogQuery = useMailerCatalog();
-	const { create } = useConnectionMutations();
+	const connectionsQuery = useConnections();
+	const { create, update } = useConnectionMutations();
 
 	const providersQuery = useQuery( {
 		queryKey: [ 'providers' ],
@@ -51,11 +73,96 @@ const AddConnectionView = () => {
 	}, [ searchParams ] );
 
 	useEffect( () => {
-		if ( selectedProvider ) {
-			setFormValues( { provider: selectedProvider } );
-			setFieldErrors( {} );
+		const params = new URLSearchParams( window.location.search );
+		const msg = params.get( 'msg' );
+		const success = params.get( 'success' );
+		if ( msg ) {
+			setNotice( {
+				type: success === '1' ? 'success' : 'error',
+				message: msg,
+			} );
 		}
-	}, [ selectedProvider ] );
+		if ( success === '1' || msg ) {
+			queryClient.invalidateQueries( { queryKey: [ 'connections' ] } );
+		}
+		const oauthTab = params.get( 'office365_connect_tab' );
+		if ( oauthTab === 'manual' || oauthTab === 'one_click' ) {
+			setFormValues( ( prev ) => ( {
+				...prev,
+				office365_connect_tab: oauthTab,
+			} ) );
+		}
+		const gmailTab = params.get( 'gmail_connect_tab' );
+		if ( gmailTab === 'manual' || gmailTab === 'one_click' ) {
+			setFormValues( ( prev ) => ( {
+				...prev,
+				gmail_connect_tab: gmailTab,
+			} ) );
+		}
+		const oauthConnectionId = readAdminPhpConnectionId();
+		if ( null !== oauthConnectionId ) {
+			setDraftConnectionId( oauthConnectionId );
+		}
+		if ( msg || oauthTab || gmailTab || null !== oauthConnectionId ) {
+			params.delete( 'msg' );
+			params.delete( 'success' );
+			params.delete( 'office365_connect_tab' );
+			params.delete( 'gmail_connect_tab' );
+			params.delete( 'connection_id' );
+			const query = params.toString();
+			const clean =
+				window.location.pathname +
+				( query ? `?${ query }` : '' ) +
+				window.location.hash;
+			window.history.replaceState( null, '', clean );
+		}
+	}, [ queryClient ] );
+
+	useEffect( () => {
+		if ( null === draftConnectionId || ! connectionsQuery.data?.connections ) {
+			return;
+		}
+		const connection = connectionsQuery.data.connections.find(
+			( c ) => c.id === draftConnectionId
+		);
+		if ( ! connection ) {
+			return;
+		}
+		if ( connection.provider && ! selectedProvider ) {
+			setSelectedProvider( connection.provider );
+		}
+		setFormValues( ( prev ) => ( {
+			...connection,
+			...prev,
+			provider: connection.provider || prev.provider,
+			office365_connect_tab:
+				prev.office365_connect_tab === 'one_click' ||
+				prev.office365_connect_tab === 'manual'
+					? prev.office365_connect_tab
+					: connection.office365_connect_tab,
+			gmail_connect_tab:
+				prev.gmail_connect_tab === 'one_click' || prev.gmail_connect_tab === 'manual'
+					? prev.gmail_connect_tab
+					: connection.gmail_connect_tab,
+		} ) );
+	}, [ draftConnectionId, connectionsQuery.data, selectedProvider ] );
+
+	useEffect( () => {
+		if ( ! selectedProvider ) {
+			return;
+		}
+		const prev = selectedProviderRef.current;
+		selectedProviderRef.current = selectedProvider;
+		if ( prev === selectedProvider ) {
+			return;
+		}
+		if ( prev === null && null !== draftConnectionId ) {
+			return;
+		}
+		setFormValues( { provider: selectedProvider } );
+		setFieldErrors( {} );
+		setDraftConnectionId( null );
+	}, [ selectedProvider, draftConnectionId ] );
 
 	useEffect( () => {
 		if ( ! selectedProvider || ! schema ) {
@@ -77,7 +184,22 @@ const AddConnectionView = () => {
 	}, [] );
 
 	const handleFormChange = ( next ) => {
-		setFormValues( next );
+		if ( typeof next === 'function' ) {
+			setFormValues( ( prev ) => {
+				const merged = next( prev );
+				const parsed = parseConnectionIndex( merged?.id );
+				if ( null !== parsed ) {
+					setDraftConnectionId( parsed );
+				}
+				return merged;
+			} );
+		} else {
+			setFormValues( next );
+			const parsed = parseConnectionIndex( next?.id );
+			if ( null !== parsed ) {
+				setDraftConnectionId( parsed );
+			}
+		}
 		setFieldErrors( {} );
 		setNotice( null );
 	};
@@ -106,7 +228,13 @@ const AddConnectionView = () => {
 				payload = buildOffice365OAuthSaveRow( payload, selectedProvider );
 			}
 			payload = normalizeConnectionSaveRow( payload );
-			await create.mutateAsync( payload );
+			const saveIndex =
+				draftConnectionId ?? parseConnectionIndex( formValues.id );
+			if ( null !== saveIndex ) {
+				await update.mutateAsync( { index: saveIndex, row: payload } );
+			} else {
+				await create.mutateAsync( payload );
+			}
 			navigate( '/connections', {
 				replace: true,
 				state: { connectionNotice: { type: 'success', message: 'Connection saved.' } },
@@ -176,6 +304,7 @@ const AddConnectionView = () => {
 								values={ formValues }
 								onChange={ handleFormChange }
 								provider={ selectedProvider }
+								connectionId={ draftConnectionId ?? formValues.id }
 								fieldErrors={ fieldErrors }
 								onGrantError={ ( message ) =>
 									setNotice( { type: 'error', message } )
@@ -186,10 +315,10 @@ const AddConnectionView = () => {
 								<button
 									type="button"
 									className="ps-v2-btn ps-v2-btn--primary"
-									disabled={ create.isPending }
+									disabled={ create.isPending || update.isPending }
 									onClick={ handleSave }
 								>
-									{ create.isPending ? 'Saving…' : 'Save Changes' }
+									{ create.isPending || update.isPending ? 'Saving…' : 'Save Changes' }
 								</button>
 							</div>
 						</div>
