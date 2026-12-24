@@ -224,17 +224,17 @@ const resolveGmailOAuthGrantTab = ( values = {} ) => {
 };
 
 const resolveGmailOneClickToggleOn = ( values, extensionEnabledProp, toggleCheckedProp ) => {
+	if ( values?.gmail_connect_tab === 'manual' ) {
+		return false;
+	}
+	if ( values?.gmail_connect_tab === 'one_click' ) {
+		return true;
+	}
 	const grantTab = resolveGmailOAuthGrantTab( values );
 	if ( grantTab === 'manual' ) {
 		return false;
 	}
 	if ( grantTab === 'one_click' ) {
-		return true;
-	}
-	if ( values?.gmail_connect_tab === 'manual' ) {
-		return false;
-	}
-	if ( values?.gmail_connect_tab === 'one_click' ) {
 		return true;
 	}
 	if ( typeof toggleCheckedProp === 'boolean' ) {
@@ -243,11 +243,26 @@ const resolveGmailOneClickToggleOn = ( values, extensionEnabledProp, toggleCheck
 	return Boolean( extensionEnabledProp );
 };
 
+const resolveGmailActiveConnectTab = ( values, uiConnectTab ) => {
+	if ( gmailRowHasOAuth( values ) ) {
+		return uiConnectTab;
+	}
+	const saved = values?.gmail_connect_tab;
+	if ( saved === 'manual' ) {
+		return 'manual';
+	}
+	if ( saved === 'one_click' ) {
+		return uiConnectTab === 'manual' ? 'manual' : 'one_click';
+	}
+	return uiConnectTab;
+};
+
 const GmailOneClickBlock = ( {
 	gmail,
 	connectionId,
 	values = {},
 	onChange,
+	onConnectTabChange,
 	onGrantError,
 	oauthReturnRoute,
 	onBeforeOAuthSave,
@@ -314,6 +329,11 @@ const GmailOneClickBlock = ( {
 	);
 
 	useEffect( () => {
+		if ( values?.gmail_connect_tab === 'manual' ) {
+			setExtensionEnabled( false );
+			setToggleChecked( false );
+			return;
+		}
 		if ( resolveGmailOAuthGrantTab( values ) === 'manual' ) {
 			setExtensionEnabled( false );
 			setToggleChecked( false );
@@ -321,6 +341,9 @@ const GmailOneClickBlock = ( {
 	}, [ values?.gmail_connect_tab, values?.gmail_oauth_connected, values?.gmail_oauth_user_email ] );
 
 	useEffect( () => {
+		if ( values?.gmail_connect_tab === 'manual' ) {
+			return;
+		}
 		const fromServer = resolveGmailOneClickToggleOn(
 			values,
 			extensionEnabledProp,
@@ -419,6 +442,9 @@ const GmailOneClickBlock = ( {
 							: 'manual';
 				setToggleChecked( serverEnabled );
 				setExtensionEnabled( serverEnabled );
+				if ( typeof onConnectTabChange === 'function' ) {
+					onConnectTabChange( connectTab );
+				}
 				if ( typeof onChange === 'function' ) {
 					onChange( ( prev ) => ( {
 						...prev,
@@ -448,6 +474,7 @@ const GmailOneClickBlock = ( {
 		extensionEnabled,
 		isFreeOneClick,
 		onChange,
+		onConnectTabChange,
 		switchDisabled,
 		toggleAjax,
 		toggleBusy,
@@ -1126,7 +1153,7 @@ const GmailConfigurePanel = ( {
 	);
 	const hadOAuthRef = useRef( gmailRowHasOAuth( values ) );
 
-	const connectTab = uiConnectTab;
+	const connectTab = resolveGmailActiveConnectTab( values, uiConnectTab );
 	const freeOneClickFrame =
 		connectTab === 'one_click' &&
 		! ( admin.gmailConfigure?.oneClick?.hasPro || admin.isPro );
@@ -1145,6 +1172,14 @@ const GmailConfigurePanel = ( {
 		values?.gmail_oauth_user_email,
 		values?.gmail_connect_tab,
 	] );
+
+	// One-click toggle off updates gmail_connect_tab; sync visible tab (Office 365 parity).
+	useEffect( () => {
+		const saved = values?.gmail_connect_tab;
+		if ( saved === 'one_click' || saved === 'manual' ) {
+			setUiConnectTab( saved );
+		}
+	}, [ values?.gmail_connect_tab ] );
 
 	useEffect( () => {
 		if ( typeof onChange !== 'function' ) {
@@ -1206,6 +1241,7 @@ const GmailConfigurePanel = ( {
 							connectionId={ connectionId }
 							values={ values }
 							onChange={ onChange }
+							onConnectTabChange={ handleConnectTabChange }
 							onGrantError={ onGrantError }
 							oauthReturnRoute={ oauthReturnRoute }
 							onBeforeOAuthSave={ onBeforeOAuthSave }
