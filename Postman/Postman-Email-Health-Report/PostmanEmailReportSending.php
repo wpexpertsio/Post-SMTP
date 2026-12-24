@@ -168,12 +168,11 @@ if ( ! class_exists( 'PostmanEmailReportSending' ) ) :
 			}
 			$ps_query = new PostmanEmailQueryLog();
 
-			$where = ( ! empty( $from ) && ! empty( $to ) ) ? " WHERE pl.time >= {$from} && pl.time <= {$to}" : '';
+			global $wpdb;
 
-
-			$query = "SELECT pl.original_subject AS subject, COUNT( pl.original_subject ) AS total, 
-				SUM( pl.success = 1 OR pl.success = 'Sent ( ** Fallback ** )' OR pl.success LIKE '( ** Fallback ** )%' ) As sent, 
-				SUM( pl.success != 1 AND pl.success != 'Sent ( ** Fallback ** )' AND pl.success NOT LIKE '( ** Fallback ** )%' ) As failed 
+			$query_select = "SELECT pl.original_subject AS subject, COUNT( pl.original_subject ) AS total, 
+				SUM( pl.success = 1 OR pl.success = 'Sent ( ** Fallback ** )' OR pl.success LIKE 'Sent ( ** Fallback ** )%' OR pl.success LIKE '( ** Fallback ** )%' ) As sent, 
+				SUM( pl.success != 1 AND pl.success != 'Sent ( ** Fallback ** )' AND pl.success NOT LIKE 'Sent ( ** Fallback ** )%' AND pl.success NOT LIKE '( ** Fallback ** )%' ) As failed 
 				FROM {$ps_query->table} AS pl";
 
 			/**
@@ -184,8 +183,8 @@ if ( ! class_exists( 'PostmanEmailReportSending' ) ) :
 			 */
 			$query_select = apply_filters( 'postman_health_count', $query_select );
 
-			$query .= "{$where} GROUP BY pl.original_subject";
-			$query .= ! empty( $limit ) ? " LIMIT {$limit}" : '';
+			$query_sql    = $query_select . ' WHERE ( pl.original_subject NOT LIKE %s )';
+			$prepare_args = array( '%Post SMTP email error%' );
 
 			if ( ! empty( $from ) && ! empty( $to ) ) {
 				$query_sql     .= ' AND pl.time >= %d AND pl.time <= %d';
@@ -200,9 +199,9 @@ if ( ! class_exists( 'PostmanEmailReportSending' ) ) :
 				$prepare_args[] = (int) $limit;
 			}
 
-			$response = $wpdb->get_results(
-				$wpdb->prepare( $query_sql, ...$prepare_args )
-			);
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Placeholders are filled via prepare() on the next line.
+			$prepared_query = $wpdb->prepare( $query_sql, ...$prepare_args );
+			$response       = $wpdb->get_results( $prepared_query );
 
 			return $response ? $response : false;
 		}
