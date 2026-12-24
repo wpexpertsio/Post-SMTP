@@ -1083,6 +1083,36 @@ if ( ! class_exists( 'PostmanFallbackMigration' ) ) :
 					$connection['provider_name'] = 'office_one_click';
 				}
 			}
+
+			$this->normalize_office365_revamp_token_fields( $connection );
+
+			if ( $has_manual_app && empty( $connection['office365_connect_tab'] ) ) {
+				$connection['office365_connect_tab'] = 'manual';
+			}
+		}
+
+		/**
+		 * Map legacy wizard OAuth field names onto revamp per-connection keys.
+		 *
+		 * @param array<string,mixed> $connection Connection row (by reference).
+		 */
+		private function normalize_office365_revamp_token_fields( array &$connection ) {
+			$map = array(
+				'access_token'  => 'office365_access_token',
+				'refresh_token' => 'office365_refresh_token',
+				'token_expires' => 'office365_token_expires',
+				'user_email'    => 'office365_oauth_user_email',
+			);
+
+			foreach ( $map as $legacy_key => $revamp_key ) {
+				if ( isset( $connection[ $revamp_key ] ) && '' !== (string) $connection[ $revamp_key ] ) {
+					continue;
+				}
+				if ( ! isset( $connection[ $legacy_key ] ) || '' === (string) $connection[ $legacy_key ] ) {
+					continue;
+				}
+				$connection[ $revamp_key ] = $connection[ $legacy_key ];
+			}
 		}
 
 		/**
